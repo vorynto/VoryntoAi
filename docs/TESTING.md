@@ -2,12 +2,14 @@
 
 | Suite | Command | Covers |
 |---|---|---|
-| Unit (13) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping |
-| Database (36) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle |
-| Browser (10) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page |
+| Unit (48) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo |
+| Database (48) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster approvals |
+| Browser (18) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download |
 
 Browser tests need `pnpm db:start`, `pnpm env:local` and `pnpm build` first. They and the database tests create data and refuse to run against anything but localhost.
 
+The browser tests start their own worker, without AI keys, so they never spend money. **Never run the database tests while a worker or the browser tests are running:** they share one job queue and will take each other's jobs.
+
 Read local email at http://127.0.0.1:25424.
 
-Not covered: real Razorpay, load, automated accessibility checks, Safari and Firefox, renewals and add-on purchases through the browser (their rules are covered in the database suite).
+Not covered: real Razorpay, real Claude or OpenAI, load, automated accessibility checks, Safari and Firefox, renewals and add-on purchases through the browser (their rules are covered in the database suite).

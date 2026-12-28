@@ -16,10 +16,12 @@ flowchart LR
   G[Payment gateway] -->|signed webhook| W
   CR[Scheduler, every 5 min] -->|Bearer secret| W
   W --> M[SMTP]
+  K[apps/worker, Node] -->|service key: takes jobs from the queue| DB
+  K --> AI[Self-hosted model, Claude or OpenAI]
   subgraph X[Planned]
-    MOB[Flutter app] ~~~ AI[AI services, FastAPI and queue]
+    MOB[Flutter app]
   end
-  MOB & AI -.->|same database functions| DB
+  MOB -.->|same database functions| DB
 ```
 
 ## The main decision
@@ -43,6 +45,7 @@ Prices, entitlements, payments, provisioning and authorization are Postgres func
 | Browser | Session cookie (HTTP only) | Never talks to Supabase directly |
 | Server, for a user | The user's JWT | Whatever row level security allows |
 | Server, for the platform | Service key | Orders, payments, provisioning, usage metering, email, rate limits |
+| Worker | Service key | The job queue, brand files, usage metering |
 | Gateway | HMAC over the raw body | The webhook route only |
 | Scheduler | `CRON_SECRET` | The lifecycle route only |
 
@@ -55,7 +58,9 @@ Prices, entitlements, payments, provisioning and authorization are Postgres func
 | `apps/web/src/app/app` | Company workspace |
 | `apps/web/src/app/admin` | Super Admin portal |
 | `apps/web/src/lib/payments` | Gateway adapters |
+| `apps/worker` | Background jobs and AI providers |
+| `packages/poster` | Poster model, templates, drawing and copy checks, used by web and worker |
 | `supabase/migrations` | Schema and business rules |
 | `supabase/tests` | Isolation, billing and concurrency tests |
 
-`apps/mobile`, `services/ai` and shared `packages/` are created when their first code is written.
+`apps/mobile` is created when its first code is written.

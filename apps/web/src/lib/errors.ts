@@ -29,9 +29,23 @@ const messages: Record<string, string> = {
   REASON_REQUIRED: "Add a short reason. It is kept in the audit log.",
   INVALID_END_DATE: "Choose an end date in the future.",
   PRICE_REQUIRED: "This plan has no list price, so enter the agreed amount.",
+  MODULE_NOT_RELEASED: "This module hasn’t been released yet.",
+  BRAND_NOT_ACTIVE: "That brand is archived. Restore it first, or choose another.",
+  INVALID_BRIEF: "Describe the poster in 5 to 600 characters.",
+  ASSET_NOT_FOUND: "One of the images no longer exists. Choose another.",
+  ASSET_IN_USE: "This image is used in a poster, so it can’t be deleted.",
+  TOO_MANY_JOBS: "Five posters are already being made. Wait for one to finish.",
+  DESIGN_BUSY: "This poster can’t be changed right now. Refresh the page to see where it is.",
+  EDIT_CONFLICT: "Someone else changed this poster after you opened it. Refresh the page to see the latest version.",
+  TOO_MANY_VERSIONS: "This poster has reached 200 saved versions. Make a new poster to continue.",
+  INVALID_DOCUMENT: "This poster has something we can’t save. Undo your last change and try again.",
+  NOT_CANCELLABLE: "This poster has already finished.",
+  NOT_APPROVED: "This poster needs approval before it can be downloaded.",
+  ALREADY_DECIDED: "Someone has already answered this request, or it was withdrawn.",
+  MODEL_REQUIRED: "Enter the model name before turning this provider on.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members" };
+const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space" };
 
 export function errorMessage(e: { message?: string; code?: string } | null | undefined): string {
   const m = e?.message ?? "";

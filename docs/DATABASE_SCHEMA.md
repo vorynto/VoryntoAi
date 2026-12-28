@@ -38,7 +38,8 @@ erDiagram
 |---|---|
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
-| Work | `brands`, `projects` |
+| Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
+| AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
@@ -51,6 +52,9 @@ erDiagram
 - Payment, webhook and order ids are unique, so a repeated delivery cannot create a second record.
 - `usage_ledger` and `audit_logs` cannot be edited or deleted through the API.
 - `tenant_id` is on every tenant-owned row, and brand and project links include it, so a row cannot point into another tenant.
+
+- `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
+- Files are in the private `brand-assets` storage bucket and count against the storage limit.
 
 ## Changing it
 

@@ -1,0 +1,181 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addBrand, addMember, as, company, feature, one, pool, sql, staff, type Row } from "./helpers";
+
+afterAll(() => pool.end());
+beforeAll(async () => { await sql("delete from ai_jobs"); await sql("update ai_providers set is_enabled=false, model='', daily_budget_micros=null"); });
+
+const doc = (assetId?: string) => JSON.stringify({ v: 1, layers: [{ id: "a", type: "text", text: "Hi" }, ...(assetId ? [{ id: "b", type: "image", assetId }] : [])] });
+const request = (user: string, tenant: string, brand: string, o: { key?: string; design?: string | null; brief?: object } = {}) =>
+  as(user, (q) => q("select request_poster($1,$2,$3,'Diwali offer',$4,'instagram_square',$5) id", [tenant, brand, o.design ?? null, JSON.stringify(o.brief ?? { message: "Festival offer on sarees" }), o.key ?? randomUUID()])).then((r) => r[0]!.id as string);
+const claim = async () => (await one("select claim_ai_job('test', 60)")) as Row | null;
+const complete = (j: Row, versions: object[] = [{ name: "A", made_with: "rules", document: JSON.parse(doc()) }, { name: "B", made_with: "rules", document: JSON.parse(doc()) }]) =>
+  one("select complete_poster_job($1,$2,$3)", [j.id, j.token, JSON.stringify(versions)]);
+const design = async (id: string) => (await sql("select * from designs where id=$1", [id]))[0]!;
+const quota = async (t: string) => { const f = await feature(t, "poster_generations"); return [f.consumed, f.reserved]; };
+const addPhoto = async (user: string, tenant: string, brand: string, bytes = 1000) => {
+  const id = randomUUID();
+  await as(user, (q) => q("insert into brand_assets (id,tenant_id,brand_id,kind,name,mime,bytes,width,height) values ($1,$2,$3,'photo','p.png','image/png',$4,10,10)", [id, tenant, brand, bytes]));
+  return id;
+};
+async function studio(plan = "growth") { const c = await company(plan); return { ...c, brand: await addBrand(c.owner.id, c.tenant) }; }
+async function ready() { const s = await studio(); const id = await request(s.owner.id, s.tenant, s.brand); await complete((await claim())!); return { ...s, id, current: (await design(id)).current_version_id as string }; }
+
+describe("generation", () => {
+  it("holds quota while queued and uses it once when the poster is ready", async () => {
+    const s = await studio(); const key = randomUUID();
+    const id = await request(s.owner.id, s.tenant, s.brand, { key });
+    expect(await request(s.owner.id, s.tenant, s.brand, { key })).toBe(id);
+    expect(await quota(s.tenant)).toEqual([0, 1]);
+    const j = (await claim())!;
+    expect(j.brand.id).toBe(s.brand);
+    expect(await claim()).toBeNull();
+    expect(await complete(j)).toBe(true);
+    expect(await complete(j)).toBe(false);
+    expect(await quota(s.tenant)).toEqual([1, 0]);
+    expect(await design(id)).toMatchObject({ status: "draft", failure: null });
+    expect(await one("select count(*) from design_versions where design_id=$1", [id])).toBe(2);
+  });
+
+  it("simultaneous requests cannot pass the plan limit", async () => {
+    const s = await studio();
+    const admin = await staff();
+    await as(admin.id, (q) => q("select admin_set_override($1,'poster_generations',true,false,2,null,'Testing the limit')", [s.tenant]));
+    const r = await Promise.allSettled(Array.from({ length: 4 }, () => request(s.owner.id, s.tenant, s.brand)));
+    expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(2);
+    expect(r.filter((x) => x.status === "rejected").map((x) => (x as PromiseRejectedResult).reason.message)).toEqual(Array(2).fill(expect.stringMatching(/LIMIT_REACHED:poster_generations/)));
+    expect(await one("select count(*) from designs where tenant_id=$1", [s.tenant])).toBe(2);
+    await sql("delete from ai_jobs where tenant_id=$1", [s.tenant]);
+  });
+
+  it("a failed job is retried, then given up, and never charged", async () => {
+    const s = await studio(); const id = await request(s.owner.id, s.tenant, s.brand);
+    for (const expected of ["retrying", "retrying", "failed"]) {
+      const j = (await claim())!;
+      expect(await one("select fail_ai_job($1,$2,'boom',true)", [j.id, j.token])).toBe(expected);
+      await sql("update ai_jobs set run_after=now() where id=$1", [j.id]);
+    }
+    expect(await design(id)).toMatchObject({ status: "failed", failure: "boom" });
+    expect(await quota(s.tenant)).toEqual([0, 0]);
+  });
+
+  it("a job whose worker died is picked up again, and the dead worker's late answer is ignored", async () => {
+    const s = await studio(); await request(s.owner.id, s.tenant, s.brand);
+    const first = (await claim())!;
+    await sql("update ai_jobs set locked_until=now()-interval '1 second' where id=$1", [first.id]);
+    const second = (await claim())!;
+    expect(second.id).toBe(first.id);
+    expect(await complete(first)).toBe(false);
+    expect(await one("select fail_ai_job($1,$2,'late',false)", [first.id, first.token])).toBe("stale");
+    expect(await complete(second)).toBe(true);
+    expect(await quota(s.tenant)).toEqual([1, 0]);
+  });
+
+  it("cancelling gives the quota back and drops the result", async () => {
+    const s = await studio(); const id = await request(s.owner.id, s.tenant, s.brand); const j = (await claim())!;
+    await as(s.owner.id, (q) => q("select cancel_poster($1)", [id]));
+    expect(await complete(j)).toBe(false);
+    expect((await design(id)).status).toBe("cancelled");
+    expect(await quota(s.tenant)).toEqual([0, 0]);
+  });
+
+  it("is refused for viewers, other companies, other brands and suspended companies", async () => {
+    const s = await studio(); const other = await studio(); const b2 = await addBrand(s.owner.id, s.tenant);
+    const viewer = await addMember(s.tenant, s.owner.id, "viewer"); const limited = await addMember(s.tenant, s.owner.id, "graphic_designer", [b2]);
+    await expect(request(viewer.id, s.tenant, s.brand)).rejects.toThrow(/no_permission/);
+    await expect(request(limited.id, s.tenant, s.brand)).rejects.toThrow(/no_brand_access/);
+    await expect(request(other.owner.id, s.tenant, s.brand)).rejects.toThrow(/not_a_member/);
+    await expect(request(s.owner.id, s.tenant, other.brand)).rejects.toThrow(/BRAND_NOT_ACTIVE/);
+    const photo = await addPhoto(other.owner.id, other.tenant, other.brand);
+    await expect(request(s.owner.id, s.tenant, s.brand, { brief: { message: "Use this photo", photoId: photo } })).rejects.toThrow(/ASSET_NOT_FOUND/);
+    await sql("update tenants set status='suspended' where id=$1", [s.tenant]);
+    await expect(request(s.owner.id, s.tenant, s.brand)).rejects.toThrow(/suspended/);
+  });
+});
+
+describe("editing and approval", () => {
+  it("saves edits as new versions and refuses to overwrite someone else's", async () => {
+    const s = await ready();
+    const save = (expected: string, d = doc()) => as(s.owner.id, (q) => q("select save_design_version($1,$2,$3) id", [s.id, expected, d])).then((r) => r[0]!.id);
+    const v = await save(s.current);
+    await expect(save(s.current)).rejects.toThrow(/EDIT_CONFLICT/);
+    await expect(save(v, "{}")).rejects.toThrow(/INVALID_DOCUMENT/);
+    const other = await studio(); const foreign = await addPhoto(other.owner.id, other.tenant, other.brand);
+    await expect(save(v, doc(foreign))).rejects.toThrow(/ASSET_NOT_FOUND/);
+    await expect(sql("update design_versions set name='x' where id=$1", [v])).rejects.toThrow();
+  });
+
+  it("only approved content can be exported, and editing afterwards does not change it", async () => {
+    const s = await ready(); const o = s.owner.id;
+    const submit = (v: string) => as(o, (q) => q("select submit_design($1,$2,'') id", [s.id, v])).then((r) => r[0]!.id);
+    const exportIt = (u = o) => as(u, (q) => q("select export_design($1,'png') x", [s.id])).then((r) => r[0]!.x);
+    await expect(exportIt()).rejects.toThrow(/NOT_APPROVED/);
+    const designer = await addMember(s.tenant, o, "graphic_designer");
+    let a = await submit(s.current);
+    await expect(as(designer.id, (q) => q("select decide_approval($1,true,'')", [a]))).rejects.toThrow(/no_permission/);
+    await expect(as(o, (q) => q("select decide_approval($1,false,'')", [a]))).rejects.toThrow(/REASON_REQUIRED/);
+    await as(o, (q) => q("select decide_approval($1,false,'Make the price larger')", [a]));
+    expect((await design(s.id)).status).toBe("changes_requested");
+    a = await submit(s.current);
+    await as(o, (q) => q("select decide_approval($1,true,'')", [a]));
+    await expect(as(o, (q) => q("select decide_approval($1,true,'')", [a]))).rejects.toThrow(/ALREADY_DECIDED/);
+    const before = await exportIt(designer.id);
+    await as(o, (q) => q("select save_design_version($1,$2,$3)", [s.id, s.current, JSON.stringify({ v: 1, layers: [{ id: "z" }] })]));
+    expect((await design(s.id)).status).toBe("draft");
+    expect(await exportIt()).toEqual(before);
+    expect(await one("select count(*) from audit_logs where tenant_id=$1 and action='design.exported'", [s.tenant])).toBe(2);
+  });
+
+  it("an edit withdraws a pending approval", async () => {
+    const s = await ready(); const o = s.owner.id;
+    const [a] = await as(o, (q) => q("select submit_design($1,$2,'') id", [s.id, s.current]));
+    await as(o, (q) => q("select save_design_version($1,$2,$3)", [s.id, s.current, doc()]));
+    await expect(as(o, (q) => q("select decide_approval($1,true,'')", [a!.id]))).rejects.toThrow(/ALREADY_DECIDED/);
+    expect(await one("select status from approvals where id=$1", [a!.id])).toBe("withdrawn");
+  });
+});
+
+describe("brand assets", () => {
+  it("count towards the storage limit, and files in use cannot be deleted", async () => {
+    const s = await ready(); const admin = await staff();
+    await as(admin.id, (q) => q("select admin_set_override($1,'storage_mb',true,false,3,null,'Testing the limit')", [s.tenant]));
+    const photo = await addPhoto(s.owner.id, s.tenant, s.brand, 1_500_000);
+    expect((await feature(s.tenant, "storage_mb")).consumed).toBe(2);
+    await expect(addPhoto(s.owner.id, s.tenant, s.brand, 2_000_000)).rejects.toThrow(/LIMIT_REACHED:storage_mb/);
+    await as(s.owner.id, (q) => q("select save_design_version($1,$2,$3)", [s.id, s.current, doc(photo)]));
+    const del = (id: string) => as(s.owner.id, (q) => q("delete from brand_assets where id=$1", [id]));
+    await expect(del(photo)).rejects.toThrow(/ASSET_IN_USE/);
+    const spare = await addPhoto(s.owner.id, s.tenant, s.brand, 1000);
+    await del(spare);
+    expect((await feature(s.tenant, "storage_mb")).consumed).toBe(2);
+    await sql("delete from brands where id=$1", [s.brand]);
+    expect((await feature(s.tenant, "storage_mb")).consumed).toBe(0);
+  });
+  it("cannot be registered in another company or with a chosen path", async () => {
+    const [a, b] = [await studio(), await studio()];
+    await expect(addPhoto(a.owner.id, b.tenant, b.brand)).rejects.toThrow(/row-level security/);
+    await expect(as(a.owner.id, (q) => q("insert into brand_assets (tenant_id,brand_id,kind,name,mime,bytes,width,height,storage_path) values ($1,$2,'logo','x','image/png',1,1,1,'elsewhere')", [a.tenant, a.brand]))).rejects.toThrow();
+  });
+});
+
+describe("AI providers", () => {
+  it("external models need the company's consent and stop at the daily budget", async () => {
+    const admin = await staff(); const s = await studio();
+    const save = (k: string, on: boolean, model: string, budget: number | null = null) => as(admin.id, (q) => q("select admin_save_ai_provider($1,$2,$3,10,4000000,20000000,$4)", [k, on, model, budget]));
+    await expect(save("local", true, "")).rejects.toThrow(/MODEL_REQUIRED/);
+    await expect(as(s.owner.id, (q) => q("select admin_save_ai_provider('local',true,'m',1,0,0,null)"))).rejects.toThrow(/FORBIDDEN/);
+    await save("anthropic", true, "test-model", 1000);
+    const usable = async () => (await sql("select key from app.usable_providers($1)", [s.tenant])).map((r) => r.key);
+    expect(await usable()).toEqual([]);
+    const viewer = await addMember(s.tenant, s.owner.id, "viewer");
+    await expect(as(viewer.id, (q) => q("select set_ai_settings($1,true)", [s.tenant]))).rejects.toThrow(/FORBIDDEN/);
+    await as(s.owner.id, (q) => q("select set_ai_settings($1,true)", [s.tenant]));
+    expect(await usable()).toEqual(["anthropic"]);
+    await sql("select record_ai_run($1,null,'graphic_designer','poster.copy','anthropic','test-model','succeeded',null,100,50,900)", [s.tenant]);
+    expect(await one("select cost_micros from ai_runs where tenant_id=$1", [s.tenant])).toBe(1400);
+    expect(await usable()).toEqual([]);
+    expect((await as(admin.id, (q) => q("select admin_ai_overview() o")))[0]!.o.usage[0]).toMatchObject({ provider: "anthropic" });
+    await save("anthropic", false, "");
+    await sql("delete from ai_runs where tenant_id=$1", [s.tenant]);
+  });
+});

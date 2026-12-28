@@ -14,13 +14,20 @@
 | Open redirect | Same-site paths only | `lib.test.ts` |
 | Script in customer text sent by email | HTML escaping, single-line subjects | `lib.test.ts` |
 | Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
+| Another company's designs or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts` |
+| Harmful upload | File contents are checked and the picture is re-encoded, which drops hidden data. SVG is refused | `posters.spec.ts` |
+| Text in a brief that tries to instruct the model | The model has no tools, its reply must match a schema, and a check rejects invented numbers and links | `worker.test.ts` |
+| Company text sent to an outside AI | Off until the company turns it on | `posters.test.ts` |
+| Unapproved poster leaves the platform | Export function refuses anything but the approved version | `posters.test.ts`, `posters.spec.ts` |
+| Runaway AI cost | Plan quota, daily budget per provider | `posters.test.ts` |
 | Email scanners using up links | Confirmation needs a button press | `commerce.spec.ts` |
 
 Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitation tokens wiped after sending.
 
 ## Rules
 
-- `SUPABASE_SECRET_KEY` is used only in `serviceClient()`. Never import it into a client component.
+- `SUPABASE_SECRET_KEY` is used only in `serviceClient()` and the worker. Never import it into a client component.
+- AI keys live in the worker's environment, never in the database or the web app.
 - Platform staff are appointed with `pnpm admin:grant`, which needs direct database access.
 - Advertising, WhatsApp and telephony tokens must be encrypted in their own server-only table when those modules arrive.
 

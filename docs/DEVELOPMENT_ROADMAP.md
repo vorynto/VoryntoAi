@@ -4,8 +4,8 @@
 |---|---|---|
 | 1 | Architecture, tenancy, plans, entitlements, Super Admin | Done |
 | 2 | Public site, checkout, provisioning, billing portal | Done, except the CMS and live Razorpay |
-| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | **Next** |
-| 4 | Posters, brand assets, content, video | Planned |
+| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs and approvals done. Rest planned |
+| 4 | Posters, brand assets, content, video | Posters and brand assets in beta. Rest planned |
 | 5 | Social accounts, calendar, publishing | Planned |
 | 6 | Leads, pipelines, WhatsApp | Planned |
 | 7 | Meta Ads and Google Ads | Planned |
@@ -16,16 +16,16 @@
 
 ## Recommended order
 
-**Next: a thin slice of Phases 3 and 4.** One brief produces one on-brand poster, waits for approval and counts against the quota. It proves models, jobs, approvals and metering together, and gives customers the first thing they can use.
+**Next: put posters in front of a few real companies.** Connect one AI provider, deploy to staging and watch what people change by hand. Then build social captions and the calendar, which reuse the same jobs, approvals and brand assets.
 
 ## Backlog
 
 **Now**
-1. Job queue and worker that call `reserve_usage`, `consume_usage` and `release_usage`
-2. Model interface with one local and one hosted provider, and cost logging
-3. Approval records and an approvals inbox
-4. Brand assets in private storage, counted against the storage limit
-5. Poster module: brief, draft, approve, download
+1. Run Claude or OpenAI with a real key, and compare the copy in all nine languages
+2. Staging deployment with the worker
+3. Email to approvers
+4. Resize an approved design to another size
+5. AI-generated backgrounds, behind the same text
 
 **Before launch**
 1. Razorpay in test mode, then live

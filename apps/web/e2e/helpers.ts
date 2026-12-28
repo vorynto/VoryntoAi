@@ -55,3 +55,17 @@ export async function fillBilling(page: Page, state = "Tamil Nadu") {
   await page.getByLabel("PIN code").fill("600002");
   await page.getByRole("checkbox").check();
 }
+/** A verified account and a paid workspace, without going through the screens that commerce.spec.ts already covers. */
+export async function account(email: string, name = "Asha Raman") {
+  const r = await fetch(`${envValue("NEXT_PUBLIC_SUPABASE_URL")}/auth/v1/admin/users`, { method: "POST", headers: { apikey: envValue("SUPABASE_SECRET_KEY"), authorization: `Bearer ${envValue("SUPABASE_SECRET_KEY")}`, "content-type": "application/json" }, body: JSON.stringify({ email, password: PASSWORD, email_confirm: true, user_metadata: { full_name: name } }) });
+  if (!r.ok) throw new Error(`Could not create ${email}: ${r.status}`);
+  return ((await r.json()) as { id: string }).id;
+}
+export async function workspace(owner: string, plan: string, company: string) {
+  const [o] = await sql("select * from create_order($1,null,'new','sandbox',(select current_version_id from plans where code=$2),'monthly',null,1,null,'INR',$3,$4)", [owner, plan, JSON.stringify({ name: company, country: "IN" }), JSON.stringify({ country: "IN", state: "Tamil Nadu" })]) as unknown as { id: string; total_minor: number }[];
+  await sql("select attach_provider_order($1,$2)", [o!.id, `sbx_${o!.id}`]); await sql("select record_payment('sandbox',$1,$2,$3,'INR','card')", [`sbx_${o!.id}`, `pay_${o!.id}`, o!.total_minor]); await sql("select run_provisioning($1)", [o!.id]);
+  const [t] = await sql("select t.id, t.slug from tenants t join orders o on o.tenant_id = t.id where o.id = $1", [o!.id]) as unknown as { id: string; slug: string }[]; return t!;
+}
+export async function join(tenant: string, user: string, role: string) {
+  await sql("insert into tenant_memberships (tenant_id, user_id, role_id, status, all_brands) select $1, $2, id, 'active', true from roles where tenant_id = $1 and key = $3", [tenant, user, role]);
+}

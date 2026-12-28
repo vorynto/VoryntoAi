@@ -127,3 +127,13 @@ export async function saveSetting(_: ActionState, data: FormData): Promise<Actio
   const { error } = await db.rpc("admin_save_setting", { p_key: key, p_value: r.data });
   if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/", "Saved.");
 }
+export async function saveProvider(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const key = str(data, "key");
+  const micros = (k: string) => { const v = str(data, k); return /^\d{1,6}(\.\d{1,6})?$/.test(v) ? Math.round(Number(v) * 1e6) : null; };
+  const input = micros("input_price"), output = micros("output_price"), budget = micros("budget"); const priority = Number(str(data, "priority"));
+  if (input === null || output === null) return { error: "Enter prices as numbers, for example 0.5." };
+  if ((str(data, "budget") && !budget) || (key !== "local" && !budget)) return { error: "Enter a daily budget above zero." };
+  if (!Number.isInteger(priority) || priority < 1 || priority > 999) return { error: "Enter an order between 1 and 999." };
+  const { error } = await db.rpc("admin_save_ai_provider", { p_key: key, p_enabled: data.get("enabled") === "on", p_model: str(data, "model"), p_priority: priority, p_input_price_micros: input, p_output_price_micros: output, p_daily_budget_micros: budget as number });
+  return error ? { error: errorMessage(error) } : done("/admin/ai", "Saved. It applies to the next poster.");
+}

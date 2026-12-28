@@ -2,7 +2,9 @@
 
 ## Before launch
 
-- **No AI module exists yet.** Plans can be bought with a notice. Decide whether to sell before the first module ships.
+- **Only posters work, and they are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
+- **A native speaker should check posters in each Indian language.** Script shaping is tested, wording is not.
 - **Razorpay has never been run against a real account.**
 - **Refunds are manual.** Duplicate and mismatched payments are flagged in Finance; refund them in the gateway dashboard. There are no credit notes.
 - **Legal pages are drafts**, and GST treatment needs an accountant.
@@ -12,6 +14,13 @@
 
 ## Accepted for now
 
+- The copy check blocks invented numbers, links and a list of strong claims. It cannot catch every untrue adjective: a small model wrote "sustainable" unprompted. Approval by a person is the safeguard.
+- The daily AI budget is checked when a job starts, so jobs already running can go slightly over it.
+- PDFs are 300 dpi RGB images. Text in them can't be selected, and a press that needs CMYK must convert them.
+- Exports run inside the web app, two at a time per server. A3 takes 2 to 5 seconds.
+- Approvers are not emailed. They see a count beside Approvals.
+- Changes must be saved by hand. Leaving with unsaved work shows a warning.
+- Fonts are a fixed set of three styles. Companies cannot upload their own.
 - Subscriptions assigned by staff create no invoice.
 - Only INR and Indian tax are supported.
 - The content security policy allows inline scripts, because Next.js needs nonces to avoid them.

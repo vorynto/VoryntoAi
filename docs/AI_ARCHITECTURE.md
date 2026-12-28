@@ -1,8 +1,28 @@
 # AI architecture
 
-**Nothing in this document is built.** What exists is the ground it stands on: permissions, brand scope, metering and audit.
+Poster copywriting is built. The orchestrator, the other agents, the tool gateway and the knowledge base are planned.
 
-## Design
+## Posters, as built
+
+```mermaid
+flowchart LR
+  B[Brief] -->|request_poster: permission, quota held| Q[(ai_jobs)]
+  Q -->|claim_ai_job| W[Worker]
+  W -->|copy only| M[Self-hosted, Claude or OpenAI]
+  M --> C{Copy check}
+  C -->|passes| L[Lay out three designs]
+  C -->|fails| N[Next provider, then the customer's own words] --> L
+  L -->|complete_poster_job: quota used| V[(design_versions)]
+  V --> E[Edit] --> A[Approve] --> X[Download]
+```
+
+- **Queue.** A job is leased to one worker with a token. If the worker dies, the lease ends and another takes over. A late result with an old token is ignored. Final failure returns the quota.
+- **What a model sees.** The brief's description, offer, date, place and terms, and the brand's name, description, tone and category. Never the phone or website fields, logos or photos.
+- **What a model may write.** Eyebrow, headline, supporting line, points, button and a style hint. Its reply must match a schema, then pass a check for length, numbers, links and strong claims.
+- **Layout.** `packages/poster` picks three of six templates, fits the text, fixes contrast and reports anything that overlaps or is too small.
+- **Record.** Every call is in `ai_runs` with tokens, time, cost and result, without the text.
+
+## Whole-platform design (planned)
 
 ```mermaid
 flowchart TB

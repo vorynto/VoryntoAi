@@ -1,0 +1,93 @@
+import { createServer, type IncomingMessage, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { briefSchema, useFonts } from "@vorynto/poster";
+import { buildPrompt, makePoster, type PosterJob, type Run } from "../src/poster.ts";
+import { anthropic, openaiCompatible, providersFromEnv, type Provider } from "../src/providers.ts";
+
+beforeAll(() => useFonts(fileURLToPath(new URL("../../../packages/poster/fonts", import.meta.url))));
+let server: Server | undefined; afterEach(() => { server?.close(); server = undefined; });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- request bodies are inspected loosely
+type Seen = { url: string; headers: IncomingMessage["headers"]; body: any };
+/** A real HTTP server that answers in the provider's documented format, so the request and parsing code runs for real. */
+async function host(status: number, reply: unknown) {
+  const seen: Seen[] = [];
+  server = createServer((q, s) => { let b = ""; q.on("data", (c) => (b += c)).on("end", () => { seen.push({ url: q.url!, headers: q.headers, body: JSON.parse(b) }); s.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(reply)); }); });
+  await new Promise<void>((r) => server!.listen(0, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, seen };
+}
+const concept = { eyebrow: "Festive season", headline: "Silk worth waiting for", subhead: "Handwoven sarees for the season.", points: [], cta: "Visit the store", style: "elegant" as const };
+const concepts = [concept, { ...concept, headline: "Woven by hand" }, { ...concept, headline: "Wear the season" }];
+const reply = JSON.stringify({ first: concepts[0], second: concepts[1], third: concepts[2] });
+const claude = (o: object = {}) => ({ id: "msg_1", type: "message", role: "assistant", model: "m", content: [{ type: "thinking", thinking: "", signature: "x" }, { type: "text", text: reply }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 400, output_tokens: 200 }, ...o });
+const chat = (content: string, finish = "stop") => ({ choices: [{ index: 0, finish_reason: finish, message: { role: "assistant", content } }], usage: { prompt_tokens: 300, completion_tokens: 150 } });
+const prompt = { system: "s", user: "u" };
+
+const job = (o: Partial<PosterJob> = {}, brief: object = {}): PosterJob => ({
+  id: "j", token: "t", tenant_id: "x", attempt: 1, input: { brief: briefSchema.parse({ message: "Our biggest festive sale of handwoven sarees", objective: "offer", style: "bold", language: "en", offer: "40% off", phone: "+91 98400 12345", ...brief }), format: "instagram_square" },
+  brand: { name: "Lakshmi Silks", description: "", website: null, tone: "Warm", primary: "#7a1f3d", secondary: "#e0a030" }, business: { category: "Retail", profile: {} }, logo: null, photo: null, providers: [{ key: "local", kind: "openai_compatible", model: "m" }, { key: "anthropic", kind: "anthropic", model: "m" }], ...o,
+});
+const run = async (providers: Record<string, Provider>, j = job()) => { const runs: Run[] = []; const options = await makePoster(j, { providers: new Map(Object.entries(providers)), load: async () => "", log: async (r) => { runs.push(r); } }); return { options, runs }; };
+const fake = (list: object[]): Provider => async () => ({ concepts: list as never, usage: { inputTokens: 10, outputTokens: 5 } });
+const headlines = (o: Awaited<ReturnType<typeof run>>["options"]) => o.map((x) => x.document.layers.find((l) => l.type === "text" && l.role === "headline")).map((l) => (l as { text: string }).text);
+
+describe("providers", () => {
+  it("Claude: asks for structured output and reads the reply", async () => {
+    const h = await host(200, claude()); const r = await anthropic("test-key", h.url)("some-model", prompt);
+    expect(r).toEqual({ concepts, usage: { inputTokens: 400, outputTokens: 200 } });
+    expect(h.seen[0]).toMatchObject({ url: "/v1/messages", headers: { authorization: "Bearer test-key" }, body: { model: "some-model", output_config: { format: { type: "json_schema" } } } });
+  });
+  it("Claude: a refusal is not used, and what it cost is kept", async () => {
+    const h = await host(200, claude({ content: [], stop_reason: "refusal" }));
+    await expect(anthropic("k", h.url)("m", prompt)).rejects.toMatchObject({ kind: "rejected", usage: { inputTokens: 400 } });
+  });
+  it("Claude: errors never carry the key", async () => {
+    const h = await host(401, { type: "error", error: { type: "authentication_error", message: "bad key test-key" } });
+    await expect(anthropic("test-key", h.url)("m", prompt)).rejects.toMatchObject({ kind: "failed", message: "The API key was refused" });
+  });
+  it("OpenAI-compatible: sends the schema and reads the reply", async () => {
+    const h = await host(200, chat(reply)); const r = await openaiCompatible({ baseUrl: `${h.url}/v1/` })("m", prompt);
+    expect(r).toEqual({ concepts, usage: { inputTokens: 300, outputTokens: 150 } });
+    expect(h.seen[0]).toMatchObject({ url: "/v1/chat/completions", body: { response_format: { json_schema: { strict: true } } } }); expect(h.seen[0]!.headers.authorization).toBeUndefined();
+  });
+  it("OpenAI-compatible: cut-off, broken and failed replies are all refused", async () => {
+    for (const [status, body, kind] of [[200, chat("{", "length"), "rejected"], [200, chat("not json"), "rejected"], [200, chat('{"first":{}}'), "rejected"], [500, {}, "failed"]] as const) {
+      const h = await host(status, body); await expect(openaiCompatible({ baseUrl: h.url })("m", prompt)).rejects.toMatchObject({ kind }); server!.close();
+    }
+  });
+  it("OpenAI-compatible: supports servers that only know the older schema format", async () => {
+    const h = await host(200, chat(reply)); await openaiCompatible({ baseUrl: h.url, schemaMode: "json_object" })("m", prompt);
+    expect(h.seen[0]!.body.response_format).toMatchObject({ type: "json_object", schema: { type: "object" } });
+  });
+  it("only providers with credentials exist", () => {
+    expect([...providersFromEnv({}).keys()]).toEqual([]);
+    expect([...providersFromEnv({ LOCAL_AI_URL: "http://localhost:1", ANTHROPIC_API_KEY: "k" }).keys()]).toEqual(["local", "anthropic"]);
+  });
+});
+
+describe("making a poster", () => {
+  it("gives three different layouts from the customer's words when no model is allowed", async () => {
+    const { options, runs } = await run({}, job({ providers: [] }));
+    expect(new Set(options.map((o) => o.document.template)).size).toBe(3); expect(options.every((o) => o.made_with === "rules")).toBe(true); expect(runs).toEqual([]);
+  });
+  it("uses each AI concept, and still prints facts from the brief", async () => {
+    const { options, runs } = await run({ local: fake(concepts) });
+    expect(new Set(headlines(options)).size).toBe(3); expect(options[0]!.made_with).toBe("local"); expect(runs).toMatchObject([{ status: "succeeded" }]);
+    for (const o of options) expect(JSON.stringify(o.document)).toContain("40% off");
+  });
+  it("drops concepts that invent facts, and falls through to the next provider when none are left", async () => {
+    const bad = { ...concept, headline: "Flat 70% off today" };
+    expect(headlines((await run({ local: fake([bad, concept]) })).options)).toEqual(Array(3).fill(concept.headline));
+    const { options, runs } = await run({ local: fake([bad]), anthropic: fake(concepts) });
+    expect(runs.map((r) => r.status)).toEqual(["rejected", "succeeded"]); expect(options[0]!.made_with).toBe("anthropic");
+  });
+  it("still delivers a poster when every provider is down", async () => {
+    const down = openaiCompatible({ baseUrl: "http://127.0.0.1:9" }); const { options, runs } = await run({ local: down });
+    expect(options).toHaveLength(3); expect(options[0]!.made_with).toBe("rules"); expect(runs[0]).toMatchObject({ status: "failed" });
+  });
+  it("does not send phone numbers or addresses it doesn't need to a model", () => {
+    const j = job({}, { website: "lakshmisilks.in" }); const p = buildPrompt(briefSchema.parse(j.input.brief), j);
+    expect(p.user).not.toContain("98400"); expect(p.user).not.toContain("lakshmisilks.in"); expect(p.system).not.toContain("Lakshmi");
+  });
+});

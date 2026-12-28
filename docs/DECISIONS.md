@@ -14,6 +14,15 @@
 | D10 | Staff cannot see customer work without a grant | Customers can audit who looked and why | An extra step in support |
 | D11 | Unreleased modules are labelled, and their add-ons are not sold | Charging for something unusable invites refunds and complaints | Lifts itself when staff change the status |
 | D12 | Expired companies become read-only | People can recover their data and come back | Storage continues to cost money |
-| D13 | No shared `packages/` yet | There is only one consumer | Extract when the mobile app or a service needs them |
+| D13 | Shared `packages/` only when two apps need the code | Avoids layers with one user | `packages/poster` is the first: the worker and the web app both use it |
 | D14 | TypeScript 6, not 7 | The lint tooling does not support 7 | Revisit when it does |
 | D15 | Rate limits in Postgres | No Redis to run yet | Move when traffic justifies it |
+| D16 | Jobs are a Postgres table that workers lock rows in, not Redis | The quota, job and refund change in one transaction, and there is no extra service to run | Move if the queue slows the database |
+| D17 | The worker is a separate Node process, not Python | It shares the poster code and types with the web app | Add Python when a model needs to run in-process |
+| D18 | Text is drawn as shaped font outlines, never painted by an image model | Prices, phone numbers and Indian scripts are always correct | No AI pictures yet |
+| D19 | AI writes only the headline, supporting line, points and button | Facts the customer typed are printed as typed and cannot be altered | Less freedom for the model |
+| D20 | Every provider can fail, and posters still get made from the customer's words | An AI outage must not stop the product | Those headlines are plainer. The page says which was used |
+| D21 | Outside AI needs a company opt-in, a staff switch and a daily budget | Customer text leaves our servers and costs money | One more step to turn on |
+| D22 | One use of the quota buys three designs. Editing is free and failures are refunded | Simple to explain | Revisit if AI costs grow |
+| D23 | Versions never change, and only an approved version downloads at full size | What was approved is exactly what goes out | More rows |
+| D24 | When a model declines a brief, our own next provider is tried, not the vendor's fallback feature | One order, one budget and one cost log for all vendors | Vendor fallbacks may be faster |

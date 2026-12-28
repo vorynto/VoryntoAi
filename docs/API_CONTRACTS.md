@@ -7,6 +7,11 @@
 | `POST /api/webhooks/{provider}` | Gateway, signed | 200 done or already done, 401 bad signature, 404 provider not in use, 500 send again |
 | `GET /api/orders/{id}/status` | The buyer | Order status, and where to go next |
 | `POST /api/cron/lifecycle` | Scheduler, `Authorization: Bearer CRON_SECRET` | Counts of what changed |
+| `GET /api/assets/{id}` | Someone with access to the brand | A logo or photo |
+| `GET /api/designs/preview/{version}` | Someone with access to the brand | A small picture, `?size=large` for a bigger one |
+| `POST /api/designs/render` | Someone with access to the brand | `{ design, document }` in, preview and layout checks out |
+| `GET /api/designs/{id}/status` | Someone with access to the brand | Whether the designs are ready |
+| `GET /api/designs/{id}/file/{png,jpeg,webp,svg,pdf}` | Someone with access to the brand | The approved version at full size, 403 if none is approved |
 | `GET /api/health` | Monitoring | 200 when database and sign-in respond |
 
 ## Database functions
@@ -16,9 +21,9 @@ Call them through Supabase RPC. Exact types are in `apps/web/src/lib/database.ty
 | Who | Functions |
 |---|---|
 | Anyone | `get_public_catalog`, `preview_invitation` |
-| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon` |
+| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon`, `request_poster`, `cancel_poster`, `save_design_version`, `choose_design_version`, `submit_design`, `decide_approval`, `archive_design`, `export_design`, `set_ai_settings`, `get_ai_status` |
 | Platform staff | `admin_*` |
-| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent` |
+| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent`, `ai_worker_heartbeat`, `claim_ai_job`, `complete_poster_job`, `fail_ai_job`, `record_ai_run` |
 
 Business errors are upper-case codes such as `LIMIT_REACHED:brands`. `apps/web/src/lib/errors.ts` turns them into sentences.
 

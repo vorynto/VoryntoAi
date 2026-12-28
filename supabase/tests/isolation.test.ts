@@ -4,12 +4,22 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
     await as(b.owner.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'P')", [b.tenant, brandB]));
     await sql("select reserve_usage($1,'poster_generations',1,'iso')", [b.tenant]);
+    // A row in every poster and AI table, so the sweep below has something to leak.
+    const asset = await one("insert into brand_assets (tenant_id,brand_id,kind,name,mime,bytes,width,height) values ($1,$2,'logo','l','image/png',10,1,1) returning id", [b.tenant, brandB]);
+    const [d] = await as(b.owner.id, (q) => q("select request_poster($1,$2,null,'Iso','{\"message\":\"Private brief\"}','instagram_square','iso-poster-1') id", [b.tenant, brandB]));
+    await sql("update ai_jobs set status='succeeded' where tenant_id=$1", [b.tenant]);
+    const v = await one("insert into design_versions (tenant_id,design_id,number,document,asset_ids) values ($1,$2,1,'{}',array[$3::uuid]) returning id", [b.tenant, d!.id, asset]);
+    await sql("update designs set current_version_id=$2, status='draft' where id=$1", [d!.id, v]);
+    await as(b.owner.id, (q) => q("select submit_design($1,$2,'')", [d!.id, v]));
+    await as(b.owner.id, (q) => q("select set_ai_settings($1,true)", [b.tenant]));
+    await sql("select record_ai_run($1,null,'graphic_designer','poster.copy','local','m','succeeded',null,1,1,1)", [b.tenant]);
+    designB = d!.id;
   });
 
   it("every public table has RLS enabled", async () => {
@@ -35,6 +45,8 @@ describe("tenant isolation", () => {
     await expect(as(a.owner.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'x')", [a.tenant, brandB]))).rejects.toThrow();
     for (const call of ["update_company($1,'{\"name\":\"hacked\"}')", "set_cancel_at_period_end($1,true)", "get_entitlements($1)"])
       await expect(as(a.owner.id, (q) => q(`select * from ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
+    for (const call of ["archive_design($1)", "export_design($1,'png')", "cancel_poster($1)", "submit_design($1,null,'')", "save_design_version($1,null,'{}')", "choose_design_version($1,null)"])
+      await expect(as(a.owner.id, (q) => q(`select ${call}`, [designB])), call).rejects.toThrow(/NOT_FOUND/);
   });
 
   it("anonymous visitors see no tables", async () => {
@@ -45,10 +57,12 @@ describe("tenant isolation", () => {
   it("clients cannot call server-only functions or write billing tables", async () => {
     const calls = ["record_payment('sandbox','x','y',1,'INR')", `reserve_usage('${a.tenant}','poster_generations',1,'k')`, `run_provisioning('${a.order.id}')`,
       `complete_free_order('${a.order.id}')`, "run_subscription_lifecycle()", `start_trial('${a.owner.id}','${a.order.plan_version_id}','monthly','{}')`,
-      `create_order('${a.owner.id}',null,'new','sandbox')`];
+      `create_order('${a.owner.id}',null,'new','sandbox')`,
+      "claim_ai_job('x',60)", `complete_poster_job('${a.order.id}','${a.order.id}','[]')`, `fail_ai_job('${a.order.id}','${a.order.id}','x',false)`, "ai_worker_heartbeat('x','{}')",
+      `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
-      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox"])
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update ai_providers set is_enabled = true"])
       await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
   });
 

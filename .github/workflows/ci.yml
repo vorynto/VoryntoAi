@@ -42,4 +42,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t vorynto-web .
+      - run: docker build --target web -t vorynto-web .
+      - run: docker build --target worker -t vorynto-worker .
+      - name: The worker image starts and can load its code
+        run: docker run --rm vorynto-worker 2>&1 | grep "NEXT_PUBLIC_SUPABASE_URL is not set"

@@ -61,6 +61,8 @@
 }
 @layer base {
   * { border-color: var(--line); }
+  /* Without this, one long line of text makes a grid wider than a phone. */
+  .grid > * { min-width: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; font-weight: 650; }
   p { text-wrap: pretty; }
@@ -70,6 +72,7 @@
 }
 @layer components {
   .field { @apply block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted/70 sm:text-sm; }
+  .file-field { @apply block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border file:border-solid file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-ink; }
   .field:focus { outline: 2px solid var(--brand); outline-offset: 0; }
   .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
 }

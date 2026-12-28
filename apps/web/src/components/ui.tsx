@@ -57,6 +57,7 @@ export const Badge = ({ tone = "neutral", children }: { tone?: Tone; children: R
 );
 const statusTone: Record<string, Tone> = {
   active: "good", trialing: "good", succeeded: "good", fulfilled: "good", captured: "good", paid: "good", sent: "good", accepted: "good", processed: "good",
+  approved: "good", in_review: "warn", changes_requested: "warn", generating: "neutral", rejected: "danger",
   past_due: "warn", grace_period: "warn", pending: "warn", failed: "danger", suspended: "danger", needs_attention: "danger", amount_mismatch: "danger", duplicate: "danger", expired: "danger",
 };
 export const StatusBadge = ({ status }: { status: string }) => <Badge tone={statusTone[status]}>{status.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())}</Badge>;

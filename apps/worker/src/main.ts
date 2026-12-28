@@ -1,0 +1,59 @@
+/** Background worker. Runs beside the web app, takes jobs from the database queue, and can be scaled by starting more copies. */
+import { randomUUID } from "node:crypto";
+import { hostname } from "node:os";
+import { fileURLToPath } from "node:url";
+import { createClient } from "@supabase/supabase-js";
+import { useFonts } from "@vorynto/poster";
+import { makePoster, type PosterJob } from "./poster.ts";
+import { providersFromEnv } from "./providers.ts";
+
+const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
+const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SECRET_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
+const providers = providersFromEnv(process.env); const name = `${hostname()}-${randomUUID().slice(0, 8)}`;
+const slots = Math.min(8, Math.max(1, Number(process.env.WORKER_CONCURRENCY) || 2)); const LEASE = 600;
+useFonts(fileURLToPath(new URL("../../../packages/poster/fonts", import.meta.url)));
+
+// Logs carry ids and error text, never briefs or copy.
+const log = (event: string, data: object = {}) => console.log(JSON.stringify({ at: new Date().toISOString(), worker: name, event, ...data }));
+async function rpc<T>(fn: string, args: object): Promise<T> { const { data, error } = await db.rpc(fn, args); if (error) throw new Error(`${fn}: ${error.message}`); return data as T; }
+let stopping = false; const wake = new AbortController();
+const sleep = (ms: number) => new Promise<void>((r) => { const t = setTimeout(done, ms); function done() { clearTimeout(t); wake.signal.removeEventListener("abort", done); r(); } wake.signal.addEventListener("abort", done); if (stopping) done(); });
+
+async function load(path: string) {
+  const { data, error } = await db.storage.from("brand-assets").download(path);
+  if (error || !data) throw new Error("asset_unavailable");
+  return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
+}
+async function handle(job: PosterJob) {
+  const started = Date.now();
+  try {
+    const options = await makePoster(job, {
+      providers, load,
+      log: (r) => rpc("record_ai_run", { p_tenant: job.tenant_id, p_job: job.id, p_agent: "graphic_designer", p_task: "poster.copy", p_provider: r.provider, p_model: r.model, p_status: r.status, p_error: r.error, p_input_tokens: r.usage.inputTokens, p_output_tokens: r.usage.outputTokens, p_latency_ms: r.ms }),
+    });
+    const kept = await rpc<boolean>("complete_poster_job", { p_job: job.id, p_token: job.token, p_versions: options });
+    log(kept ? "job.done" : "job.dropped", { job: job.id, ms: Date.now() - started, made_with: options[0]?.made_with });
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: detail === "asset_unavailable" ? detail : "internal", p_retry: true });
+    log("job.error", { job: job.id, attempt: job.attempt, outcome, detail: detail.slice(0, 300) });
+  }
+}
+async function slot() {
+  let wait = 1000;
+  while (!stopping) {
+    try {
+      const job = await rpc<PosterJob | null>("claim_ai_job", { p_worker: name, p_lease_seconds: LEASE });
+      if (job) { await handle(job); wait = 1000; continue; }
+      wait = 1000;
+    } catch (e) { log("queue.error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); wait = Math.min(wait * 2, 30_000); }
+    await sleep(wait);
+  }
+}
+const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [...providers.keys()] }).catch(() => log("heartbeat.error"));
+
+for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { if (!stopping) log("worker.stopping"); stopping = true; wake.abort(); });
+await beat(); const timer = setInterval(beat, 30_000);
+log("worker.started", { slots, providers: [...providers.keys()] });
+await Promise.all(Array.from({ length: slots }, slot));
+clearInterval(timer); log("worker.stopped");

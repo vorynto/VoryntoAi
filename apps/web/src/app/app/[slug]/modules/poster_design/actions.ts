@@ -1,0 +1,85 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
+import { briefSchema, format } from "@vorynto/poster/model";
+import { clip } from "@vorynto/poster/copy";
+import type { ActionState } from "@/components/form";
+import { errorMessage } from "@/lib/errors";
+import { getWorkspace } from "@/lib/session";
+import { BUCKET, parseDocument, prepareImage, UploadError, UUID } from "@/lib/studio";
+import { serviceClient } from "@/lib/supabase/server";
+
+/* The database checks permission, brand access, quota and approval state for every call here. */
+const ws = (data: FormData) => getWorkspace(String(data.get("slug")));
+const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
+const refresh = (slug: string) => revalidatePath(`/app/${slug}`, "layout");
+const id = (d: FormData, k: string) => { const v = str(d, k); return UUID.test(v) ? v : null; };
+
+export async function requestPoster(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const brand = id(data, "brand"); if (!brand) return { error: "Choose a brand." };
+  const b = briefSchema.safeParse({
+    ...Object.fromEntries(["message", "objective", "style", "language", "audience", "headline", "offer", "when", "where", "phone", "website", "cta", "terms"].map((k) => [k, str(data, k)])),
+    points: str(data, "points").split("\n").map((p) => p.replace(/^[\s•*-]+/, "").trim()).filter(Boolean), photoId: id(data, "photo"), showLogo: data.get("show_logo") === "on",
+  });
+  if (!b.success) return { error: b.error.issues[0]!.message };
+  if (!format(str(data, "format"))) return { error: "Choose a size." };
+  const { data: design, error } = await w.db.rpc("request_poster", {
+    p_tenant: w.tenant.id, p_brand: brand, p_design: id(data, "design") as string, p_name: str(data, "name").slice(0, 80) || clip(b.data.headline || b.data.message.split(/[.!?।\n]/).find((x) => x.trim()) || b.data.message, 60),
+    p_brief: b.data, p_format: str(data, "format"), p_idempotency_key: id(data, "key") ?? randomUUID(),
+  });
+  if (error) return { error: errorMessage(error) };
+  refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/poster_design/${design}`);
+}
+export async function cancelPoster(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("cancel_poster", { p_design: str(data, "design") });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Cancelled. It doesn’t count towards your posters." };
+}
+export async function archivePoster(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("archive_design", { p_design: str(data, "design") });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/poster_design`);
+}
+export async function savePoster(slug: string, design: string, expected: string, document: unknown): Promise<{ error: string } | { version: string }> {
+  const w = await getWorkspace(slug); const d = parseDocument(document); if (!d.success) return { error: errorMessage({ message: "INVALID_DOCUMENT" }) };
+  const { data: row } = await w.db.from("designs").select("format").eq("id", design).eq("tenant_id", w.tenant.id).maybeSingle(); const f = row && format(row.format);
+  if (!f || f.width !== d.data.width || f.height !== d.data.height) return { error: errorMessage({ message: "INVALID_DOCUMENT" }) };
+  const { data, error } = await w.db.rpc("save_design_version", { p_design: design, p_expected: expected, p_document: d.data });
+  if (error) return { error: errorMessage(error) }; return { version: data }; // The editor refreshes the page itself, once it knows this version is its own.
+}
+export async function chooseVersion(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("choose_design_version", { p_design: str(data, "design"), p_version: str(data, "version") });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+export async function submitPoster(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("submit_design", { p_design: str(data, "design"), p_version: str(data, "version"), p_note: str(data, "note").slice(0, 1000) });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Sent for approval." };
+}
+export async function decide(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const approve = data.get("decision") === "approve"; const note = str(data, "note").slice(0, 1000);
+  if (!approve && note.length < 3) return { error: "Say what should change, so the designer knows what to do." };
+  const { error } = await w.db.rpc("decide_approval", { p_approval: str(data, "approval"), p_approve: approve, p_note: note });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: approve ? "Approved. It’s ready to download." : "Sent back with your note." };
+}
+
+export async function uploadAsset(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const brand = id(data, "brand"); const file = data.get("file"); const kind = data.get("kind") === "logo" ? "logo" : "photo";
+  if (!brand || !(file instanceof File) || !file.size) return { error: "Choose a file first." };
+  let img; try { img = await prepareImage(file, kind); } catch (e) { if (e instanceof UploadError) return { error: e.message }; throw e; }
+  const row = { id: randomUUID(), tenant_id: w.tenant.id, brand_id: brand };
+  // The row comes first: it runs as the user, so permission and storage limits are settled before any file is stored.
+  const { error } = await w.db.from("brand_assets").insert({ ...row, kind, name: (file.name || kind).slice(0, 160), mime: img.mime, bytes: img.data.length, width: img.width, height: img.height });
+  if (error) return { error: errorMessage(error) };
+  const up = await serviceClient().storage.from(BUCKET).upload(`${row.tenant_id}/${row.brand_id}/${row.id}`, img.data, { contentType: img.mime });
+  if (up.error) { console.error("Asset upload failed", up.error.message); await w.db.from("brand_assets").delete().eq("id", row.id); return { error: "The upload didn’t finish. Try again." }; }
+  refresh(w.tenant.slug); return { ok: kind === "logo" ? "Logo saved. New posters will use it." : "Photo added." };
+}
+export async function deleteAsset(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { data: rows, error } = await w.db.from("brand_assets").delete().eq("id", str(data, "asset")).eq("tenant_id", w.tenant.id).select("storage_path");
+  if (error || !rows?.length) return { error: errorMessage(error ?? { code: "42501" }) };
+  const gone = await serviceClient().storage.from(BUCKET).remove(rows.map((r) => r.storage_path)); if (gone.error) console.error("Asset file not removed", gone.error.message);
+  refresh(w.tenant.slug); return { ok: "Deleted." };
+}
+export async function saveAiSettings(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("set_ai_settings", { p_tenant: w.tenant.id, p_allow_external: data.get("allow_external") === "on" });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved." };
+}

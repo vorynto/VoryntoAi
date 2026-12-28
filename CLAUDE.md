@@ -16,6 +16,10 @@ Requirements: `docs/PRODUCT_REQUIREMENTS.md`. Current state: `docs/PROGRESS.md`.
 - No invented testimonials, logos or results.
 - Do not deploy, spend, message customers or run destructive database commands without being asked.
 
+- AI writes words only. Prices, dates, places and contact details are printed as the customer typed them.
+- AI keys belong to `apps/worker`. Slow or paid work goes through `ai_jobs`, never a page or action.
+- Never run `pnpm test:db` while a worker or the browser tests are running. They share the queue.
+
 ## Next.js 16
 
 `src/proxy.ts` replaces middleware. `params`, `searchParams`, `cookies()` and `headers()` are async.

@@ -11,9 +11,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> { const
 export default async function WorkspaceLayout({ children, params }: P & { children: React.ReactNode }) {
   const w = await getWorkspace((await params).slug); const base = `/app/${w.tenant.slug}`;
   const { data: sub } = await w.db.from("subscriptions").select("status, trial_ends_at, grace_ends_at, current_period_end, cancel_at_period_end").eq("tenant_id", w.tenant.id).maybeSingle();
+  const review = w.can("creative.view") && w.feature("module.poster_design")?.has_access;
+  const { count: pending } = review ? await w.db.from("approvals").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("status", "pending") : { count: 0 };
   const blocked = w.entitlements.some((e) => ["suspended", "subscription_expired"].includes(e.state));
   const groups: NavGroup[] = [
-    { items: [{ href: base, label: "Dashboard" }, { href: `${base}/brands`, label: "Brands and projects" }, { href: `${base}/team`, label: "Team" }] },
+    { items: [{ href: base, label: "Dashboard" }, { href: `${base}/brands`, label: "Brands and projects" }, ...(review ? [{ href: `${base}/approvals`, label: "Approvals", count: pending ?? 0 }] : []), { href: `${base}/team`, label: "Team" }] },
     { title: "Marketing", items: w.entitlements.filter((e) => e.category === "module").map((e) => ({ href: `${base}/modules/${e.feature_key.replace("module.", "")}`, label: e.name, locked: !e.has_access })) },
     { title: "Account", items: [{ href: `${base}/usage`, label: "Usage" }, ...(w.can("billing.view") ? [{ href: `${base}/billing`, label: "Subscription and billing" }] : []), ...(w.can("audit.view") ? [{ href: `${base}/activity`, label: "Activity log" }] : []), { href: `${base}/settings`, label: "Settings" }] },
   ];

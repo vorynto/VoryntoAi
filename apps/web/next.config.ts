@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
@@ -19,6 +20,13 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  transpilePackages: ["@vorynto/poster"],
+  serverExternalPackages: ["harfbuzzjs", "sharp"],
+  // The poster fonts are read from disk at run time, so a standalone build has to be told to include them.
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
+  outputFileTracingIncludes: { "/**": ["../../packages/poster/fonts/**"] },
+  // Logo and photo uploads. The app itself accepts files up to 8 MB.
+  experimental: { serverActions: { bodySizeLimit: "9mb" } },
   output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   headers: async () => [
     {
