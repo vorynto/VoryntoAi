@@ -1,6 +1,6 @@
 # Deployment
 
-Nothing has been deployed. This is the runbook.
+The database is deployed (step 1). Nothing else is. This is the runbook.
 
 ## What you need
 
@@ -8,7 +8,7 @@ A Supabase project in an Indian region, a host for two containers (Coolify works
 
 ## First deployment
 
-1. **Database.** `supabase link --project-ref <ref>`, then `supabase db push`. Do not load `seed.sql`: its prices are examples.
+1. **Database.** `supabase link --project-ref <ref>`, then `supabase db push`. Do not load `seed.sql`: its prices are examples. **Done** for project `syphgkgmmmbzkcmxlnul` (Mumbai). Its migration records use the file versions, so `supabase db push` applies only new files. It is on the free plan, which [pauses a project after about a week of low activity](https://supabase.com/docs/guides/platform/free-project-pausing) and offers no backup downloads. Upgrade before launch.
 2. **Auth settings.** `supabase config push` does not suit production as is, so set these in the dashboard: site URL, redirect URLs (`https://<domain>/**`), email confirmation on, SMTP, and the three templates from `supabase/templates`.
 3. **Containers.** Build the `Dockerfile` in the repository root twice:
    - `--target web`: the site. Port 3000, health check `/api/health`.

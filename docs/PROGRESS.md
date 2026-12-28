@@ -1,5 +1,13 @@
 # Progress
 
+## 28 December 2026: hosted database
+
+**Done:** Supabase project "Vorynto AI" (`syphgkgmmmbzkcmxlnul`, Mumbai, free plan) holds all ten migrations. Its tables, functions, access rules and reference data were compared with the tested local database and match. It has no customers, plans or prices yet.
+
+**Fixed on the way:** ending support access that was never open could add a line to another company's activity log.
+
+**Not done:** Auth settings, email, the two containers, the scheduler and the first Super Admin. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## 28 December 2026: Social Media (beta)
 
 **Built and tested:** captions for Instagram, Facebook, LinkedIn, X and WhatsApp status from one brief, or free from the customer's own words. Editing with version history, approved posters or brand photos as the picture, month calendar and list, approvals beside posters, an email when an approved post is due, copy and mark as posted, with undo. Scheduled posts and AI credits are metered.
@@ -34,4 +42,4 @@
 - Super Admin: overview, companies, assigned subscriptions, overrides, support access, plans, add-ons, coupons, finance, operations, leads, audit log, settings
 - Continuous integration file and container image
 
-**Not built:** every AI and marketing module except posters and social posts, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, any deployment, the CI workflow itself (it first runs on a pull request or on `main`).
+**Not built:** every AI and marketing module except posters and social posts, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).

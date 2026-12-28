@@ -143,6 +143,14 @@ describe("platform staff", () => {
     await sql("update support_access_grants set expires_at = now() - interval '1 second' where tenant_id=$1", [tenant]);
     expect(await see()).toEqual([]);
     expect(await as(owner.id, (q) => q("select 1 from audit_logs where tenant_id=$1 and action='support_access.started'", [tenant]))).toHaveLength(1);
+    // Ending access that is not open writes nothing, whoever calls it.
+    const stranger = await newUser();
+    for (const id of [stranger.id, s.id]) await as(id, (q) => q("select admin_end_support_access($1)", [tenant]));
+    expect(await sql("select 1 from audit_logs where tenant_id=$1 and action='support_access.ended'", [tenant])).toHaveLength(0);
+    await as(s.id, (q) => q("select admin_grant_support_access($1,'Customer ticket 1235')", [tenant]));
+    await as(s.id, (q) => q("select admin_end_support_access($1)", [tenant]));
+    expect(await see()).toEqual([]);
+    expect(await sql("select 1 from audit_logs where tenant_id=$1 and action='support_access.ended'", [tenant])).toHaveLength(1);
   });
 
   it("admin functions reject customers and under-privileged staff", async () => {
