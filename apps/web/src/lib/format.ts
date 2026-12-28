@@ -1,6 +1,8 @@
 export const money = (minor: number, currency = "INR") =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
 export const number = (n: number) => new Intl.NumberFormat("en-IN").format(n);
+/** A quota in its natural unit. Storage is counted in MB and shown in GB. */
+export const quantity = (n: number, unit?: string) => (unit === "MB" ? (n >= 1024 ? `${number(Math.round(n / 102.4) / 10)} GB` : `${number(n)} MB`) : number(n));
 export const date = (d: string | Date | null | undefined) =>
   d ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(d)) : "—";
 export const dateTime = (d: string | Date | null | undefined) =>

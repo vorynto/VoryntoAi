@@ -33,7 +33,7 @@ export function PlanRun() {
               {l.tasks.map((t, i) => {
                 const shown = step >= l.at[i]!; const hold = l.hold === i; const done = hold ? approved : shown;
                 return (
-                  <div key={t} className={cx("flex-1 rounded-md px-3 py-2 text-sm leading-snug transition duration-500", shown ? "opacity-100" : "opacity-15", hold && !approved ? "bg-[#ffd98a] text-[#3b2800]" : "bg-white/10")}>
+                  <div key={t} className={cx("flex-1 rounded-md px-3 py-2 text-sm leading-snug transition duration-500", shown ? "opacity-100" : "opacity-40", hold && !approved ? "bg-[#ffd98a] text-[#3b2800]" : "bg-white/10")}>
                     {t}<span className={cx("mt-0.5 block text-xs", hold && !approved ? "font-semibold" : "text-white/65")}>{hold && !approved ? "Waiting for you" : done ? (hold ? "Approved by you" : "Ready") : "Queued"}</span>
                   </div>
                 );

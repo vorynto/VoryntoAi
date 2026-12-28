@@ -34,7 +34,7 @@ export async function getQuote(input: { kind: string; tenant?: string; version?:
   const p = purchase.safeParse(input);
   if (!p.success) return { error: "This checkout link is incomplete. Start again from Pricing." };
   if (input.coupon && !(await withinRate("coupon", 30, 600, user.id))) return { error: "Too many coupon attempts. Try again later." };
-  const { data, error } = await serviceClient().rpc("quote_order", { p_user: user.id, p_tenant: p.data.tenant, p_kind: p.data.kind, p_version: p.data.version, p_interval: p.data.interval, p_addon: p.data.addon, p_quantity: p.data.quantity, p_coupon: input.coupon || undefined, p_state: input.state || undefined } as never);
+  const { data, error } = await serviceClient().rpc("quote_order", { p_user: user.id, p_tenant: (p.data.tenant ?? null) as string, p_kind: p.data.kind, p_version: p.data.version, p_interval: p.data.interval, p_addon: p.data.addon, p_quantity: p.data.quantity, p_coupon: input.coupon || undefined, p_state: input.state || undefined });
   return error ? { error: errorMessage(error) } : { quote: data as unknown as Quote };
 }
 
@@ -55,7 +55,7 @@ export async function placeOrder(_: ActionState, data: FormData): Promise<Action
   const { ip, userAgent } = await clientInfo();
   await serviceClient().rpc("record_consent", { p_document: "refund_policy", p_version: legalVersion, p_ip: ip ?? undefined, p_user_agent: userAgent, p_user: user.id });
   const r = await openOrder({
-    p_user: user.id, p_tenant: p.data.tenant, p_kind: p.data.kind, p_version: p.data.version, p_interval: p.data.interval, p_addon: p.data.addon, p_quantity: p.data.quantity,
+    p_user: user.id, p_tenant: p.data.tenant ?? null, p_kind: p.data.kind, p_version: p.data.version, p_interval: p.data.interval, p_addon: p.data.addon, p_quantity: p.data.quantity,
     p_coupon: String(data.get("coupon") ?? "").trim() || undefined, p_company: co,
     p_billing: { name: b.data.billing_name, address: b.data.address, state: b.data.state, pincode: b.data.pincode, gstin: b.data.gstin, country: "IN", email: user.email ?? "" },
   });

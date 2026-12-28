@@ -34,6 +34,11 @@ export const getCatalog = cache(async () => {
   await connection(); // read at request time so a build never needs a database
   return load();
 });
+/** An add-on for an unreleased module is listed but not sold. The database refuses the order too. */
+export const onSale = (a: Addon, features: Feature[]) => {
+  const f = features.find((x) => x.key === a.feature_key);
+  return !features.some((x) => x.category === "module" && x.release_status === "in_development" && (x.key === f?.key || x.key === f?.requires_feature));
+};
 export const price = (p: Plan, interval: Interval) => p.prices.find((x) => x.interval === interval && x.currency === "INR")?.amount_minor;
 
 export function limitLabel(f: Pick<Feature, "limit_type" | "unit">, e: { unlimited: boolean; limit: number | null } | undefined) {

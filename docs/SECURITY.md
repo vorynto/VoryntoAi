@@ -1,0 +1,64 @@
+# Security
+
+## Controls in place
+
+| Risk | Control | Tested in |
+|---|---|---|
+| One company reads another's data | Row level security on every public table | `isolation.test.ts` |
+| Someone raises their own access | Roles change only through functions that refuse permissions the caller lacks | `isolation.test.ts` |
+| New function is exposed by accident | Functions are closed by default; a test compares the callable list | `isolation.test.ts` |
+| Staff browse customer work | Brands and projects need a time-limited, reasoned grant the customer can see | `isolation.test.ts`, `commerce.spec.ts` |
+| Forged payment | HMAC on the raw body, amount and currency checked | `payments.test.ts`, `commerce.spec.ts` |
+| Replayed payment | Unique event and payment ids | `billing.test.ts` |
+| Test payments in production | The app will not start | `lib.test.ts` |
+| Open redirect | Same-site paths only | `lib.test.ts` |
+| Script in customer text sent by email | HTML escaping, single-line subjects | `lib.test.ts` |
+| Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
+| Email scanners using up links | Confirmation needs a button press | `commerce.spec.ts` |
+
+Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitation tokens wiped after sending.
+
+## Rules
+
+- `SUPABASE_SECRET_KEY` is used only in `serviceClient()`. Never import it into a client component.
+- Platform staff are appointed with `pnpm admin:grant`, which needs direct database access.
+- Advertising, WhatsApp and telephony tokens must be encrypted in their own server-only table when those modules arrive.
+
+## Known gaps
+
+No two-factor screen, no CAPTCHA, and the content policy still allows inline scripts. No outside penetration test has been done. Details in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Company permission matrix
+
+Defaults copied into each new company. Owners hold everything, and can edit roles or add their own.
+
+| Role | Permissions |
+|---|---|
+| Company Administrator | All |
+| Digital Marketing Manager | All except billing, roles, managing members, settings and activity log |
+| Team Leader | Projects, see invitations, agents, approvals, creative, video, draft social, view leads and analytics |
+| Graphic Designer | Agents, creative view and edit, view social |
+| Video Editor | Agents, view creative, edit video, view social |
+| Content Writer | Agents, view creative, draft social, view SEO |
+| Social Media Manager | Agents, creative, draft and publish social, view analytics |
+| Meta Ads Specialist | Agents, view creative, manage Meta Ads, view analytics and leads |
+| Google Ads Specialist | Agents, manage Google Ads, view analytics and leads |
+| SEO Specialist | Agents, manage SEO, view analytics |
+| Sales Manager | Leads with export, WhatsApp, calls, view analytics |
+| Sales Executive | View and edit leads, WhatsApp, view calls |
+| Customer Support Executive | View leads, WhatsApp, view calls |
+| Finance Executive | Billing, usage, view analytics |
+| Client / Viewer | View creative, social, ads, SEO and analytics |
+
+No ads role can change budgets by default (`ad_budgets.manage`).
+
+## Platform permission matrix
+
+| Role | Companies | Support access | Plans | Finance | Operations | Leads | Audit | Settings |
+|---|---|---|---|---|---|---|---|---|
+| Super Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes |
+| Platform Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes |
+| Finance Admin | View | No | Manage | Yes | Yes | No | No | No |
+| Content Admin | No | No | No | No | No | Yes | No | Yes |
+| Support Executive | View | Yes | No | No | No | Yes | No | No |
+| AI Infrastructure Admin | No | No | No | No | No | No | Yes | No |

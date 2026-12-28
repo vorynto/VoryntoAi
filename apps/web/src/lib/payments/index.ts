@@ -81,7 +81,9 @@ export async function openOrder(args: Omit<Parameters<typeof rpcCreate>[0], "p_p
   return { order };
 }
 type CreateArgs = {
-  p_user: string; p_tenant?: string; p_kind: string; p_provider: string; p_version?: string; p_interval?: string; p_addon?: string;
+  /** Null for a first purchase. It has no SQL default, so leaving it out would not match the function. */
+  p_tenant: string | null;
+  p_user: string; p_kind: string; p_provider: string; p_version?: string; p_interval?: string; p_addon?: string;
   p_quantity?: number; p_coupon?: string; p_company?: Record<string, string>; p_billing?: Record<string, string>;
 };
-const rpcCreate = (a: CreateArgs) => serviceClient().rpc("create_order", a as never).single<{ id: string; total_minor: number; currency: string; provider_order_id: string | null }>();
+const rpcCreate = (a: CreateArgs) => serviceClient().rpc("create_order", a as CreateArgs & { p_tenant: string }).single<{ id: string; total_minor: number; currency: string; provider_order_id: string | null }>();

@@ -26,6 +26,7 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
     return () => { live = false; };
   }, [key, trial, coupon]);
   const q = result.quote;
+  const rate = (q?.tax_breakdown.rate_bps ?? 0) / 100;
   return (
     <ActionForm action={trial ? startTrial : placeOrder} className="mt-8 grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]">
       <div className="space-y-8">
@@ -56,7 +57,7 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
           <dl className="mt-4 space-y-2.5 text-sm tabular-nums" aria-live="polite">
             {q.lines.map((l) => <Row key={l.label} label={l.label} value={money(l.amount_minor, q.currency)} />)}
             {q.discount_minor > 0 && <Row label={`Coupon ${coupon.toUpperCase()}`} value={`−${money(q.discount_minor, q.currency)}`} />}
-            {q.tax_minor > 0 && (state ? <Row label={q.tax_breakdown.igst_minor !== undefined ? "IGST 18%" : "CGST 9% + SGST 9%"} value={money(q.tax_minor, q.currency)} /> : <Row label="GST" value={money(q.tax_minor, q.currency)} />)}
+            {q.tax_minor > 0 && (state ? <Row label={q.tax_breakdown.igst_minor !== undefined ? `IGST ${rate}%` : `CGST ${rate / 2}% + SGST ${rate / 2}%`} value={money(q.tax_minor, q.currency)} /> : <Row label="GST" value={money(q.tax_minor, q.currency)} />)}
             <div className="flex justify-between border-t pt-3 text-lg font-bold"><dt>Total today</dt><dd data-testid="total">{money(q.total_minor, q.currency)}</dd></div>
           </dl>
         )}

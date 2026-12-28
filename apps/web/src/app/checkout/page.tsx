@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ButtonLink, Notice } from "@/components/ui";
-import { getCatalog, price } from "@/lib/catalog";
+import { getCatalog, onSale, price } from "@/lib/catalog";
 import { env } from "@/lib/env";
 import { INTERVALS, isInterval } from "@/lib/format";
 import { getUser } from "@/lib/session";
@@ -19,7 +19,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   const plan = plans.find((p) => p.code === q.plan && !p.is_contact_sales);
   const interval = isInterval(q.interval) ? q.interval : "monthly";
   const addon = addons.find((a) => a.code === q.addon);
-  const wrong = (kind === "addon" && !addon) || (["new", "activate", "change"].includes(kind) && (!plan || price(plan, interval) === undefined)) || (q.workspace && !tenant);
+  const wrong = (kind === "addon" && (!addon || !onSale(addon, features))) || (["new", "activate", "change"].includes(kind) && (!plan || price(plan, interval) === undefined)) || (q.workspace && !tenant);
   if (wrong) return <div className="max-w-lg"><h1 className="text-2xl">Choose a plan first</h1><p className="mt-2 text-muted">This link doesn’t match anything we currently sell.</p><ButtonLink href="/pricing" className="mt-6">See plans</ButtonLink></div>;
   const { data: profile } = await db.from("profiles").select("full_name").eq("id", user.id).single();
   const pending = plan && kind !== "addon" ? features.filter((f) => f.category === "module" && f.release_status === "in_development" && plan.entitlements[f.key]) : [];

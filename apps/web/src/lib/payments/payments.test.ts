@@ -1,0 +1,50 @@
+import { describe, expect, it, vi } from "vitest";
+import { RazorpayProvider } from "./razorpay";
+import { SandboxProvider } from "./sandbox";
+import { hmac, verifyHmac } from "./signature";
+
+const cfg = { keyId: "rzp_test_x", keySecret: "key-secret", webhookSecret: "hook-secret" };
+const entity = { id: "pay_1", order_id: "order_1", amount: 353882, currency: "INR", status: "captured", method: "upi" };
+const hook = (event: string, sign = cfg.webhookSecret) => { const body = JSON.stringify({ event, payload: { payment: { entity } } }); return [body, new Headers({ "x-razorpay-signature": hmac(sign, body) })] as const; };
+const http = (json: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(json), { status })) as unknown as typeof fetch;
+
+describe("signatures", () => {
+  it("accepts only the exact body and secret", () => {
+    const s = hmac("k", "body");
+    expect(verifyHmac("k", "body", s)).toBe(true);
+    for (const [k, b, v] of [["k", "body2", s], ["j", "body", s], ["k", "body", "short"], ["k", "body", null], ["", "body", hmac("", "body")]] as const) expect(verifyHmac(k, b, v)).toBe(false);
+  });
+});
+describe("Razorpay adapter", () => {
+  const rp = new RazorpayProvider(cfg);
+  it("maps captured and failed payments, and ignores the rest", () => {
+    expect(rp.verifyWebhook(...hook("payment.captured"))?.event).toEqual({ type: "captured", providerOrderId: "order_1", paymentId: "pay_1", amountMinor: 353882, currency: "INR", method: "upi" });
+    expect(rp.verifyWebhook(...hook("payment.failed"))?.event.type).toBe("failed");
+    expect(rp.verifyWebhook(...hook("refund.created"))?.event.type).toBe("ignored");
+  });
+  it("rejects a wrong secret and survives malformed JSON", () => {
+    expect(rp.verifyWebhook(...hook("payment.captured", "other"))).toBeNull();
+    expect(rp.verifyWebhook("{", new Headers({ "x-razorpay-signature": hmac(cfg.webhookSecret, "{") }))).toBeNull();
+  });
+  it("gives redeliveries of the same body the same event id", () => {
+    expect(rp.verifyWebhook(...hook("payment.captured"))!.eventId).toBe(rp.verifyWebhook(...hook("payment.captured"))!.eventId);
+  });
+  it("asks Razorpay before trusting the browser", async () => {
+    const o = { providerOrderId: "order_1", paymentId: "pay_1", signature: hmac(cfg.keySecret, "order_1|pay_1") };
+    expect(await new RazorpayProvider(cfg, http(entity)).confirmCheckout(o)).toMatchObject({ type: "captured", amountMinor: 353882 });
+    expect(await new RazorpayProvider(cfg, http({ ...entity, status: "authorized" })).confirmCheckout(o)).toEqual({ type: "ignored" });
+    expect(await new RazorpayProvider(cfg, http({ ...entity, order_id: "order_2" })).confirmCheckout(o)).toBeNull();
+    const f = http(entity);
+    expect(await new RazorpayProvider(cfg, f).confirmCheckout({ ...o, signature: "forged" })).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("does not leak credentials in errors", async () => {
+    await expect(new RazorpayProvider(cfg, http({}, 401)).createOrder({ orderId: "1", amountMinor: 1, currency: "INR" })).rejects.toThrow(/^Razorpay orders returned 401$/);
+  });
+});
+it("sandbox round-trips through its own signature check", () => {
+  const s = new SandboxProvider("s".repeat(32)); const e = { type: "captured", providerOrderId: "o", paymentId: "p", amountMinor: 1, currency: "INR" } as const;
+  const w = s.signedWebhook(e);
+  expect(s.verifyWebhook(w.body, w.headers)?.event).toEqual(e);
+  expect(s.verifyWebhook(w.body + " ", w.headers)).toBeNull();
+});

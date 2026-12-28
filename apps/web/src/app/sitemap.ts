@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic"; // the site URL is only known when the server starts
 import type { MetadataRoute } from "next";
 import { industries } from "@/lib/content/industries";
 import { services } from "@/lib/content/services";

@@ -148,6 +148,9 @@ begin
     if not found then raise exception 'ADDON_NOT_AVAILABLE'; end if;
     p_currency := ad.currency;
     select * into f from public.features where key = ad.feature_key;
+    -- Never charge for something that cannot be used yet. Staff lift this by changing the module's release status.
+    if exists (select 1 from public.features x where x.key in (f.key, f.requires_feature) and x.category = 'module' and x.release_status = 'in_development') then
+      raise exception 'ADDON_NOT_RELEASED'; end if;
     if f.requires_feature is not null and not app.feature_access(p_tenant, f.requires_feature) then raise exception 'ADDON_INCOMPATIBLE'; end if;
     if ad.billing = 'one_time' and f.limit_type <> 'monthly' then raise exception 'ADDON_INCOMPATIBLE'; end if;
     if f.limit_type = 'boolean' and app.feature_access(p_tenant, f.key) then raise exception 'ADDON_ALREADY_ACTIVE'; end if;

@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const dev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
@@ -9,7 +8,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${supabase} https://*.razorpay.com${dev ? " ws:" : ""}`,
+  // The browser never talks to Supabase directly, so it is not listed.
+  `connect-src 'self' https://*.razorpay.com${dev ? " ws:" : ""}`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -19,7 +19,7 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  output: "standalone",
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   headers: async () => [
     {
       source: "/:path*",

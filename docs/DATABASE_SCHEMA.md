@@ -1,0 +1,59 @@
+# Database schema
+
+The source of truth is `supabase/migrations`. Every `public` table has row level security on. Money is stored in minor units (paise).
+
+```mermaid
+erDiagram
+  profiles ||--o{ tenant_memberships : joins
+  tenants ||--o{ tenant_memberships : has
+  tenants ||--o{ roles : defines
+  roles ||--o{ role_permissions : grants
+  permissions ||--o{ role_permissions : in
+  tenant_memberships ||--o{ membership_brand_access : limited_to
+  tenants ||--o{ brands : owns
+  brands ||--o{ projects : contains
+  tenants ||--o{ invitations : sends
+  plans ||--o{ plan_versions : versioned_as
+  plan_versions ||--o{ plan_prices : priced_by
+  plan_versions ||--o{ plan_entitlements : includes
+  features ||--o{ plan_entitlements : limited_in
+  tenants ||--|| subscriptions : has
+  plan_versions ||--o{ subscriptions : sold_as
+  features ||--o{ addons : extended_by
+  tenants ||--o{ subscription_addons : buys
+  tenants ||--o{ entitlement_overrides : adjusted_by
+  tenants ||--o{ usage_counters : counts
+  tenants ||--o{ usage_reservations : holds
+  profiles ||--o{ orders : places
+  orders ||--o{ payments : settled_by
+  orders ||--o| invoices : documented_by
+  orders ||--o| tenant_provisioning_jobs : fulfilled_by
+  profiles ||--o| platform_staff : may_be
+  platform_staff ||--o{ support_access_grants : opens
+```
+
+## Tables
+
+| Group | Tables |
+|---|---|
+| Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
+| Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
+| Work | `brands`, `projects` |
+| Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
+| Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
+| Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
+| Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
+| Platform | `platform_settings`, `audit_logs`, `email_outbox`, `website_leads`, `app.rate_limits`, `app.invoice_counters` |
+
+## Rules the schema holds
+
+- A tenant has at most one subscription row. Its history is in `subscription_events`.
+- Payment, webhook and order ids are unique, so a repeated delivery cannot create a second record.
+- `usage_ledger` and `audit_logs` cannot be edited or deleted through the API.
+- `tenant_id` is on every tenant-owned row, and brand and project links include it, so a row cannot point into another tenant.
+
+## Changing it
+
+Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
+
+Tables for social, ads, CRM, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.

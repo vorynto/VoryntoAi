@@ -29,7 +29,7 @@ export default async function ServicePage({ params }: P) {
         </div>
         <ol className="self-end rounded-xl border bg-surface p-6">{s.steps.map((t, n) => <li key={t} className="flex gap-4 border-b py-3.5 first:pt-0 last:border-0 last:pb-0"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-tint text-sm font-bold text-link tabular-nums">{n + 1}</span><span className="font-medium">{t}</span></li>)}</ol>
       </div>
-      {f?.release_status === "in_development" && <div className="wrap"><Notice title="This module is still being built">You can reserve it with a plan today, but it is not usable yet. <Link className="font-semibold underline" href="/contact">Ask us about timing</Link> before you buy if you need it now.</Notice></div>}
+      {f?.release_status === "in_development" && <div className="wrap"><Notice title="This module is still being built">You can’t use it yet, even on a plan that includes it. <Link className="font-semibold underline" href="/contact">Ask us about timing</Link> before you buy if you need it now.</Notice></div>}
       <Section title="What it does"><dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2">{s.capabilities.map(([t, d]) => <div key={t} className="border-t pt-4"><dt className="text-lg font-semibold">{t}</dt><dd className="mt-1.5 text-muted">{d}</dd></div>)}</dl></Section>
       <Section className="bg-surface"><div className="grid gap-10 md:grid-cols-3">
         <div><h2 className="text-xl">Good for</h2><ul className="mt-3 space-y-1.5 text-muted">{s.uses.map((u) => <li key={u}>{u}</li>)}</ul></div>

@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   RENEWAL_TOO_EARLY: "It’s too early to renew. Renewal opens 30 days before the period ends, or on the end date if a plan change is scheduled.",
   SAME_PLAN: "You’re already on this plan.",
   ADDON_NOT_AVAILABLE: "That add-on is no longer on sale.",
+  ADDON_NOT_RELEASED: "This add-on goes on sale when its module is released.",
   ADDON_INCOMPATIBLE: "This add-on needs a module your plan doesn’t include.",
   ADDON_ALREADY_ACTIVE: "Your plan already includes this.",
   COUPON_INVALID: "That coupon code isn’t valid for this plan.",

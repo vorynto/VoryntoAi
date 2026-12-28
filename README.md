@@ -1,0 +1,31 @@
+# Vorynto AI
+
+A multi-tenant digital marketing platform by Vorynto Pvt. Ltd. Companies sign up, choose a plan, pay, and get a private workspace. Staff run the business from a Super Admin portal.
+
+The commercial foundation works. The AI marketing modules are not built yet, and the product says so wherever they appear. See [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Run it
+
+You need Node 22, pnpm and Docker.
+
+```bash
+pnpm install
+pnpm db:start     # local database, sign-in and mail catcher
+pnpm env:local    # writes apps/web/.env.local
+pnpm dev          # http://localhost:3000
+```
+
+Email sent locally appears at http://127.0.0.1:25424. Payments use a test gateway: you choose success or decline.
+
+To open `/admin`, sign up, confirm the email, then run `pnpm admin:grant you@example.com`.
+
+## Check it
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm test:db
+pnpm build && pnpm test:e2e
+```
+
+## Read next
+
+[Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE_SCHEMA.md) · [Entitlements](docs/SUBSCRIPTION_ENGINE.md) · [Billing](docs/BILLING_ARCHITECTURE.md) · [Provisioning](docs/TENANT_PROVISIONING.md) · [Security](docs/SECURITY.md) · [API](docs/API_CONTRACTS.md) · [Integrations](docs/INTEGRATIONS.md) · [AI design](docs/AI_ARCHITECTURE.md) · [Website](docs/WEBSITE_CMS.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) · [Decisions](docs/DECISIONS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Original requirements](docs/PRODUCT_REQUIREMENTS.md)

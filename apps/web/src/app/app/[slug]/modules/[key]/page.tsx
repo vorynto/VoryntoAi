@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, ButtonLink, Notice, PageHeader, Panel, ReleaseBadge } from "@/components/ui";
-import { getCatalog, price } from "@/lib/catalog";
+import { getCatalog, onSale, price } from "@/lib/catalog";
 import { services } from "@/lib/content/services";
 import { money, number } from "@/lib/format";
 import { getWorkspace } from "@/lib/session";
@@ -11,7 +11,7 @@ type P = { params: Promise<{ slug: string; key: string }> };
 export async function generateMetadata({ params }: P) { const { slug, key } = await params; return { title: (await getWorkspace(slug)).feature(`module.${key}`)?.name }; }
 export default async function Module({ params }: P) {
   const { slug, key } = await params; const w = await getWorkspace(slug); const f = w.feature(`module.${key}`); if (!f) notFound();
-  const { plans, addons } = await getCatalog(); const s = services.find((x) => x.feature === f.feature_key);
+  const { plans, addons, features } = await getCatalog(); const s = services.find((x) => x.feature === f.feature_key);
   const quotas = w.entitlements.filter((e) => e.requires_feature === f.feature_key && e.has_access);
   const buy = w.can("billing.manage"); const addon = addons.find((a) => a.feature_key === f.feature_key); const inPlans = plans.filter((p) => p.entitlements[f.feature_key] && !p.is_contact_sales);
   return (
@@ -26,7 +26,7 @@ export default async function Module({ params }: P) {
         ) : ["suspended", "subscription_expired"].includes(f.state) ? <Notice tone="danger">This isn’t available while the workspace is read-only.</Notice> : (
           <Panel title={`Add ${f.name}`} description={f.release_status === "in_development" ? "This module is still in development, so you can’t use it yet even after upgrading." : undefined}>
             <ul className="divide-y">
-              {addon && <li className="flex flex-wrap items-center justify-between gap-3 py-3"><span><span className="font-medium">As an add-on</span><span className="block text-sm text-muted">{money(addon.amount_minor)} a month, on top of your plan</span></span>{buy && <ButtonLink size="sm" href={`/checkout?workspace=${slug}&kind=addon&addon=${addon.code}`}>Buy add-on</ButtonLink>}</li>}
+              {addon && <li className="flex flex-wrap items-center justify-between gap-3 py-3"><span><span className="font-medium">As an add-on</span><span className="block text-sm text-muted">{money(addon.amount_minor)} a month, on top of your plan</span></span>{!onSale(addon, features) ? <span className="text-sm text-muted">On sale when released</span> : buy && <ButtonLink size="sm" href={`/checkout?workspace=${slug}&kind=addon&addon=${addon.code}`}>Buy add-on</ButtonLink>}</li>}
               {inPlans.map((p) => <li key={p.code} className="flex flex-wrap items-center justify-between gap-3 py-3"><span><span className="font-medium">With {p.name}</span><span className="block text-sm text-muted">{price(p, "monthly") !== undefined ? `${money(price(p, "monthly")!)} a month` : p.description}</span></span>{buy && <ButtonLink size="sm" variant="secondary" href={`/app/${slug}/billing#plans`}>Compare</ButtonLink>}</li>)}
               {!addon && !inPlans.length && <li className="py-3 text-muted">Available through Enterprise. <Link href="/contact?topic=enterprise" className="text-link underline">Talk to sales</Link></li>}
             </ul>

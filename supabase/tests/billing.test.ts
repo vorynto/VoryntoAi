@@ -137,8 +137,13 @@ describe("pricing", () => {
     await buy(owner.id, { tenant, kind: "addon", addon: "extra_brand", qty: 2 });
     expect((await feature(tenant, "brands")).limit_value).toBe(3);
     expect((await feature(tenant, "module.voice")).state).toBe("addon_required");
-    await expect(order(owner.id, { tenant, kind: "addon", addon: "voice_minutes_100" })).rejects.toThrow(/ADDON_INCOMPATIBLE/);
-    await buy(owner.id, { tenant, kind: "addon", addon: "voice_module" });
+    // Nobody can be charged for a module that isn't released.
+    for (const addon of ["voice_module", "voice_minutes_100"]) await expect(order(owner.id, { tenant, kind: "addon", addon })).rejects.toThrow(/ADDON_NOT_RELEASED/);
+    await sql("update features set release_status = 'available' where key = 'module.voice'");
+    try {
+      await expect(order(owner.id, { tenant, kind: "addon", addon: "voice_minutes_100" })).rejects.toThrow(/ADDON_INCOMPATIBLE/);
+      await buy(owner.id, { tenant, kind: "addon", addon: "voice_module" });
+    } finally { await sql("update features set release_status = 'in_development' where key = 'module.voice'"); }
     expect((await feature(tenant, "module.voice")).state).toBe("included");
     const renewal = await order(owner.id, { tenant, kind: "renewal" }).catch((e) => e);
     if (renewal instanceof Error) { expect(renewal.message).toMatch(/TOO_EARLY/); await shift(tenant, 5); }

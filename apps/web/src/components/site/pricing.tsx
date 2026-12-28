@@ -6,7 +6,8 @@ import { INTERVALS, intervalMonths, money, type Interval } from "@/lib/format";
 import { buttonClass, cx } from "../ui";
 
 const label = (f: Feature, e: { unlimited: boolean; limit: number | null }) =>
-  e.unlimited ? `Unlimited ${f.name.toLowerCase()}` : f.unit === "MB" ? `${Math.round((e.limit ?? 0) / 1024)} GB storage` : `${new Intl.NumberFormat("en-IN").format(e.limit ?? 0)} ${f.name.toLowerCase()}${f.limit_type === "monthly" ? " a month" : ""}`;
+  e.unlimited ? `Unlimited ${f.name.toLowerCase()}` : f.unit === "MB" ? `${Math.round((e.limit ?? 0) / 1024)} GB storage` : `${new Intl.NumberFormat("en-IN").format(e.limit ?? 0)} ${(e.limit === 1 && one[f.key]) || f.name.toLowerCase()}${f.limit_type === "monthly" ? " a month" : ""}`;
+const one: Record<string, string> = { users: "team member", brands: "brand", social_accounts: "social media account" };
 const highlights = ["users", "brands", "social_accounts", "poster_generations", "video_generations", "leads"];
 
 export function PricingPlans({ plans, features, compact }: { plans: Plan[]; features: Feature[]; compact?: boolean }) {

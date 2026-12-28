@@ -16,7 +16,7 @@
     "test:e2e": "pnpm --filter @vorynto/web test:e2e",
     "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,storage-api,realtime,postgres-meta,supavisor",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
+    "db:reset": "supabase db reset && rm -rf apps/web/.next/cache/fetch-cache",
     "db:types": "supabase gen types typescript --local --schema public > apps/web/src/lib/database.types.ts",
     "env:local": "node scripts/write-local-env.mjs",
     "admin:grant": "node scripts/grant-platform-admin.mjs"
