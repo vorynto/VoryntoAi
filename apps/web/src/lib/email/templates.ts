@@ -1,0 +1,29 @@
+import { date, money } from "@/lib/format";
+
+type Payload = Record<string, string | number | undefined>;
+type Mail = { subject: string; heading: string; body: string[]; cta?: { label: string; path: string } };
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const templates: Record<string, (p: Payload, product: string) => Mail> = {
+  welcome: (p, product) => ({ subject: `${p.company} is ready on ${product}`, heading: "Your workspace is ready", body: [`${p.company} now has its own private workspace. Start by telling us about the business: it takes about three minutes.`], cta: { label: "Open workspace", path: `/app/${p.slug}/onboarding` } }),
+  invitation: (p, product) => ({ subject: `Join ${p.company} on ${product}`, heading: `Join ${p.company}`, body: [`${p.invited_by || "An administrator"} invited you to the ${p.company} workspace on ${product}.`, "The invitation expires in 7 days and only works for this email address."], cta: { label: "Accept invitation", path: `/invite/${p.token}` } }),
+  payment_received: (p) => ({ subject: `Payment received: ${money(Number(p.total_minor), String(p.currency))}`, heading: "Payment received", body: [`We received ${money(Number(p.total_minor), String(p.currency))} for ${p.company}. Your invoice is in Billing.`], cta: { label: "View invoice", path: `/app/${p.slug}/billing` } }),
+  payment_due: (p) => ({ subject: `Payment due for ${p.company}`, heading: "Your subscription is due for renewal", body: ["Your paid period has ended. Everything keeps working for a few more days while you renew.", "If it isn’t renewed, the workspace becomes read-only. Nothing is deleted."], cta: { label: "Renew now", path: `/app/${p.slug}/billing` } }),
+  renewal_due: (p) => ({ subject: `${p.company} renews on ${date(String(p.ends_at))}`, heading: "Renewal coming up", body: [`The current period for ${p.company} ends on ${date(String(p.ends_at))}. Renew any time before then to avoid interruption. We don’t charge you automatically.`], cta: { label: "Review and renew", path: `/app/${p.slug}/billing` } }),
+  subscription_suspended: (p) => ({ subject: `${p.company} is now read-only`, heading: "Workspace is read-only", body: ["The grace period has ended. Your data is safe and you can still view it. Choose a plan to start working again."], cta: { label: "Reactivate", path: `/app/${p.slug}/billing` } }),
+  trial_ending: (p) => ({ subject: `Your trial ends on ${date(String(p.ends_at))}`, heading: "Your trial is ending", body: [`Choose a plan by ${date(String(p.ends_at))} to keep working without a break.`], cta: { label: "Choose a plan", path: `/app/${p.slug}/billing` } }),
+  trial_expired: (p) => ({ subject: "Your trial has ended", heading: "Your trial has ended", body: ["Your workspace is now read-only and everything in it is saved. Choose a plan to pick up where you left off."], cta: { label: "Choose a plan", path: `/app/${p.slug}/billing` } }),
+  upgrade_requested: (p) => ({ subject: `${p.requested_by} asked for ${p.feature}`, heading: `Request for ${p.feature}`, body: [`${p.requested_by} would like ${p.feature} added to the ${p.company} workspace.`], cta: { label: "See options", path: `/app/${p.slug}/billing` } }),
+};
+
+export function renderEmail(template: string, payload: Payload, ctx: { product: string; siteUrl: string }) {
+  const make = templates[template];
+  if (!make) throw new Error(`Unknown email template: ${template}`);
+  const m = make(payload, ctx.product);
+  const url = m.cta && `${ctx.siteUrl}${m.cta.path}`;
+  return {
+    subject: m.subject.replace(/[\r\n]+/g, " "),
+    text: [m.heading, ...m.body, url && `${m.cta!.label}: ${url}`, ctx.product].filter(Boolean).join("\n\n"),
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 20px;color:#0b2536"><h1 style="font-size:22px;margin:0 0 12px">${esc(m.heading)}</h1>${m.body.map((b) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px">${esc(b)}</p>`).join("")}${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;background:#0f3d56;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${esc(m.cta!.label)}</a></p>` : ""}<p style="font-size:13px;color:#4a6475;margin:28px 0 0">${esc(ctx.product)}</p></div>`,
+  };
+}

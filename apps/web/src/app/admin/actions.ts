@@ -1,0 +1,129 @@
+"use server";
+import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { z } from "zod";
+import type { ActionState } from "@/components/form";
+import { CATALOG_TAG } from "@/lib/catalog";
+import { STATES } from "@/lib/content/places";
+import { dispatchEmails } from "@/lib/email/dispatch";
+import { errorMessage } from "@/lib/errors";
+import { isInterval, INTERVALS } from "@/lib/format";
+import { getStaff } from "@/lib/session";
+
+/* Every function runs as the staff member. The database checks their platform permission and writes the audit entry. */
+const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
+const rupees = (v: string) => { if (!/^\d{1,9}(\.\d{1,2})?$/.test(v)) return null; const [a, b = ""] = v.split("."); return Number(a) * 100 + Number(b.padEnd(2, "0")); };
+const endOfDay = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T23:59:59+05:30` : null);
+const done = (path: string, ok: string): ActionState => { revalidatePath(path, "layout"); return { ok }; };
+
+function subscriptionInput(data: FormData): { error: string } | { value: { version: string; interval: string; mode: string; amount: number | null; end: string } } {
+  const amountText = str(data, "amount"); const amount = amountText ? rupees(amountText) : null; const end = endOfDay(str(data, "ends_at"));
+  if (!str(data, "version")) return { error: "Choose a plan." };
+  if (!isInterval(data.get("interval"))) return { error: "Choose a billing period." };
+  if (amountText && amount === null) return { error: "Enter the amount in rupees, for example 25000 or 25000.50." };
+  if (!end) return { error: "Choose an end date." };
+  return { value: { version: str(data, "version"), interval: str(data, "interval"), mode: str(data, "mode"), amount, end } };
+}
+export async function createCompany(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const s = subscriptionInput(data); if ("error" in s) return s;
+  const email = z.email().safeParse(str(data, "owner_email")); if (!email.success) return { error: "Enter the owner’s email address." };
+  if (str(data, "name").length < 2) return { error: "Enter the company name." };
+  const { data: id, error } = await db.rpc("admin_create_company", { p_company: { name: str(data, "name"), business_category: str(data, "business_category"), state: str(data, "state"), city: str(data, "city"), gstin: str(data, "gstin"), country: "IN" }, p_owner_email: email.data, p_plan_version: s.value.version, p_interval: s.value.interval, p_mode: s.value.mode, p_amount: s.value.amount as number, p_ends_at: s.value.end, p_note: str(data, "note") });
+  if (error) return { error: errorMessage(error) };
+  after(() => dispatchEmails()); revalidatePath("/admin", "layout"); redirect(`/admin/companies/${id}`);
+}
+export async function assignSubscription(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const s = subscriptionInput(data); if ("error" in s) return s;
+  const { error } = await db.rpc("admin_assign_subscription", { p_tenant: str(data, "tenant"), p_plan_version: s.value.version, p_interval: s.value.interval, p_mode: s.value.mode, p_amount: s.value.amount as number, p_ends_at: s.value.end, p_note: str(data, "note") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Subscription updated. It applies immediately.");
+}
+export async function setCompanyStatus(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const status = z.enum(["active", "suspended", "deactivated"]).parse(data.get("status"));
+  const { error } = await db.rpc("admin_set_company_status", { p_tenant: str(data, "tenant"), p_status: status, p_reason: str(data, "reason") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Status updated.");
+}
+export async function setOverride(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const mode = str(data, "mode"); const limit = str(data, "limit");
+  if (mode === "limit" && !/^\d{1,12}$/.test(limit)) return { error: "Enter the limit as a whole number." };
+  const { error } = await db.rpc("admin_set_override", { p_tenant: str(data, "tenant"), p_feature: str(data, "feature"), p_enabled: mode !== "off", p_unlimited: mode === "unlimited", p_limit: (mode === "limit" ? Number(limit) : null) as number, p_expires_at: endOfDay(str(data, "expires_at")) as string, p_reason: str(data, "reason") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Override saved. It replaces the plan’s value.");
+}
+export async function clearOverride(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_clear_override", { p_tenant: str(data, "tenant"), p_feature: str(data, "feature") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Override removed.");
+}
+export async function supportAccess(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const tenant = str(data, "tenant");
+  if (data.get("end")) { const { error } = await db.rpc("admin_end_support_access", { p_tenant: tenant }); return error ? { error: errorMessage(error) } : done("/admin", "Access ended."); }
+  if (str(data, "reason").length < 10) return { error: "Describe why you need access, in at least 10 characters. The customer can see this." };
+  const { error } = await db.rpc("admin_grant_support_access", { p_tenant: tenant, p_reason: str(data, "reason") });
+  return error ? { error: errorMessage(error) } : done("/admin", "You have read-only access for 60 minutes.");
+}
+
+export async function savePlan(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const id = str(data, "id"); const prices = [];
+  if (str(data, "name").length < 2) return { error: "Enter a plan name." };
+  if (!id && !/^[a-z0-9][a-z0-9_-]{1,40}$/.test(str(data, "code"))) return { error: "The code needs 2 or more lowercase letters, numbers or dashes." };
+  for (const i of Object.keys(INTERVALS)) { const v = str(data, `price_${i}`); if (!v) continue; const a = rupees(v); if (a === null) return { error: `Enter the ${i} price in rupees.` }; prices.push({ billing_interval: i, currency: "INR", amount_minor: a }); }
+  const sales = data.get("is_contact_sales") === "on";
+  if (!prices.length && !sales) return { error: "Add at least one price, or mark the plan as “contact sales”." };
+  const entitlements = [];
+  for (const key of data.getAll("features").map(String)) { const mode = str(data, `mode_${key}`); if (mode === "off" || mode === "") continue; const limit = str(data, `limit_${key}`);
+    if (mode === "limit" && !/^\d{1,12}$/.test(limit)) return { error: `Enter a whole number for ${str(data, `label_${key}`)}.` };
+    entitlements.push({ feature_key: key, is_unlimited: mode === "unlimited", limit_value: mode === "limit" ? Number(limit) : null }); }
+  const { data: saved, error } = await db.rpc("admin_save_plan", { p_plan: (id || null) as string, p_meta: { code: str(data, "code"), name: str(data, "name"), description: str(data, "description"), status: str(data, "status") || "active", visibility: str(data, "visibility") || "public", is_recommended: data.get("is_recommended") === "on", is_contact_sales: sales, trial_days: Number(str(data, "trial_days")) || 0, display_order: Number(str(data, "display_order")) || 0 }, p_prices: prices, p_entitlements: entitlements });
+  if (error) return { error: errorMessage(error) };
+  updateTag(CATALOG_TAG); revalidatePath("/admin", "layout");
+  if (!id) redirect(`/admin/plans/${saved}`);
+  return { ok: "Saved. The website shows it now. Existing customers keep the version they bought." };
+}
+export async function saveAddon(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const amount = rupees(str(data, "amount"));
+  if (!amount) return { error: "Enter a price in rupees." };
+  const r = z.object({ code: z.string().regex(/^[a-z0-9_]{2,40}$/, "The code needs lowercase letters, numbers or underscores."), name: z.string().min(2, "Enter a name."), feature_key: z.string().min(1, "Choose what it adds."), units: z.coerce.number().int().min(1), billing: z.enum(["recurring", "one_time"]) }).safeParse(Object.fromEntries(["code", "name", "feature_key", "units", "billing"].map((k) => [k, str(data, k)])));
+  if (!r.success) return { error: r.error.issues[0]!.message };
+  const { error } = await db.from("addons").insert({ ...r.data, description: str(data, "description"), amount_minor: amount });
+  if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/admin/plans", "Add-on published.");
+}
+export async function toggleAddon(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.from("addons").update({ status: data.get("status") === "archived" ? "archived" : "active" }).eq("id", str(data, "id"));
+  if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/admin/plans", "Updated.");
+}
+export async function saveCoupon(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const code = str(data, "code").toUpperCase(); const pct = Number(str(data, "percent_off")); const max = str(data, "max_redemptions");
+  if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return { error: "Use 3 to 30 letters, numbers or dashes for the code." };
+  if (!Number.isInteger(pct) || pct < 1 || pct > 100) return { error: "Enter a discount from 1 to 100 percent." };
+  if (max && !/^[1-9]\d{0,6}$/.test(max)) return { error: "Enter a whole number for maximum uses." };
+  const { error } = await db.from("coupons").insert({ code, percent_off: pct, max_redemptions: max ? Number(max) : null, valid_until: endOfDay(str(data, "valid_until")) });
+  return error ? { error: errorMessage(error) } : done("/admin/plans", `${code} is active.`);
+}
+export async function toggleCoupon(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.from("coupons").update({ is_active: data.get("active") === "1" }).eq("id", str(data, "id"));
+  return error ? { error: errorMessage(error) } : done("/admin/plans", "Updated.");
+}
+export async function setRelease(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_set_release_status", { p_feature: str(data, "feature"), p_status: z.enum(["available", "beta", "in_development"]).parse(data.get("status")) });
+  if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/admin/settings", "Updated on the website and in every workspace.");
+}
+export async function retryProvisioning(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { data: r, error } = await db.rpc("admin_retry_provisioning", { p_order: str(data, "order") });
+  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); revalidatePath("/admin", "layout");
+  const x = r as { status: string; error?: string }; return x.status === "succeeded" ? { ok: "Provisioned." } : { error: `Still failing: ${x.error}` };
+}
+export async function setLeadStatus(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.from("website_leads").update({ status: z.enum(["new", "contacted", "closed"]).parse(data.get("status")) }).eq("id", str(data, "id"));
+  return error ? { error: errorMessage(error) } : done("/admin/leads", "Updated.");
+}
+const settings = {
+  branding: z.object({ product_name: z.string().min(2, "Enter the product name.").max(40), primary: z.string().regex(/^#[0-9a-fA-F]{6}$/), secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/), support_email: z.union([z.literal(""), z.email("Check the support email.")]), sales_email: z.union([z.literal(""), z.email("Check the sales email.")]), phone: z.string().max(30), announcement: z.string().max(200) }),
+  company: z.object({ legal_name: z.string().min(2, "Enter the legal name."), gstin: z.string().toUpperCase().regex(/^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z])?$/, "Check the GSTIN."), state: z.enum(STATES), address: z.string().max(400) }),
+  billing: z.object({ tax_rate_bps: z.coerce.number().int().min(0).max(5000), grace_days: z.coerce.number().int().min(0).max(60), invoice_prefix: z.string().regex(/^[A-Z0-9]{2,6}$/, "Use 2 to 6 capital letters or numbers for the invoice prefix.") }),
+};
+export async function saveSetting(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const key = z.enum(["branding", "company", "billing"]).parse(data.get("key")); const shape = settings[key];
+  const r = shape.safeParse(Object.fromEntries(Object.keys(shape.shape).map((k) => [k, str(data, k)])));
+  if (!r.success) return { error: r.error.issues[0]!.message };
+  const { error } = await db.rpc("admin_save_setting", { p_key: key, p_value: r.data });
+  if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/", "Saved.");
+}

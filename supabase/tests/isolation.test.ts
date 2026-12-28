@@ -1,0 +1,173 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff } from "./helpers";
+
+afterAll(() => pool.end());
+
+describe("tenant isolation", () => {
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string;
+  beforeAll(async () => {
+    [a, b] = await Promise.all([company("growth"), company("growth")]);
+    brandB = await addBrand(b.owner.id, b.tenant);
+    await as(b.owner.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'P')", [b.tenant, brandB]));
+    await sql("select reserve_usage($1,'poster_generations',1,'iso')", [b.tenant]);
+  });
+
+  it("every public table has RLS enabled", async () => {
+    expect(await sql("select relname from pg_class c join pg_namespace n on n.oid = relnamespace where nspname='public' and relkind='r' and not relrowsecurity")).toEqual([]);
+  });
+
+  it("company A cannot read any row belonging to company B, in any tenant-owned table", async () => {
+    const tables = (await sql("select table_name from information_schema.columns where table_schema='public' and column_name='tenant_id' and table_name in (select tablename from pg_tables where schemaname='public')")).map((r) => r.table_name);
+    expect(tables.length).toBeGreaterThan(15);
+    for (const t of tables) {
+      const rows = await as(a.owner.id, (q) => q(`select count(*)::int n from ${t === "invitations" ? "(select tenant_id from invitations) x" : `public.${t}`} where tenant_id = $1`, [b.tenant]))
+        .catch((e) => { expect(e.message).toMatch(/permission denied/); return [{ n: 0 }]; });
+      expect(rows[0]!.n, t).toBe(0);
+    }
+    expect(await as(a.owner.id, (q) => q("select id from tenants where id = $1", [b.tenant]))).toEqual([]);
+  });
+
+  it("company A cannot write into company B", async () => {
+    await expect(as(a.owner.id, (q) => q("insert into brands (tenant_id, name) values ($1,'x')", [b.tenant]))).rejects.toThrow(/row-level security/);
+    await as(a.owner.id, (q) => q("update brands set name = 'hacked' where id = $1", [brandB]));
+    expect(await one("select name from brands where id = $1", [brandB])).not.toBe("hacked");
+    // A project in tenant A cannot point at tenant B's brand.
+    await expect(as(a.owner.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'x')", [a.tenant, brandB]))).rejects.toThrow();
+    for (const call of ["update_company($1,'{\"name\":\"hacked\"}')", "set_cancel_at_period_end($1,true)", "get_entitlements($1)"])
+      await expect(as(a.owner.id, (q) => q(`select * from ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
+  });
+
+  it("anonymous visitors see no tables", async () => {
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads"])
+      await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
+  });
+
+  it("clients cannot call server-only functions or write billing tables", async () => {
+    const calls = ["record_payment('sandbox','x','y',1,'INR')", `reserve_usage('${a.tenant}','poster_generations',1,'k')`, `run_provisioning('${a.order.id}')`,
+      `complete_free_order('${a.order.id}')`, "run_subscription_lifecycle()", `start_trial('${a.owner.id}','${a.order.plan_version_id}','monthly','{}')`,
+      `create_order('${a.owner.id}',null,'new','sandbox')`];
+    for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
+    for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox"])
+      await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
+  });
+
+  it("only functions on the reviewed list are callable by signed-in users", async () => {
+    const callable = (await sql(`select p.proname from pg_proc p join pg_namespace n on n.oid = pronamespace where nspname='public' and has_function_privilege('authenticated', p.oid, 'execute')`)).map((r) => r.proname).sort();
+    expect(callable).toMatchSnapshot();
+  });
+});
+
+describe("roles and brands", () => {
+  it("staff restricted to one brand cannot see or touch another", async () => {
+    const { owner, tenant } = await company("growth");
+    const [b1, b2] = [await addBrand(owner.id, tenant), await addBrand(owner.id, tenant)];
+    const u = await addMember(tenant, owner.id, "team_leader", [b1]);
+    expect((await as(u.id, (q) => q("select id from brands where tenant_id = $1", [tenant]))).map((r) => r.id)).toEqual([b1]);
+    await as(u.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'ok')", [tenant, b1]));
+    await expect(as(u.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'no')", [tenant, b2]))).rejects.toThrow(/row-level security/);
+  });
+
+  it("a member cannot grant permissions they do not hold, or promote themselves", async () => {
+    const { owner, tenant } = await company("growth");
+    const hr = await as(owner.id, (q) => q("select save_role($1,null,'HR',$2) id", [tenant, ["team.view", "team.invite", "team.manage", "roles.manage"]]));
+    const admin = await one("select id from roles where tenant_id=$1 and key='company_admin'", [tenant]);
+    const u = await newUser();
+    const [inv] = await as(owner.id, (q) => q("select invite_member($1,$2,$3) id", [tenant, u.email, hr[0]!.id]));
+    await as(u.id, async (q) => q("select accept_invitation($1)", [await one("select payload->>'token' from email_outbox where dedupe_key=$1", [`invite:${inv!.id}`])]));
+    await expect(as(u.id, (q) => q("select save_role($1,null,'Super',$2)", [tenant, ["billing.manage"]]))).rejects.toThrow(/cannot_grant/);
+    await expect(as(u.id, (q) => q("select invite_member($1,'x@test.local',$2)", [tenant, admin]))).rejects.toThrow(/cannot_grant/);
+    const me = await one("select id from tenant_memberships where tenant_id=$1 and user_id=$2", [tenant, u.id]);
+    await expect(as(u.id, (q) => q("select update_member($1,$2,$3,'active')", [tenant, me, hr[0]!.id]))).rejects.toThrow(/CANNOT_EDIT_SELF/);
+    const ownerM = await one("select id from tenant_memberships where tenant_id=$1 and is_owner", [tenant]);
+    await expect(as(u.id, (q) => q("select update_member($1,$2,$3,'disabled')", [tenant, ownerM, hr[0]!.id]))).rejects.toThrow(/OWNER_PROTECTED/);
+  });
+
+  it("role permission does not unlock a feature the plan lacks", async () => {
+    const { owner, tenant } = await company("starter");
+    const d = await as(owner.id, (q) => q("select authorize_action($1,'google_ads.manage') d", [tenant]));
+    expect(d[0]!.d).toMatchObject({ allowed: false, reason: "upgrade_required" });
+    const viewer = await addMember(tenant, owner.id, "viewer");
+    const v = await as(viewer.id, (q) => q("select authorize_action($1,'meta_ads.manage') d", [tenant]));
+    expect(v[0]!.d).toMatchObject({ allowed: false, reason: "no_permission" });
+  });
+
+  it("an invitation only works for the invited, verified email, and only once", async () => {
+    const { owner, tenant } = await company();
+    const [invited, thief] = [await newUser(), await newUser()];
+    const role = await one("select id from roles where tenant_id=$1 and key='viewer'", [tenant]);
+    const [inv] = await as(owner.id, (q) => q("select invite_member($1,$2,$3) id", [tenant, invited.email, role]));
+    const token = await one("select payload->>'token' from email_outbox where dedupe_key=$1", [`invite:${inv!.id}`]);
+    await expect(as(thief.id, (q) => q("select accept_invitation($1)", [token]))).rejects.toThrow(/EMAIL_MISMATCH/);
+    await as(invited.id, (q) => q("select accept_invitation($1)", [token]));
+    await as(invited.id, (q) => q("select accept_invitation($1)", [token]));
+    expect(await one("select count(*) from tenant_memberships where tenant_id=$1 and user_id=$2", [tenant, invited.id])).toBe(1);
+  });
+});
+
+describe("platform staff", () => {
+  it("sees companies but not private content until a time-limited, audited grant", async () => {
+    const { owner, tenant } = await company();
+    const brand = await addBrand(owner.id, tenant);
+    const s = await staff("support_executive");
+    const see = () => as(s.id, (q) => q("select id from brands where id=$1", [brand]));
+    expect(await as(s.id, (q) => q("select id from tenants where id=$1", [tenant]))).toHaveLength(1);
+    expect(await see()).toEqual([]);
+    await as(s.id, (q) => q("select admin_grant_support_access($1,'Customer ticket 1234')", [tenant]));
+    expect(await see()).toHaveLength(1);
+    await as(s.id, (q) => q("update brands set name='x' where id=$1", [brand]));
+    expect(await one("select name from brands where id=$1", [brand])).not.toBe("x");
+    await sql("update support_access_grants set expires_at = now() - interval '1 second' where tenant_id=$1", [tenant]);
+    expect(await see()).toEqual([]);
+    expect(await as(owner.id, (q) => q("select 1 from audit_logs where tenant_id=$1 and action='support_access.started'", [tenant]))).toHaveLength(1);
+  });
+
+  it("admin functions reject customers and under-privileged staff", async () => {
+    const { owner, tenant } = await company();
+    const s = await staff("support_executive");
+    for (const u of [owner, s]) {
+      await expect(as(u.id, (q) => q("select admin_set_company_status($1,'suspended','because')", [tenant]))).rejects.toThrow(/FORBIDDEN/);
+      await expect(as(u.id, (q) => q("select admin_save_plan(null,'{}','[]','[]')"))).rejects.toThrow(/FORBIDDEN/);
+    }
+    await expect(as(owner.id, (q) => q("select admin_dashboard()"))).rejects.toThrow(/FORBIDDEN/);
+  });
+
+  it("a suspended company can read and pay but not operate", async () => {
+    const { owner, tenant } = await company();
+    const admin = await staff();
+    await as(admin.id, (q) => q("select admin_set_company_status($1,'suspended','Chargeback review')", [tenant]));
+    await expect(addBrand(owner.id, tenant)).rejects.toThrow();
+    const d = await as(owner.id, (q) => q("select authorize_action($1,'settings.manage') a, authorize_action($1,'billing.view') b", [tenant]));
+    expect([d[0]!.a.allowed, d[0]!.b.allowed]).toEqual([false, true]);
+    expect(await sql("select reserve_usage($1,'poster_generations',1,'s') r", [tenant])).toMatchObject([{ r: { ok: false, reason: "suspended" } }]);
+  });
+
+  it("staff-created company gets a custom subscription and an owner invitation", async () => {
+    const admin = await staff();
+    const owner = await newUser();
+    const ver = await one("select current_version_id from plans where code='enterprise'");
+    const [r] = await as(admin.id, (q) => q("select admin_create_company('{\"name\":\"Big Corp\"}',$1,$2,'annual','assigned',50000000,now()+interval '1 year','PO 1') id", [owner.email, ver]));
+    const token = await one("select payload->>'token' from email_outbox where recipient=$1", [owner.email]);
+    await as(owner.id, (q) => q("select accept_invitation($1)", [token]));
+    await addBrand(owner.id, r!.id);
+    expect(await as(owner.id, (q) => q("select amount_minor from subscriptions where tenant_id=$1", [r!.id]))).toEqual([{ amount_minor: 50000000 }]);
+  });
+});
+
+it("plan edits create a new version and leave existing customers on theirs", async () => {
+  const admin = await staff();
+  const code = `t${Date.now()}`;
+  const save = (id: string | null, price: number, users: number) => as(admin.id, (q) => q("select admin_save_plan($1,$2,$3,$4) id", [id,
+    JSON.stringify({ code, name: "Temp" }), JSON.stringify([{ billing_interval: "monthly", currency: "INR", amount_minor: price }]),
+    JSON.stringify([{ feature_key: "users", limit_value: users }, { feature_key: "brands", limit_value: 1 }])]));
+  const [{ id }] = await save(null, 100000, 2) as any;
+  const u = await newUser();
+  const { tenant } = await buy(u.id, { plan: code });
+  await save(id, 100000, 2);
+  expect(await one("select count(*) from plan_versions where plan_id=$1", [id])).toBe(1);
+  await save(id, 200000, 1);
+  expect(await one("select count(*) from plan_versions where plan_id=$1", [id])).toBe(2);
+  expect(await sql("select s.amount_minor, (select limit_value from app.resolve_entitlements($1) where feature_key='users') l from subscriptions s where tenant_id=$1", [tenant])).toEqual([{ amount_minor: 100000, l: 2 }]);
+  await expect(sql("update plan_prices set amount_minor=1 where plan_version_id=(select current_version_id from plans where id=$1)", [id])).rejects.toThrow(/IMMUTABLE/);
+  await as(admin.id, (q) => q("select admin_save_plan($1,$2,$3,$4)", [id, JSON.stringify({ name: "Temp", status: "archived" }), JSON.stringify([{ billing_interval: "monthly", currency: "INR", amount_minor: 200000 }]), "[]"]));
+});

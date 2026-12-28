@@ -1,0 +1,2 @@
+import { ButtonLink } from "@/components/ui";
+export default function NotFound() { return <main className="grid min-h-dvh place-items-center p-6 text-center"><div><h1 className="text-3xl">We can’t find that page</h1><p className="mt-2 text-muted">It may have moved, or you may not have access to it.</p><div className="mt-6 flex justify-center gap-3"><ButtonLink href="/">Home</ButtonLink><ButtonLink href="/app" variant="secondary">Your workspaces</ButtonLink></div></div></main>; }

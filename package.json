@@ -1,0 +1,32 @@
+{
+  "name": "vorynto-ai",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @vorynto/web dev",
+    "build": "pnpm --filter @vorynto/web build",
+    "start": "pnpm --filter @vorynto/web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:db": "vitest run --config supabase/tests/vitest.config.mts",
+    "test:e2e": "pnpm --filter @vorynto/web test:e2e",
+    "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,storage-api,realtime,postgres-meta,supavisor",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema public > apps/web/src/lib/database.types.ts",
+    "env:local": "node scripts/write-local-env.mjs",
+    "admin:grant": "node scripts/grant-platform-admin.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "supabase": "^3.8.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

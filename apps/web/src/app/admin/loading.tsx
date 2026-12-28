@@ -1,0 +1,1 @@
+export default function Loading() { return <div aria-label="Loading" role="status" className="animate-pulse space-y-5"><div className="h-9 w-56 rounded-lg bg-sunken" /><div className="h-40 rounded-xl bg-sunken" /><div className="h-64 rounded-xl bg-sunken" /></div>; }
