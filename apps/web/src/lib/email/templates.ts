@@ -13,6 +13,7 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   subscription_suspended: (p) => ({ subject: `${p.company} is now read-only`, heading: "Workspace is read-only", body: ["The grace period has ended. Your data is safe and you can still view it. Choose a plan to start working again."], cta: { label: "Reactivate", path: `/app/${p.slug}/billing` } }),
   trial_ending: (p) => ({ subject: `Your trial ends on ${date(String(p.ends_at))}`, heading: "Your trial is ending", body: [`Choose a plan by ${date(String(p.ends_at))} to keep working without a break.`], cta: { label: "Choose a plan", path: `/app/${p.slug}/billing` } }),
   trial_expired: (p) => ({ subject: "Your trial has ended", heading: "Your trial has ended", body: ["Your workspace is now read-only and everything in it is saved. Choose a plan to pick up where you left off."], cta: { label: "Choose a plan", path: `/app/${p.slug}/billing` } }),
+  post_due: (p) => ({ subject: `Time to post: ${p.title}`, heading: "This post is due", body: [`“${p.title}” is approved and its time has come. Copy the captions, post them from your accounts, then mark them as posted.`], cta: { label: "Open the post", path: `/app/${p.slug}/modules/social/${p.post}` } }),
   upgrade_requested: (p) => ({ subject: `${p.requested_by} asked for ${p.feature}`, heading: `Request for ${p.feature}`, body: [`${p.requested_by} would like ${p.feature} added to the ${p.company} workspace.`], cta: { label: "See options", path: `/app/${p.slug}/billing` } }),
 };
 

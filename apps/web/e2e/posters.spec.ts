@@ -11,7 +11,8 @@ const picture = (w: number, h: number, background: string) => sharp({ create: { 
 const status = async () => (await sql("select status, current_version_id, approved_version_id from designs where id = $1", [design]))[0] as unknown as { status: string; current_version_id: string; approved_version_id: string | null };
 
 test.beforeAll(async () => {
-  await sql("delete from app.rate_limits"); await sql("update ai_providers set is_enabled = false, model = ''"); await sql("delete from ai_jobs");
+  // Old jobs only: another file may be using the queue.
+  await sql("delete from app.rate_limits"); await sql("update ai_providers set is_enabled = false, model = ''"); await sql("delete from ai_jobs where created_at < now() - interval '1 minute'");
   tenant = await workspace(await account(owner), "growth", `Kaveri ${id}`);
   await join(tenant.id, await account(viewer, "Vani Viewer"), "viewer");
   await workspace(await account(outsider, "Omar Outside"), "growth", `Other ${id}`);
@@ -64,7 +65,7 @@ test("two people editing: the second save is refused, not lost silently", async 
   const [v] = await sql("select id from design_versions where design_id = $1 and id <> $2 limit 1", [design, (await status()).current_version_id]); const original = (await status()).current_version_id;
   await sql("update designs set current_version_id = $2 where id = $1", [design, v!.id]);
   await page.getByRole("button", { name: "Add text" }).click(); await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Someone else changed this poster")).toBeVisible(); await expect(page.getByText("Not saved")).toBeVisible();
+  await expect(page.getByText("Someone else changed this after you opened it")).toBeVisible(); await expect(page.getByText("Not saved")).toBeVisible();
   await sql("update designs set current_version_id = $2 where id = $1", [design, original]);
 });
 

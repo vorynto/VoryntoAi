@@ -21,9 +21,9 @@ Call them through Supabase RPC. Exact types are in `apps/web/src/lib/database.ty
 | Who | Functions |
 |---|---|
 | Anyone | `get_public_catalog`, `preview_invitation` |
-| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon`, `request_poster`, `cancel_poster`, `save_design_version`, `choose_design_version`, `submit_design`, `decide_approval`, `archive_design`, `export_design`, `set_ai_settings`, `get_ai_status` |
+| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon`, `request_poster`, `cancel_poster`, `save_design_version`, `choose_design_version`, `submit_design`, `decide_approval`, `archive_design`, `export_design`, `request_post`, `cancel_post`, `save_post`, `schedule_post`, `submit_post`, `record_delivery`, `archive_post`, `export_post_picture`, `set_ai_settings`, `get_ai_status` |
 | Platform staff | `admin_*` |
-| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent`, `ai_worker_heartbeat`, `claim_ai_job`, `complete_poster_job`, `fail_ai_job`, `record_ai_run` |
+| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent`, `ai_worker_heartbeat`, `claim_ai_job`, `complete_poster_job`, `complete_post_job`, `run_post_reminders`, `fail_ai_job`, `record_ai_run` |
 
 Business errors are upper-case codes such as `LIMIT_REACHED:brands`. `apps/web/src/lib/errors.ts` turns them into sentences.
 

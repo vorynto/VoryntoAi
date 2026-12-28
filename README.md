@@ -2,7 +2,7 @@
 
 A multi-tenant digital marketing platform by Vorynto Pvt. Ltd. Companies sign up, choose a plan, pay, and get a private workspace. Staff run the business from a Super Admin portal.
 
-The commercial foundation and AI Poster Design (beta) work. The other marketing modules are not built yet, and the product says so wherever they appear. See [docs/PROGRESS.md](docs/PROGRESS.md).
+The commercial foundation, AI Poster Design (beta) and Social Media (beta, posted by hand) work. The other marketing modules are not built yet, and the product says so wherever they appear. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Run it
 
@@ -13,12 +13,12 @@ pnpm install
 pnpm db:start     # local database, sign-in and mail catcher
 pnpm env:local    # writes apps/web/.env.local
 pnpm dev          # http://localhost:3000
-pnpm worker       # in a second terminal: makes the posters
+pnpm worker       # in a second terminal: makes posters and captions
 ```
 
 Email sent locally appears at http://127.0.0.1:25424. Payments use a test gateway: you choose success or decline.
 
-Posters work without an AI key, using the words in the brief. To add AI copywriting, see [AI providers](docs/INTEGRATIONS.md#ai-providers).
+Posters and captions work without an AI key, using the words in the brief. To add AI copywriting, see [AI providers](docs/INTEGRATIONS.md#ai-providers).
 
 To open `/admin`, sign up, confirm the email, then run `pnpm admin:grant you@example.com`.
 

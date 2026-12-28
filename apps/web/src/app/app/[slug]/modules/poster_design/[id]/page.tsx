@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "@vorynto/poster/model";
+import { Progress } from "@/components/progress";
 import { ButtonLink, Notice, PageHeader, StatusBadge } from "@/components/ui";
 import { dateTime } from "@/lib/format";
 import { getWorkspace } from "@/lib/session";
 import { parseDocument, UUID } from "@/lib/studio";
+import { cancelPoster } from "../actions";
 import { aiStatus } from "../brief";
-import { Progress } from "./progress";
 import { Studio } from "./studio";
 export const metadata = { title: "Poster" };
 const reasons: Record<string, string> = {
@@ -19,7 +20,7 @@ export default async function Poster({ params }: { params: Promise<{ slug: strin
   const { data: d } = await w.db.from("designs").select("*, brands(name)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!d) notFound();
   const base = `/app/${slug}/modules/poster_design`; const edit = w.can("creative.edit");
   const header = <><Link href={base} className="text-sm font-semibold text-link">All posters</Link><div className="mt-2"><PageHeader title={d.name} description={`${d.brands?.name}, ${format(d.format)?.name}`} action={<StatusBadge status={d.status} />} /></div></>;
-  if (d.status === "generating") return <>{header}<Progress slug={slug} design={id} workerOnline={(await aiStatus(w)).worker_online} canCancel={edit} /></>;
+  if (d.status === "generating") return <>{header}<Progress url={`/api/designs/${id}/status`} title="Making your designs" workerOnline={(await aiStatus(w)).worker_online} cancel={edit ? { action: cancelPoster, fields: { slug, design: id } } : undefined} /></>;
   const failure = d.failure && <Notice tone={d.failure === "cancelled" ? "info" : "danger"} title={d.failure === "cancelled" ? "Cancelled" : "We couldn’t make the new designs"}>{reasons[d.failure] ?? "Something went wrong on our side."} It doesn’t count towards your posters.</Notice>;
   if (!d.current_version_id || d.status === "archived") return (<>{header}<div className="space-y-5">{d.status === "archived" ? <Notice>This poster is archived.</Notice> : failure}
     {/* eslint-disable-next-line @next/next/no-img-element -- private image */}
@@ -37,7 +38,7 @@ export default async function Poster({ params }: { params: Promise<{ slug: strin
       <Studio slug={slug} design={{ id, status: d.status, current: d.current_version_id, approved: d.approved_version_id }} document={doc.data} photos={photos ?? []} words={makers[options[0]?.made_with ?? ""] ?? ""}
         options={options.map((v) => ({ id: v.id, label: v.name, detail: "" }))}
         history={versions.map((v) => ({ id: v.id, label: `${v.batch_id ? v.name : "Edited"}${v.id === d.approved_version_id ? " (approved)" : ""}`, detail: `Version ${v.number}, ${v.batch_id ? "" : `${v.profiles?.full_name || "a teammate"}, `}${dateTime(v.created_at)}` }))}
-        canEdit={edit} canDecide={w.can("approvals.decide")} approval={pending ? { id: pending.id, note: pending.note, by: pending.requester?.full_name || "a teammate", when: dateTime(pending.requested_at) } : null} feedback={rejected ? { note: rejected.decision_note, by: rejected.decider?.full_name || "Your approver" } : null} />
+        postHref={d.approved_version_id && w.can("social.edit") && w.feature("module.social")?.has_access ? `/app/${slug}/modules/social/new?poster=${id}` : null} canEdit={edit} canDecide={w.can("approvals.decide")} approval={pending ? { id: pending.id, note: pending.note, by: pending.requester?.full_name || "a teammate", when: dateTime(pending.requested_at) } : null} feedback={rejected ? { note: rejected.decision_note, by: rejected.decider?.full_name || "Your approver" } : null} />
     </>
   );
 }

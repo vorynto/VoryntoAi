@@ -1,5 +1,15 @@
 # Progress
 
+## 28 December 2026: Social Media (beta)
+
+**Built and tested:** captions for Instagram, Facebook, LinkedIn, X and WhatsApp status from one brief, or free from the customer's own words. Editing with version history, approved posters or brand photos as the picture, month calendar and list, approvals beside posters, an email when an approved post is due, copy and mark as posted, with undo. Scheduled posts and AI credits are metered.
+
+**People post by hand.** Vorynto does not connect to any social account and publishes nothing itself. Activation steps are in [INTEGRATIONS.md](INTEGRATIONS.md#social-publishing).
+
+**Run with a real model:** the same small self-hosted one as posters. English was usable. Hindi was poor: some replies were nonsense or invented account names. The check refused those with invented names and used the customer's own words.
+
+**Not built:** automatic publishing, planning a whole month with AI, stories, reels and carousels, results and analytics.
+
 ## 28 December 2026: AI Poster Design (beta)
 
 **Built and tested:** brief to three editable designs, background worker, brand logo and photos, layer editor with undo and version history, approvals inbox, download as PNG, JPEG, WebP, SVG and PDF, poster quota with refunds on failure, company opt-in for outside AI, AI providers page in Super Admin with budgets and cost log.
@@ -24,4 +34,4 @@
 - Super Admin: overview, companies, assigned subscriptions, overrides, support access, plans, add-ons, coupons, finance, operations, leads, audit log, settings
 - Continuous integration file and container image
 
-**Not built:** every AI and marketing module except posters, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, any deployment, the CI workflow itself (it first runs on a pull request or on `main`).
+**Not built:** every AI and marketing module except posters and social posts, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, any deployment, the CI workflow itself (it first runs on a pull request or on `main`).

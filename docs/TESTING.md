@@ -2,9 +2,9 @@
 
 | Suite | Command | Covers |
 |---|---|---|
-| Unit (48) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo |
-| Database (48) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster approvals |
-| Browser (18) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download |
+| Unit (58) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo, captions, calendar dates |
+| Database (60) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster and post approvals, scheduling, deliveries, reminders |
+| Browser (25) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download, posts from brief to posted |
 
 Browser tests need `pnpm db:start`, `pnpm env:local` and `pnpm build` first. They and the database tests create data and refuse to run against anything but localhost.
 

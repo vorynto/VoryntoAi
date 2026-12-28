@@ -1,20 +1,16 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { briefSchema, format } from "@vorynto/poster/model";
 import { clip } from "@vorynto/poster/copy";
 import type { ActionState } from "@/components/form";
+import { id, refresh, str, ws } from "@/lib/action";
 import { errorMessage } from "@/lib/errors";
 import { getWorkspace } from "@/lib/session";
-import { BUCKET, parseDocument, prepareImage, UploadError, UUID } from "@/lib/studio";
+import { BUCKET, parseDocument, prepareImage, UploadError } from "@/lib/studio";
 import { serviceClient } from "@/lib/supabase/server";
 
 /* The database checks permission, brand access, quota and approval state for every call here. */
-const ws = (data: FormData) => getWorkspace(String(data.get("slug")));
-const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
-const refresh = (slug: string) => revalidatePath(`/app/${slug}`, "layout");
-const id = (d: FormData, k: string) => { const v = str(d, k); return UUID.test(v) ? v : null; };
 
 export async function requestPoster(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const brand = id(data, "brand"); if (!brand) return { error: "Choose a brand." };
@@ -56,9 +52,9 @@ export async function submitPoster(_: ActionState, data: FormData): Promise<Acti
 }
 export async function decide(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const approve = data.get("decision") === "approve"; const note = str(data, "note").slice(0, 1000);
-  if (!approve && note.length < 3) return { error: "Say what should change, so the designer knows what to do." };
+  if (!approve && note.length < 3) return { error: "Say what should change, so they know what to do." };
   const { error } = await w.db.rpc("decide_approval", { p_approval: str(data, "approval"), p_approve: approve, p_note: note });
-  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: approve ? "Approved. It’s ready to download." : "Sent back with your note." };
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: approve ? data.get("kind") === "post" ? "Approved. It can be posted when it’s due." : "Approved. It’s ready to download." : "Sent back with your note." };
 }
 
 export async function uploadAsset(_: ActionState, data: FormData): Promise<ActionState> {

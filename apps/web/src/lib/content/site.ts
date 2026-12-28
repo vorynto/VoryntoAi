@@ -4,7 +4,7 @@ export const agents: [string, string, string?][] = [
   ["Graphic Designer", "Builds posters and ad creatives in your brand", "module.poster_design"],
   ["Video Producer", "Scripts, storyboards and renders short video", "module.video_studio"],
   ["Content Writer", "Captions, articles and ad copy in your tone"],
-  ["Social Media Manager", "Plans and schedules across channels", "module.social"],
+  ["Social Media Manager", "Captions for each channel, planned on one calendar", "module.social"],
   ["Meta Ads Specialist", "Finds waste and proposes changes", "module.meta_ads"],
   ["Google Ads Specialist", "Reviews search terms, copy and bids", "module.google_ads"],
   ["SEO Specialist", "Audits the site and ranks the fixes", "module.seo"],

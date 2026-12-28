@@ -2,9 +2,11 @@
 
 ## Before launch
 
-- **Only posters work, and they are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters and social posts work, and both are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
-- **A native speaker should check posters in each Indian language.** Script shaping is tested, wording is not.
+- **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
+- **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
+- **A native speaker should check posters and captions in each Indian language.** Script shaping is tested, wording is not.
 - **Razorpay has never been run against a real account.**
 - **Refunds are manual.** Duplicate and mismatched payments are flagged in Finance; refund them in the gateway dashboard. There are no credit notes.
 - **Legal pages are drafts**, and GST treatment needs an accountant.
@@ -13,6 +15,12 @@
 - **No CAPTCHA** on sign-up, contact or trial.
 
 ## Accepted for now
+
+- Numbers written as words ("fifty percent") are not caught by the copy check. Digits in Latin and Indian scripts are.
+- "Posted" means a person said so. Vorynto does not check the social account.
+- Due reminders go out when the scheduler runs, so up to 5 minutes late, and only to whoever set the date.
+- The calendar uses India time for everyone.
+- X captions over 280 characters get a warning but are allowed, because paid X accounts can post longer ones.
 
 - The copy check blocks invented numbers, links and a list of strong claims. It cannot catch every untrue adjective: a small model wrote "sustainable" unprompted. Approval by a person is the safeguard.
 - The daily AI budget is checked when a job starts, so jobs already running can go slightly over it.

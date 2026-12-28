@@ -7,17 +7,33 @@
 | Sandbox gateway | Sandbox | Nothing |
 | Razorpay | Adapter written, never run against Razorpay | [Steps](BILLING_ARCHITECTURE.md#razorpay-going-live) |
 | Google sign-in | Written, hidden, never run | OAuth client in Supabase Auth, then `NEXT_PUBLIC_GOOGLE_AUTH=true` |
-| Meta: Facebook, Instagram, Ads | Planned | Business verification and app review |
+| Facebook and Instagram publishing | Not built. People post by hand | [Steps](#social-publishing) |
+| Meta Ads | Planned | Business verification and app review |
 | Google Ads | Planned | Developer token |
 | Search Console, Analytics, Business Profile | Planned | OAuth verification |
 | WhatsApp Business Platform | Planned | Business verification, number, approved templates |
-| LinkedIn, YouTube | Planned | App review |
+| LinkedIn and X publishing | Not built. People post by hand | [Steps](#social-publishing) |
+| YouTube | Planned | App review |
 | Telephony (Exotel, Twilio, Plivo) | Planned | Account and Indian calling compliance |
 | Self-hosted AI (OpenAI-compatible) | Built, run with a real small model on llama.cpp | [Steps](#ai-providers) |
 | Anthropic Claude | Adapter written, tested against a stand-in, never run with a key | [Steps](#ai-providers) |
 | OpenAI | Adapter written, tested against a stand-in, never run with a key | [Steps](#ai-providers) |
 
 Meta, Google Ads and WhatsApp approvals can take weeks. Apply before the code is needed.
+
+## Social publishing
+
+Nothing below has been tested. Platforms rename permissions, so check their current documentation first.
+
+1. **Apply.**
+   - Meta: verify the business, create an app, and request review for posting to Pages (`pages_manage_posts`) and Instagram professional accounts (`instagram_content_publish` or its current name).
+   - LinkedIn: request access to post for organisations (`w_organization_social`).
+   - X: a developer plan with write access (`tweet.write`). It is charged by X.
+   - WhatsApp status: we know of no official way to publish it. It stays manual.
+2. **Build account connection** with each platform's official sign-in. Store tokens encrypted and readable only by the worker. Never ask for a customer's password.
+3. **Build the publisher** as a new `ai_jobs` kind. It takes posts that are approved and due, sends each pending row in `social_deliveries`, and records the result and link there. Allow a new `method` beside `manual`. A retry must not post twice.
+4. **Keep the rules.** Only the approved version goes out, and a company chooses automatic publishing for each account.
+5. **Test** with a private test account per platform, then update the table above and set `social_accounts` to available.
 
 ## AI providers
 

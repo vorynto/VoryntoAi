@@ -1,8 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { fromIndia, indiaDay, monthDays, shiftMonth, suggestTime, toIndia } from "./calendar";
 import { services } from "./content/services";
 import { renderEmail } from "./email/templates";
 import { parseEnv } from "./env";
+import { errorMessage } from "./errors";
 import { money, safeNext } from "./format";
 
 const base = { NEXT_PUBLIC_SITE_URL: "https://x.test", NEXT_PUBLIC_SUPABASE_URL: "https://s.test", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "p".repeat(12), SUPABASE_SECRET_KEY: "s".repeat(12), PAYMENT_PROVIDER: "sandbox", SANDBOX_WEBHOOK_SECRET: "w".repeat(32), CRON_SECRET: "c".repeat(16), SMTP_URL: "smtp://localhost", EMAIL_FROM: "a@b.test" };
@@ -31,3 +33,15 @@ it("has a service page for every module in the database, and none that doesn’t
   keys.delete("module.command_center"); // described on /agents
   expect(new Set(services.map((s) => s.feature))).toEqual(keys);
 });
+describe("calendar in India time", () => {
+  it("converts both ways and refuses dates that don’t exist", () => {
+    expect(fromIndia("2027-01-01T00:15")).toBe("2026-12-31T18:45:00.000Z"); expect(toIndia("2026-12-31T18:45:00Z")).toBe("2027-01-01T00:15"); expect(indiaDay("2026-12-31T18:29:00Z")).toBe("2026-12-31");
+    for (const bad of ["2027-02-30T10:00", "2027-01-01", "tomorrow", ""]) expect(fromIndia(bad), bad).toBeNull();
+  });
+  it("covers a month in whole weeks from Monday", () => {
+    for (const [m, first, last, n] of [["2027-02", "2027-02-01", "2027-02-28", 28], ["2026-12", "2026-11-30", "2027-01-03", 35], ["2027-08", "2027-07-26", "2027-09-05", 42]] as const) { const d = monthDays(m); expect([d[0], d.at(-1), d.length]).toEqual([first, last, n]); }
+    expect([shiftMonth("2026-12", 1), shiftMonth("2027-01", -1)]).toEqual(["2027-01", "2026-12"]);
+  });
+  it("suggests ten in the morning, or the next hour once that has passed", () => { const now = new Date("2026-12-28T06:40:00Z"); expect(suggestTime("2026-12-29", now)).toBe("2026-12-29T10:00"); expect(suggestTime("2026-12-28", now)).toBe("2026-12-28T13:00"); });
+});
+it("names the channel in a posting error", () => { expect(errorMessage({ message: "MEDIA_REQUIRED:Instagram" })).toMatch(/^Instagram needs a picture/); });

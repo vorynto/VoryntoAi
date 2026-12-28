@@ -59,7 +59,7 @@ Prices, entitlements, payments, provisioning and authorization are Postgres func
 | `apps/web/src/app/admin` | Super Admin portal |
 | `apps/web/src/lib/payments` | Gateway adapters |
 | `apps/worker` | Background jobs and AI providers |
-| `packages/poster` | Poster model, templates, drawing and copy checks, used by web and worker |
+| `packages/poster` | Poster and post models, templates, drawing and copy checks, used by web and worker |
 | `supabase/migrations` | Schema and business rules |
 | `supabase/tests` | Isolation, billing and concurrency tests |
 

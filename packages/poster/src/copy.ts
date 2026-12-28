@@ -22,18 +22,25 @@ export function writeFromBrief(b: Brief): Copy {
   return { eyebrow: en ? label[b.objective] : "", headline, subhead: b.headline || cut ? clip(b.message, LIMITS.subhead) : clip(rest.join(" "), LIMITS.subhead), points: [], cta: en ? action[b.objective] : "" };
 }
 
-const digits = (s: string) => (s.normalize("NFKC").match(/\d[\d,.:/]*/g) ?? []).map((x) => x.replace(/[,.:/]+$/, "").replace(/,/g, ""));
+/** Digits in Indian scripts count as digits, so ५० is read as 50. In every one of those scripts zero sits at the same place in its row. */
+const ascii = (s: string) => s.normalize("NFKC").replace(/[\u0900-\u0dff]/g, (c) => (/\p{Nd}/u.test(c) ? String((c.charCodeAt(0) & 15) - 6) : c));
+const digits = (s: string) => (ascii(s).match(/\d[\d,.:/]*/g) ?? []).map((x) => x.replace(/[,.:/]+$/, "").replace(/,/g, ""));
 const claims = /\b(guarante\w*|no\.?\s?1|number one|#1|world.?s? best|cheapest|lowest price|award.?winning|certified|free|100%)\b/gi;
-/**
- * Rejects copy that states something the customer didn't: any number, or a strong claim, missing from the brief and brand details.
- * Returns the reason, or null when the copy can be used.
- */
-export function problemWith(c: Copy, source: string): string | null {
-  const text = [c.eyebrow, c.headline, c.subhead, ...c.points, c.cta].join(" \n "); const known = new Set(digits(source)); const src = source.toLowerCase();
-  if (!c.headline.trim()) return "no headline";
-  if (c.eyebrow.length > LIMITS.eyebrow || c.headline.length > LIMITS.headline || c.subhead.length > LIMITS.subhead || c.cta.length > LIMITS.cta || c.points.length > 4 || c.points.some((p) => p.length > LIMITS.point)) return "too long";
+/** The rule for anything a model writes: no number, strong claim, link or markup that the customer didn't give us. Returns the reason, or null. */
+export function inventedFact(text: string, source: string): string | null {
+  const known = new Set(digits(source)); const src = source.toLowerCase();
   const number = digits(text).find((d) => !known.has(d)); if (number) return `number not in the brief: ${number}`;
   const claim = (text.match(claims) ?? []).find((x) => !src.includes(x.toLowerCase())); if (claim) return `claim not in the brief: ${claim}`;
-  if (/https?:|www\.|[<>{}[\]*_#]{2}|@\w/i.test(text)) return "contains markup or a link";
-  return null;
+  return /https?:|www\.|[<>{}[\]*_#]{2}|@\w/i.test(text) ? "contains markup or a link" : null;
+}
+/** Drops short lines that only restate a number from the exact details, which are printed separately. Never drops everything. */
+export function withoutRepeats(text: string, exact: string): string {
+  const known = new Set(digits(exact)); const kept = text.split("\n").filter((l) => { const n = digits(l); return !n.length || l.trim().length > 60 || !n.every((d) => known.has(d)); });
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim() || text;
+}
+/** Why a poster concept can't be used, or null when it can. */
+export function problemWith(c: Copy, source: string): string | null {
+  if (!c.headline.trim()) return "no headline";
+  if (c.eyebrow.length > LIMITS.eyebrow || c.headline.length > LIMITS.headline || c.subhead.length > LIMITS.subhead || c.cta.length > LIMITS.cta || c.points.length > 4 || c.points.some((p) => p.length > LIMITS.point)) return "too long";
+  return inventedFact([c.eyebrow, c.headline, c.subhead, ...c.points, c.cta].join(" \n "), source);
 }

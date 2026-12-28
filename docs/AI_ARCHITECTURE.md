@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster copywriting is built. The orchestrator, the other agents, the tool gateway and the knowledge base are planned.
+Poster and caption writing are built. The orchestrator, the other agents, the tool gateway and the knowledge base are planned.
 
 ## Posters, as built
 
@@ -21,6 +21,12 @@ flowchart LR
 - **What a model may write.** Eyebrow, headline, supporting line, points, button and a style hint. Its reply must match a schema, then pass a check for length, numbers, links and strong claims.
 - **Layout.** `packages/poster` picks three of six templates, fits the text, fixes contrast and reports anything that overlaps or is too small.
 - **Record.** Every call is in `ai_runs` with tokens, time, cost and result, without the text.
+
+## Captions, as built
+
+`request_post` queues a `post.write` job on the same queue, with the same providers, budgets, opt-in, copy check and cost log as posters. The model returns one caption and hashtags per channel. A channel that fails the check gets the customer's own words; the others keep theirs. The offer, date, place, contact details and the customer's hashtags are added afterwards exactly as typed.
+
+Shared code: `apps/worker/src/ask.ts` tries the providers, `packages/poster/src/post.ts` assembles captions, and `inventedFact` in `copy.ts` is the check.
 
 ## Whole-platform design (planned)
 

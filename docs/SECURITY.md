@@ -14,11 +14,12 @@
 | Open redirect | Same-site paths only | `lib.test.ts` |
 | Script in customer text sent by email | HTML escaping, single-line subjects | `lib.test.ts` |
 | Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
-| Another company's designs or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts` |
+| Another company's designs, posts or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts`, `social.spec.ts` |
 | Harmful upload | File contents are checked and the picture is re-encoded, which drops hidden data. SVG is refused | `posters.spec.ts` |
 | Text in a brief that tries to instruct the model | The model has no tools, its reply must match a schema, and a check rejects invented numbers and links | `worker.test.ts` |
 | Company text sent to an outside AI | Off until the company turns it on | `posters.test.ts` |
 | Unapproved poster leaves the platform | Export function refuses anything but the approved version | `posters.test.ts`, `posters.spec.ts` |
+| Unapproved post is marked as posted | The delivery function refuses it | `social.test.ts`, `social.spec.ts` |
 | Runaway AI cost | Plan quota, daily budget per provider | `posters.test.ts` |
 | Email scanners using up links | Confirmation needs a button press | `commerce.spec.ts` |
 

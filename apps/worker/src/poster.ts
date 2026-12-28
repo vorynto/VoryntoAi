@@ -1,15 +1,14 @@
-import { briefSchema, checkDocument, compose, LANGUAGES, LIMITS, OBJECTIVES, problemWith, rankTemplates, writeFromBrief, type Brief, type Copy, type PosterDocument } from "@vorynto/poster";
-import { ModelError, type Prompt, type Provider, type Usage } from "./providers.ts";
+import { briefSchema, checkDocument, compose, conceptsSchema, LANGUAGES, LIMITS, OBJECTIVES, problemWith, rankTemplates, writeFromBrief, type Brief, type Copy, type PosterDocument } from "@vorynto/poster";
+import { ask, type Business, type Models } from "./ask.ts";
+import type { Prompt } from "./providers.ts";
 
 type Asset = { id: string; width: number; height: number; path: string };
 export type PosterJob = {
   id: string; token: string; tenant_id: string; attempt: number; input: { brief: unknown; format: string };
-  brand: { name: string; description: string; website: string | null; tone: string; primary: string | null; secondary: string | null };
-  business: { category: string | null; profile: unknown }; logo: Asset | null; photo: Asset | null; providers: { key: string; kind: string; model: string }[];
-};
-export type Run = { provider: string; model: string; status: "succeeded" | "failed" | "rejected"; error: string | null; usage: Usage; ms: number };
+  logo: Asset | null; photo: Asset | null;
+} & Business;
 export type Option = { name: string; made_with: string; document: PosterDocument };
-type Tools = { providers: Map<string, Provider>; load: (path: string) => Promise<string>; log: (run: Run) => Promise<void> };
+type Tools = Models & { load: (path: string) => Promise<string> };
 
 export function buildPrompt(b: Brief, job: PosterJob): Prompt {
   return {
@@ -37,24 +36,14 @@ Rules:
   };
 }
 
-/** Tries each allowed provider in order. Returns nothing when none gives usable copy; the poster is then made from the customer's own words. */
-export async function writeCopy(b: Brief, job: PosterJob, t: Tools): Promise<{ provider: string; copies: Copy[] } | null> {
+/** Returns nothing when no model gives usable copy; the poster is then made from the customer's own words. */
+async function writeCopy(b: Brief, job: PosterJob, t: Tools) {
   // Contact details are printed but never needed by a model, so they are not sent. They still count as known facts when checking the reply.
-  const prompt = buildPrompt(b, job); const source = JSON.stringify([b, job.brand]);
-  for (const p of job.providers) {
-    const call = t.providers.get(p.key); if (!call) continue;
-    const started = Date.now(); const base = { provider: p.key, model: p.model };
-    try {
-      const r = await call(p.model, prompt); const problems: string[] = [];
-      const copies = r.concepts.filter((c) => { const why = problemWith(c, source); if (why) problems.push(why); return !why; });
-      await t.log({ ...base, status: copies.length ? "succeeded" : "rejected", error: problems.join("; ") || null, usage: r.usage, ms: Date.now() - started });
-      if (copies.length) return { provider: p.key, copies };
-    } catch (e) {
-      if (!(e instanceof ModelError)) throw e;
-      await t.log({ ...base, status: e.kind, error: e.message, usage: e.usage, ms: Date.now() - started });
-    }
-  }
-  return null;
+  const source = JSON.stringify([b, job.brand]);
+  return ask(job.providers, t, buildPrompt(b, job), { name: "poster_concepts", schema: conceptsSchema, maxTokens: 1500 }, (r) => {
+    const problems: string[] = []; const copies: Copy[] = [r.first, r.second, r.third].filter((c) => { const why = problemWith(c, source); if (why) problems.push(why); return !why; });
+    return { result: copies.length ? copies : null, problems };
+  });
 }
 
 export async function makePoster(job: PosterJob, t: Tools): Promise<Option[]> {
@@ -63,7 +52,7 @@ export async function makePoster(job: PosterJob, t: Tools): Promise<Option[]> {
   const loaded = new Map(await Promise.all([job.logo, job.photo].filter((a): a is Asset => a !== null).map(async (a) => [a.id, await t.load(a.path)] as const)));
   const image = (id: string) => loaded.get(id); const used = new Set<string>(); const out: Option[] = [];
   for (let n = 0; n < 3; n++) {
-    const copy = written ? written.copies[n % written.copies.length]! : own;
+    const copy = written ? written.result[n % written.result.length]! : own;
     const ranked = rankTemplates(brief, { hasPhoto: Boolean(job.photo), prefer: written ? copy.style : undefined }).filter((x) => !used.has(x.id));
     // Take the best-ranked layout that passes every check; if none does, the one with the fewest problems.
     let best: { problems: number; option: Option; id: string } | undefined;

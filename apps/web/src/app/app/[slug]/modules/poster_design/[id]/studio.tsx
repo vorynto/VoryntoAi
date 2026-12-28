@@ -10,11 +10,11 @@ import { Decision } from "../decision";
 import { Editor, type Photo } from "./editor";
 export type Version = { id: string; label: string; detail: string };
 type Props = {
-  slug: string; design: { id: string; status: string; current: string; approved: string | null }; document: PosterDocument; options: Version[]; history: Version[]; photos: Photo[]; words: string;
+  slug: string; design: { id: string; status: string; current: string; approved: string | null }; document: PosterDocument; options: Version[]; history: Version[]; photos: Photo[]; words: string; postHref: string | null;
   canEdit: boolean; canDecide: boolean; approval: { id: string; note: string; by: string; when: string } | null; feedback: { note: string; by: string } | null;
 };
 const FILES = [["png", "PNG"], ["jpeg", "JPEG"], ["webp", "WebP"], ["svg", "SVG"], ["pdf", "PDF"]] as const;
-export function Studio({ slug, design: d, document, options, history, photos, words, canEdit, canDecide, approval, feedback }: Props) {
+export function Studio({ slug, design: d, document, options, history, photos, words, postHref, canEdit, canDecide, approval, feedback }: Props) {
   const router = useRouter(); const [dirty, setDirty] = useState(false);
   // The editor keeps its undo history across its own saves, and starts again when a different version is opened.
   const [open, setOpen] = useState<{ version: string; mount: number; own: string | null }>({ version: d.current, mount: 0, own: null });
@@ -40,7 +40,7 @@ export function Studio({ slug, design: d, document, options, history, photos, wo
             : <p className="text-sm text-muted">Not sent for approval yet.</p>}
         </Panel>
         <Panel title="Download" description={d.approved ? (d.approved === d.current ? "The approved poster, at full size." : "The last approved version, at full size. Your newer changes aren’t in it.") : undefined}>
-          {d.approved ? <><div className="flex flex-wrap gap-2">{FILES.map(([k, l]) => <a key={k} href={`/api/designs/${d.id}/file/${k}`} download className="rounded-lg border px-3 py-1.5 text-sm font-semibold hover:border-muted">{l}</a>)}</div><p className="mt-3 text-sm text-muted">Print sizes come out at 300 dpi in RGB. Ask your printer to convert to CMYK if they need it.</p></> : <p className="text-sm text-muted">Full-size files are available once this poster is approved.</p>}
+          {d.approved ? <><div className="flex flex-wrap gap-2">{FILES.map(([k, l]) => <a key={k} href={`/api/designs/${d.id}/file/${k}`} download className="rounded-lg border px-3 py-1.5 text-sm font-semibold hover:border-muted">{l}</a>)}</div><p className="mt-3 text-sm text-muted">Print sizes come out at 300 dpi in RGB. Ask your printer to convert to CMYK if they need it.</p>{postHref && <p className="mt-3 border-t pt-3 text-sm"><Link href={postHref} className="font-semibold text-link">Create a social post with this poster</Link></p>}</> : <p className="text-sm text-muted">Full-size files are available once this poster is approved.</p>}
         </Panel>
         <Panel title="History"><ul className="max-h-64 divide-y overflow-y-auto text-sm">{history.map((v) => (
           <li key={v.id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0"><span className="block font-medium">{v.label}</span><span className="block truncate text-muted">{v.detail}</span></span>

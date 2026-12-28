@@ -4,6 +4,8 @@ import { hostname } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { useFonts } from "@vorynto/poster";
+import type { Run } from "./ask.ts";
+import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
 
@@ -24,26 +26,35 @@ async function load(path: string) {
   if (error || !data) throw new Error("asset_unavailable");
   return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
 }
-async function handle(job: PosterJob) {
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" });
+const record = (job: Job, agent: string, task: string) => (r: Run) => rpc<void>("record_ai_run", { p_tenant: job.tenant_id, p_job: job.id, p_agent: agent, p_task: task, p_provider: r.provider, p_model: r.model, p_status: r.status, p_error: r.error, p_input_tokens: r.usage.inputTokens, p_output_tokens: r.usage.outputTokens, p_latency_ms: r.ms });
+/** Does the work and stores it. Returns who wrote the words, and false for `kept` when the job was cancelled or handed to another worker meanwhile. */
+async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
+  const lock = { p_job: job.id, p_token: job.token };
+  if (job.kind === "post.write") {
+    const p = await writePost(job, { providers, log: record(job, "content_writer", "post.captions") });
+    return { kept: await rpc("complete_post_job", { ...lock, p_captions: p.captions, p_made_with: p.made_with }), made_with: p.made_with };
+  }
+  if (job.kind !== "poster.generate") throw new Error("unknown job kind"); // the database is newer than this worker
+  const options = await makePoster(job, { providers, load, log: record(job, "graphic_designer", "poster.copy") });
+  return { kept: await rpc("complete_poster_job", { ...lock, p_versions: options }), made_with: options[0]?.made_with };
+}
+async function handle(job: Job) {
   const started = Date.now();
   try {
-    const options = await makePoster(job, {
-      providers, load,
-      log: (r) => rpc("record_ai_run", { p_tenant: job.tenant_id, p_job: job.id, p_agent: "graphic_designer", p_task: "poster.copy", p_provider: r.provider, p_model: r.model, p_status: r.status, p_error: r.error, p_input_tokens: r.usage.inputTokens, p_output_tokens: r.usage.outputTokens, p_latency_ms: r.ms }),
-    });
-    const kept = await rpc<boolean>("complete_poster_job", { p_job: job.id, p_token: job.token, p_versions: options });
-    log(kept ? "job.done" : "job.dropped", { job: job.id, ms: Date.now() - started, made_with: options[0]?.made_with });
+    const { kept, made_with } = await run(job);
+    log(kept ? "job.done" : "job.dropped", { job: job.id, kind: job.kind, ms: Date.now() - started, made_with });
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
     const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: detail === "asset_unavailable" ? detail : "internal", p_retry: true });
-    log("job.error", { job: job.id, attempt: job.attempt, outcome, detail: detail.slice(0, 300) });
+    log("job.error", { job: job.id, kind: job.kind, attempt: job.attempt, outcome, detail: detail.slice(0, 300) });
   }
 }
 async function slot() {
   let wait = 1000;
   while (!stopping) {
     try {
-      const job = await rpc<PosterJob | null>("claim_ai_job", { p_worker: name, p_lease_seconds: LEASE });
+      const job = await rpc<Job | null>("claim_ai_job", { p_worker: name, p_lease_seconds: LEASE });
       if (job) { await handle(job); wait = 1000; continue; }
       wait = 1000;
     } catch (e) { log("queue.error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); wait = Math.min(wait * 2, 30_000); }

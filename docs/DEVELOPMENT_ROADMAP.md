@@ -6,7 +6,7 @@
 | 2 | Public site, checkout, provisioning, billing portal | Done, except the CMS and live Razorpay |
 | 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs and approvals done. Rest planned |
 | 4 | Posters, brand assets, content, video | Posters and brand assets in beta. Rest planned |
-| 5 | Social accounts, calendar, publishing | Planned |
+| 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
 | 6 | Leads, pipelines, WhatsApp | Planned |
 | 7 | Meta Ads and Google Ads | Planned |
 | 8 | SEO, email, landing pages, reporting | Planned |
@@ -16,12 +16,12 @@
 
 ## Recommended order
 
-**Next: put posters in front of a few real companies.** Connect one AI provider, deploy to staging and watch what people change by hand. Then build social captions and the calendar, which reuse the same jobs, approvals and brand assets.
+**Next: put posters and social posts in front of a few real companies.** Connect one AI provider, deploy to staging and watch what people change by hand. Start the Meta application the same week. Then build the lead module, which needs no outside approval.
 
 ## Backlog
 
 **Now**
-1. Run Claude or OpenAI with a real key, and compare the copy in all nine languages
+1. Run Claude or OpenAI with a real key, and compare posters and captions in all nine languages
 2. Staging deployment with the worker
 3. Email to approvers
 4. Resize an approved design to another size
@@ -35,11 +35,14 @@
 5. Error tracking and uptime alerts
 
 **Start now, because approval takes weeks**
-1. Meta business verification and app review
-2. Google Ads developer token
-3. WhatsApp Business Platform
+1. Meta business verification and app review, for publishing and ads
+2. LinkedIn organisation posting access
+3. Google Ads developer token
+4. WhatsApp Business Platform
 
 **Later**
 1. Website CMS, blog, help centre
 2. Automatic renewals
-3. Lead module, then WhatsApp
+3. WhatsApp, after leads
+4. Automatic social publishing
+5. AI month planning

@@ -865,6 +865,134 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"social_channels": {
+                  Row: {
+                    "key": string,"max_length": number,"name": string,"needs_media": boolean,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"max_length": number,"name": string,"needs_media"?: boolean,"sort_order": number
+                  }
+                  Update: {
+                    "key"?: string,"max_length"?: number,"name"?: string,"needs_media"?: boolean,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"social_deliveries": {
+                  Row: {
+                    "channel": string,"id": string,"method": string,"post_id": string,"settled_at": string | null,"settled_by": string | null,"status": string,"tenant_id": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel": string,"id"?: string,"method"?: string,"post_id": string,"settled_at"?: string | null,"settled_by"?: string | null,"status"?: string,"tenant_id": string,"url"?: string | null
+                  }
+                  Update: {
+                    "channel"?: string,"id"?: string,"method"?: string,"post_id"?: string,"settled_at"?: string | null,"settled_by"?: string | null,"status"?: string,"tenant_id"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_deliveries_channel_fkey"
+      columns: ["channel"]
+isOneToOne: false
+      referencedRelation: "social_channels"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "social_deliveries_settled_by_fkey"
+      columns: ["settled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_deliveries_tenant_id_post_id_fkey"
+      columns: ["tenant_id","post_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"social_post_versions": {
+                  Row: {
+                    "asset_id": string | null,"captions": NonNullable<Json>,"created_at": string,"created_by": string | null,"design_id": string | null,"design_version_id": string | null,"id": string,"made_with": string,"number": number,"post_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id"?: string | null,"captions": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"design_id"?: string | null,"design_version_id"?: string | null,"id"?: string,"made_with"?: string,"number": number,"post_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "asset_id"?: string | null,"captions"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"design_id"?: string | null,"design_version_id"?: string | null,"id"?: string,"made_with"?: string,"number"?: number,"post_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_post_versions_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "brand_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_post_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_post_versions_design_id_design_version_id_fkey"
+      columns: ["design_id","design_version_id"]
+isOneToOne: false
+      referencedRelation: "design_versions"
+      referencedColumns: ["design_id","id"]
+    },{
+      foreignKeyName: "social_post_versions_tenant_id_post_id_fkey"
+      columns: ["tenant_id","post_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"social_posts": {
+                  Row: {
+                    "brand_id": string,"brief": NonNullable<Json>,"channels": (string)[],"created_at": string,"created_by": string | null,"current_version_id": string | null,"failure": string | null,"id": string,"reminded_at": string | null,"scheduled_at": string | null,"scheduled_by": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"brief"?: NonNullable<Json>,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string,"brief"?: NonNullable<Json>,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_posts_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_id_current_version_id_fkey"
+      columns: ["id","current_version_id"]
+isOneToOne: false
+      referencedRelation: "social_post_versions"
+      referencedColumns: ["post_id","id"]
+    },{
+      foreignKeyName: "social_posts_scheduled_by_fkey"
+      columns: ["scheduled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "social_posts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"subscription_addons": {
                   Row: {
                     "addon_id": string,"billing": string,"cancelled_at": string | null,"created_at": string,"expires_at": string | null,"id": string,"order_id": string | null,"quantity": number,"tenant_id": string,"unit_amount_minor": number
@@ -1210,6 +1338,9 @@ isOneToOne: false
 "archive_design":
 { Args: { "p_design": string }; Returns: undefined
                            },
+"archive_post":
+{ Args: { "p_post": string }; Returns: undefined
+                           },
 "attach_provider_order":
 { Args: { "p_order": string,"p_provider_order_id": string }; Returns: string
                            },
@@ -1218,6 +1349,9 @@ isOneToOne: false
                            },
 "cancel_addon":
 { Args: { "p_subscription_addon": string }; Returns: undefined
+                           },
+"cancel_post":
+{ Args: { "p_post": string }; Returns: undefined
                            },
 "cancel_poster":
 { Args: { "p_design": string }; Returns: undefined
@@ -1236,6 +1370,9 @@ isOneToOne: false
                            },
 "complete_free_order":
 { Args: { "p_order": string }; Returns: undefined
+                           },
+"complete_post_job":
+{ Args: { "p_captions": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
                            },
 "complete_poster_job":
 { Args: { "p_job": string,"p_token": string,"p_versions": Json }; Returns: boolean
@@ -1286,6 +1423,9 @@ isOneToOne: false
 "export_design":
 { Args: { "p_design": string,"p_file_type": string }; Returns: Json
                            },
+"export_post_picture":
+{ Args: { "p_post": string }; Returns: Json
+                           },
 "fail_ai_job":
 { Args: { "p_error": string,"p_job": string,"p_retry": boolean,"p_token": string }; Returns: string
                            },
@@ -1315,6 +1455,9 @@ isOneToOne: false
 "record_consent":
 { Args: { "p_document": string,"p_ip"?: unknown,"p_user"?: string,"p_user_agent"?: string,"p_version": string }; Returns: undefined
                            },
+"record_delivery":
+{ Args: { "p_channel": string,"p_post": string,"p_status": string,"p_url": string }; Returns: undefined
+                           },
 "record_payment":
 { Args: { "p_amount": number,"p_currency": string,"p_method"?: string,"p_provider": string,"p_provider_order_id": string,"p_provider_payment_id": string }; Returns: Json
                            },
@@ -1323,6 +1466,9 @@ isOneToOne: false
                            },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
+                           },
+"request_post":
+{ Args: { "p_asset": string,"p_brand": string,"p_brief": Json,"p_captions": Json,"p_channels": (string)[],"p_design": string,"p_idempotency_key": string,"p_post": string,"p_scheduled_at": string,"p_tenant": string,"p_title": string }; Returns: string
                            },
 "request_poster":
 { Args: { "p_brand": string,"p_brief": Json,"p_design": string,"p_format": string,"p_idempotency_key": string,"p_name": string,"p_tenant": string }; Returns: string
@@ -1336,6 +1482,9 @@ isOneToOne: false
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
+"run_post_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "run_provisioning":
 { Args: { "p_order": string }; Returns: Json
                            },
@@ -1345,11 +1494,17 @@ isOneToOne: false
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string
                            },
+"save_post":
+{ Args: { "p_asset": string,"p_captions": Json,"p_design": string,"p_expected": string,"p_post": string,"p_title": string }; Returns: string
+                           },
 "save_role":
 { Args: { "p_name": string,"p_permissions": (string)[],"p_role": string,"p_tenant": string }; Returns: string
                            },
 "schedule_plan_change":
 { Args: { "p_interval": string,"p_tenant": string,"p_version": string }; Returns: undefined
+                           },
+"schedule_post":
+{ Args: { "p_at": string,"p_post": string }; Returns: undefined
                            },
 "set_ai_settings":
 { Args: { "p_allow_external": boolean,"p_tenant": string }; Returns: undefined
@@ -1362,6 +1517,9 @@ isOneToOne: false
                            },
 "submit_design":
 { Args: { "p_design": string,"p_note": string,"p_version": string }; Returns: string
+                           },
+"submit_post":
+{ Args: { "p_note": string,"p_post": string,"p_version": string }; Returns: string
                            },
 "update_company":
 { Args: { "p_company": Json,"p_profile"?: Json,"p_tenant": string }; Returns: undefined

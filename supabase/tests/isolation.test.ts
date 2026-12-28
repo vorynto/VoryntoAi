@@ -4,7 +4,7 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
@@ -20,6 +20,8 @@ describe("tenant isolation", () => {
     await as(b.owner.id, (q) => q("select set_ai_settings($1,true)", [b.tenant]));
     await sql("select record_ai_run($1,null,'graphic_designer','poster.copy','local','m','succeeded',null,1,1,1)", [b.tenant]);
     designB = d!.id;
+    postB = (await as(b.owner.id, (q) => q("select request_post($1,$2,null,'Iso','{}','{facebook}','{\"facebook\":\"Private caption\"}',null,null,null,'iso-post-1') id", [b.tenant, brandB])))[0]!.id;
+    await sql("insert into social_deliveries (tenant_id,post_id,channel) values ($1,$2,'facebook')", [b.tenant, postB]);
   });
 
   it("every public table has RLS enabled", async () => {
@@ -47,6 +49,12 @@ describe("tenant isolation", () => {
       await expect(as(a.owner.id, (q) => q(`select * from ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
     for (const call of ["archive_design($1)", "export_design($1,'png')", "cancel_poster($1)", "submit_design($1,null,'')", "save_design_version($1,null,'{}')", "choose_design_version($1,null)"])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [designB])), call).rejects.toThrow(/NOT_FOUND/);
+    for (const call of ["archive_post($1)", "cancel_post($1)", "export_post_picture($1)", "schedule_post($1,null)", "submit_post($1,null,'')", "save_post($1,null,'x','{}',null,null)", "record_delivery($1,'facebook','posted',null)"])
+      await expect(as(a.owner.id, (q) => q(`select ${call}`, [postB])), call).rejects.toThrow(/NOT_FOUND/);
+    // Nor can A start a post in B, or attach B's poster or post to its own work.
+    const brandA = await addBrand(a.owner.id, a.tenant);
+    const make = (tenant: string, brand: string, post: string | null, design: string | null) => as(a.owner.id, (q) => q("select request_post($1,$2,$3,'x','{}','{facebook}','{\"facebook\":\"x\"}',$4,null,null,gen_random_uuid()::text)", [tenant, brand, post, design]));
+    await expect(make(b.tenant, brandB, null, null)).rejects.toThrow(/FORBIDDEN/); await expect(make(a.tenant, brandA, postB, null)).rejects.toThrow(/NOT_FOUND/); await expect(make(a.tenant, brandA, null, designB)).rejects.toThrow(/ASSET_NOT_FOUND/);
   });
 
   it("anonymous visitors see no tables", async () => {
@@ -59,10 +67,11 @@ describe("tenant isolation", () => {
       `complete_free_order('${a.order.id}')`, "run_subscription_lifecycle()", `start_trial('${a.owner.id}','${a.order.plan_version_id}','monthly','{}')`,
       `create_order('${a.owner.id}',null,'new','sandbox')`,
       "claim_ai_job('x',60)", `complete_poster_job('${a.order.id}','${a.order.id}','[]')`, `fail_ai_job('${a.order.id}','${a.order.id}','x',false)`, "ai_worker_heartbeat('x','{}')",
-      `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`];
+      `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`,
+      `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()"];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
-      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update ai_providers set is_enabled = true"])
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true"])
       await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
   });
 

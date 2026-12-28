@@ -9,6 +9,7 @@ export async function POST(req: Request) {
   if (!timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${env().CRON_SECRET}`))) return new Response(null, { status: 401 });
   const { data, error } = await serviceClient().rpc("run_subscription_lifecycle");
   if (error) console.error("Lifecycle run failed", error);
+  const due = await serviceClient().rpc("run_post_reminders"); if (due.error) console.error("Post reminders failed", due.error);
   const email = await dispatchEmails(100);
-  return NextResponse.json({ lifecycle: error ? "failed" : data, email }, { status: error ? 500 : 200 });
+  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, email }, { status: error || due.error ? 500 : 200 });
 }

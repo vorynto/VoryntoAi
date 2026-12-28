@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./model": "./src/model.ts",
     "./render": "./src/render.ts",
-    "./copy": "./src/copy.ts"
+    "./copy": "./src/copy.ts",
+    "./post": "./src/post.ts"
   },
   "scripts": {
     "lint": "eslint .",

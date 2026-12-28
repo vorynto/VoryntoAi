@@ -39,6 +39,7 @@ erDiagram
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
+| Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
@@ -53,6 +54,7 @@ erDiagram
 - `usage_ledger` and `audit_logs` cannot be edited or deleted through the API.
 - `tenant_id` is on every tenant-owned row, and brand and project links include it, so a row cannot point into another tenant.
 
+- `social_post_versions` cannot be edited. Content is locked once any channel is posted.
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
 - Files are in the private `brand-assets` storage bucket and count against the storage limit.
 
@@ -60,4 +62,4 @@ erDiagram
 
 Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
 
-Tables for social, ads, CRM, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.
+Tables for ads, CRM, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.

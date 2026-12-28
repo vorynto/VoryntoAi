@@ -8,7 +8,7 @@ import { buttonClass, cx } from "../ui";
 const label = (f: Feature, e: { unlimited: boolean; limit: number | null }) =>
   e.unlimited ? `Unlimited ${f.name.toLowerCase()}` : f.unit === "MB" ? `${Math.round((e.limit ?? 0) / 1024)} GB storage` : `${new Intl.NumberFormat("en-IN").format(e.limit ?? 0)} ${(e.limit === 1 && one[f.key]) || f.name.toLowerCase()}${f.limit_type === "monthly" ? " a month" : ""}`;
 const one: Record<string, string> = { users: "team member", brands: "brand", social_accounts: "social media account" };
-const highlights = ["users", "brands", "social_accounts", "poster_generations", "video_generations", "leads"];
+const highlights = ["users", "brands", "poster_generations", "scheduled_posts", "social_accounts", "video_generations", "leads"];
 
 export function PricingPlans({ plans, features, compact }: { plans: Plan[]; features: Feature[]; compact?: boolean }) {
   const intervals = (Object.keys(INTERVALS) as Interval[]).filter((i) => plans.some((p) => p.prices.some((x) => x.interval === i)));
@@ -49,7 +49,7 @@ export function PricingPlans({ plans, features, compact }: { plans: Plan[]; feat
               {!compact && (
                 <ul className="mt-6 space-y-2 border-t pt-5 text-sm">
                   <li className="font-semibold">{mods} modules</li>
-                  {highlights.map((k) => { const f = features.find((x) => x.key === k), e = p.entitlements[k]; return f && e ? <li key={k}>{label(f, e)}</li> : null; })}
+                  {highlights.map((k) => { const f = features.find((x) => x.key === k), e = p.entitlements[k]; return f && f.release_status !== "in_development" && e ? <li key={k}>{label(f, e)}</li> : null; })}
                 </ul>
               )}
             </div>

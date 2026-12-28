@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> { const
 export default async function WorkspaceLayout({ children, params }: P & { children: React.ReactNode }) {
   const w = await getWorkspace((await params).slug); const base = `/app/${w.tenant.slug}`;
   const { data: sub } = await w.db.from("subscriptions").select("status, trial_ends_at, grace_ends_at, current_period_end, cancel_at_period_end").eq("tenant_id", w.tenant.id).maybeSingle();
-  const review = w.can("creative.view") && w.feature("module.poster_design")?.has_access;
+  const review = (w.can("creative.view") && w.feature("module.poster_design")?.has_access) || (w.can("social.view") && w.feature("module.social")?.has_access);
   const { count: pending } = review ? await w.db.from("approvals").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("status", "pending") : { count: 0 };
   const blocked = w.entitlements.some((e) => ["suspended", "subscription_expired"].includes(e.state));
   const groups: NavGroup[] = [

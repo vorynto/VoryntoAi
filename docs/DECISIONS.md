@@ -26,3 +26,9 @@
 | D22 | One use of the quota buys three designs. Editing is free and failures are refunded | Simple to explain | Revisit if AI costs grow |
 | D23 | Versions never change, and only an approved version downloads at full size | What was approved is exactly what goes out | More rows |
 | D24 | When a model declines a brief, our own next provider is tried, not the vendor's fallback feature | One order, one budget and one cost log for all vendors | Vendor fallbacks may be faster |
+| D25 | People post by hand; `social_deliveries` records each channel | Platform approvals take weeks, and the calendar is useful now | Automatic publishing will write to the same table |
+| D26 | Approval covers the captions and picture, not the date | Moving a post is routine. Changing what it says is not | An approver who cares about timing must watch the calendar |
+| D27 | A post counts once, when it is first dated or posted | Moving or editing it is free, which is easy to explain | None yet |
+| D28 | AI captions cost one AI credit, and nothing if no model wrote them. Starting from your own words is free | Nobody pays for their own text | Revisit when real costs are known |
+| D29 | Only approved posters can be attached, and the post keeps that version | A later edit to the poster cannot change an approved post | People must reattach a newer version |
+| D30 | An order for an add-on whose feature is in development is refused by the database | The page alone could be bypassed | Lifts itself when staff change the status |

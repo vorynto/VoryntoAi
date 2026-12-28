@@ -19,7 +19,7 @@ export default async function Pricing() {
             <thead><tr className="text-left"><th scope="col" className="py-3 pr-4"><span className="sr-only">Feature</span></th>{plans.map((p) => <th key={p.code} scope="col" className="px-3 py-3 text-base">{p.name}</th>)}</tr></thead>
             {groups.map(([title, cat]) => (
               <tbody key={cat}><tr><th scope="rowgroup" colSpan={plans.length + 1} className="pt-8 pb-2 text-left text-muted">{title}</th></tr>
-                {features.filter((f) => f.category === cat).map((f) => <tr key={f.key} className="border-t"><th scope="row" className="py-3 pr-4 text-left font-medium">{f.name}{cat === "module" && f.release_status !== "available" && <span className="ml-2"><ReleaseBadge status={f.release_status} /></span>}</th>{plans.map((p) => { const l = limitLabel(f, p.entitlements[f.key]); return <td key={p.code} className={cx("px-3 py-3", !l && "text-muted")}>{l ?? "–"}</td>; })}</tr>)}
+                {features.filter((f) => f.category === cat).map((f) => <tr key={f.key} className="border-t"><th scope="row" className="py-3 pr-4 text-left font-medium">{f.name}{f.release_status !== "available" && <span className="ml-2"><ReleaseBadge status={f.release_status} /></span>}</th>{plans.map((p) => { const l = limitLabel(f, p.entitlements[f.key]); return <td key={p.code} className={cx("px-3 py-3", !l && "text-muted")}>{l ?? "–"}</td>; })}</tr>)}
               </tbody>
             ))}
           </table>
