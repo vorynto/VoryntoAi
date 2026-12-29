@@ -791,6 +791,64 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"notification_settings": {
+                  Row: {
+                    "email": boolean,"in_app": boolean,"kind": string,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": boolean,"in_app": boolean,"kind": string,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "email"?: boolean,"in_app"?: boolean,"kind"?: string,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_settings_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_settings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"dedupe_key": string,"event": string,"id": number,"kind": string,"lead_id": string | null,"read_at": string | null,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"dedupe_key": string,"event": string,"id"?: never,"kind": string,"lead_id"?: string | null,"read_at"?: string | null,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"dedupe_key"?: string,"event"?: string,"id"?: never,"kind"?: string,"lead_id"?: string | null,"read_at"?: string | null,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"onboarding_tasks": {
                   Row: {
                     "completed_at": string | null,"description": string,"href": string,"id": string,"key": string,"sort_order": number,"tenant_id": string,"title": string
@@ -1373,6 +1431,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"task_activities": {
+                  Row: {
+                    "actor_user_id": string | null,"body": string,"created_at": string,"id": number,"kind": string,"meta": NonNullable<Json>,"task_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: never,"kind": string,"meta"?: NonNullable<Json>,"task_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: never,"kind"?: string,"meta"?: NonNullable<Json>,"task_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_activities_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_activities_tenant_id_task_id_fkey"
+      columns: ["tenant_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "assigned_to": string | null,"brand_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"details": string,"due_day": string | null,"id": string,"lead_id": string | null,"made_by": string,"priority": string,"reminded_at": string | null,"repeats": string,"status": string,"tenant_id": string,"title": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"brand_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"details"?: string,"due_day"?: string | null,"id"?: string,"lead_id"?: string | null,"made_by"?: string,"priority"?: string,"reminded_at"?: string | null,"repeats"?: string,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"brand_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"details"?: string,"due_day"?: string | null,"id"?: string,"lead_id"?: string | null,"made_by"?: string,"priority"?: string,"reminded_at"?: string | null,"repeats"?: string,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "tasks_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"tenant_ai_settings": {
                   Row: {
                     "allow_external": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null
@@ -1647,6 +1775,9 @@ isOneToOne: false
 "clear_scheduled_change":
 { Args: { "p_tenant": string }; Returns: undefined
                            },
+"comment_on_task":
+{ Args: { "p_body": string,"p_task": string }; Returns: undefined
+                           },
 "complete_free_order":
 { Args: { "p_order": string }; Returns: undefined
                            },
@@ -1717,6 +1848,9 @@ isOneToOne: false
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
                            },
+"delete_task":
+{ Args: { "p_task": string }; Returns: undefined
+                           },
 "export_design":
 { Args: { "p_design": string,"p_file_type": string }; Returns: Json
                            },
@@ -1763,6 +1897,9 @@ isOneToOne: false
                            },
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
+                           },
+"mark_notifications_read":
+{ Args: { "p_notification": number,"p_tenant": string }; Returns: undefined
                            },
 "marketing_report":
 { Args: { "p_brand": string,"p_from": string,"p_tenant": string,"p_to": string }; Returns: Json
@@ -1827,6 +1964,9 @@ isOneToOne: false
 "run_subscription_lifecycle":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"run_task_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "save_ad_spend":
 { Args: { "p_amount_minor": number,"p_brand": string,"p_campaign": string,"p_from": string,"p_source": string,"p_spend": string,"p_tenant": string,"p_to": string }; Returns: string
                            },
@@ -1842,11 +1982,17 @@ isOneToOne: false
 "save_lead_stages":
 { Args: { "p_stages": Json,"p_tenant": string }; Returns: undefined
                            },
+"save_notification_settings":
+{ Args: { "p_settings": Json,"p_tenant": string }; Returns: undefined
+                           },
 "save_post":
 { Args: { "p_asset": string,"p_captions": Json,"p_design": string,"p_expected": string,"p_post": string,"p_title": string }; Returns: string
                            },
 "save_role":
 { Args: { "p_name": string,"p_permissions": (string)[],"p_role": string,"p_tenant": string }; Returns: string
+                           },
+"save_task":
+{ Args: { "p_assign_to": string,"p_brand": string,"p_details": string,"p_due": string,"p_lead": string,"p_priority": string,"p_repeats": string,"p_task": string,"p_tenant": string,"p_title": string,"p_version": number }; Returns: string
                            },
 "schedule_plan_change":
 { Args: { "p_interval": string,"p_tenant": string,"p_version": string }; Returns: undefined
@@ -1865,6 +2011,9 @@ isOneToOne: false
                            },
 "set_lead_rotation":
 { Args: { "p_tenant": string,"p_users": (string)[] }; Returns: undefined
+                           },
+"set_task_status":
+{ Args: { "p_status": string,"p_task": string }; Returns: undefined
                            },
 "start_trial":
 { Args: { "p_company": Json,"p_interval": string,"p_user": string,"p_version": string }; Returns: string

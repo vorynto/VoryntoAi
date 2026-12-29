@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Submit } from "@/components/form";
 import { Shell, type NavGroup } from "@/components/shell";
+import { WatchNotices } from "@/components/watch-notices";
 import { Notice } from "@/components/ui";
+import { indiaDay } from "@/lib/calendar";
 import { date } from "@/lib/format";
 import { getWorkspace } from "@/lib/session";
 import { signOut } from "../../(auth)/actions";
@@ -13,9 +15,10 @@ export default async function WorkspaceLayout({ children, params }: P & { childr
   const { data: sub } = await w.db.from("subscriptions").select("status, trial_ends_at, grace_ends_at, current_period_end, cancel_at_period_end").eq("tenant_id", w.tenant.id).maybeSingle();
   const review = (w.can("creative.view") && w.feature("module.poster_design")?.has_access) || (w.can("social.view") && w.feature("module.social")?.has_access);
   const { count: pending } = review ? await w.db.from("approvals").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("status", "pending") : { count: 0 };
+  const [notices, mine] = await Promise.all([w.db.from("notifications").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).is("read_at", null), w.db.from("tasks").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("assigned_to", w.user.id).neq("status", "done").lte("due_day", indiaDay(new Date()))]);
   const blocked = w.entitlements.some((e) => ["suspended", "subscription_expired"].includes(e.state));
   const groups: NavGroup[] = [
-    { items: [{ href: base, label: "Dashboard" }, { href: `${base}/brands`, label: "Brands and projects" }, ...(review ? [{ href: `${base}/approvals`, label: "Approvals", count: pending ?? 0 }] : []), { href: `${base}/team`, label: "Team" }] },
+    { items: [{ href: base, label: "Dashboard" }, { href: `${base}/notifications`, label: "Notifications", count: notices.count ?? 0 }, { href: `${base}/tasks`, label: "Tasks", count: mine.count ?? 0 }, { href: `${base}/brands`, label: "Brands and projects" }, ...(review ? [{ href: `${base}/approvals`, label: "Approvals", count: pending ?? 0 }] : []), { href: `${base}/team`, label: "Team" }] },
     { title: "Marketing", items: w.entitlements.filter((e) => e.category === "module").map((e) => ({ href: `${base}/modules/${e.feature_key.replace("module.", "")}`, label: e.name, locked: !e.has_access })) },
     { title: "Account", items: [{ href: `${base}/usage`, label: "Usage" }, ...(w.can("billing.view") ? [{ href: `${base}/billing`, label: "Subscription and billing" }] : []), ...(w.can("audit.view") ? [{ href: `${base}/activity`, label: "Activity log" }] : []), { href: `${base}/settings`, label: "Settings" }] },
   ];
@@ -30,6 +33,7 @@ export default async function WorkspaceLayout({ children, params }: P & { childr
           : sub?.status === "trialing" ? <Notice>Your trial ends on {date(sub.trial_ends_at)}. {billing}</Notice>
           : sub?.cancel_at_period_end ? <Notice tone="warn">Your subscription ends on {date(sub.current_period_end)}. {billing}</Notice> : null}
       </div>
+      <WatchNotices slug={w.tenant.slug} unread={notices.count ?? 0} />
       {children}
     </Shell>
   );

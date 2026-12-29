@@ -1,6 +1,6 @@
 import { date, money } from "@/lib/format";
 
-type Payload = Record<string, string | number | undefined>;
+type Payload = Record<string, string | number | boolean | null | undefined>;
 type Mail = { subject: string; heading: string; body: string[]; cta?: { label: string; path: string } };
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -16,6 +16,10 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   post_due: (p) => ({ subject: `Time to post: ${p.title}`, heading: "This post is due", body: [`“${p.title}” is approved and its time has come. Copy the captions, post them from your accounts, then mark them as posted.`], cta: { label: "Open the post", path: `/app/${p.slug}/modules/social/${p.post}` } }),
   lead_new: (p) => ({ subject: `New lead: ${p.name}`, heading: "A lead is waiting for you", body: [`${p.name} is now yours to follow up. A quick first call makes the biggest difference.`], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
   lead_follow_up: (p) => ({ subject: `Follow up with ${p.name}`, heading: `Time to follow up with ${p.name}`, body: [p.note ? `You planned: ${p.note}` : "You planned a follow-up for now."], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
+  task_assigned: (p) => ({ subject: `New task: ${p.title}`, heading: "You have a new task", body: [String(p.title), ...(p.due ? [`Due ${date(`${p.due}T06:00:00Z`)}.`] : [])], cta: { label: "Open the task", path: `/app/${p.slug}/tasks/${p.task}` } }),
+  task_due: (p) => ({ subject: `Due today: ${p.title}`, heading: "This task is due", body: [String(p.title)], cta: { label: "Open the task", path: `/app/${p.slug}/tasks/${p.task}` } }),
+  approval_requested: (p) => ({ subject: `Approval needed: ${p.title}`, heading: "Something needs your approval", body: [`“${p.title}” is waiting for you.`], cta: { label: "Review it", path: `/app/${p.slug}/approvals` } }),
+  approval_decided: (p) => ({ subject: `${p.approved ? "Approved" : "Changes needed"}: ${p.title}`, heading: p.approved ? "It’s approved" : "Changes needed", body: [`“${p.title}” ${p.approved ? "was approved." : "needs changes."}`, ...(p.note ? [`Note: ${p.note}`] : [])], cta: { label: "Open it", path: `/app/${p.slug}/modules/${p.type === "design" ? "poster_design" : "social"}/${p.entity}` } }),
   lead_limit: (p) => ({ subject: `${p.company} has used its leads for this month`, heading: "Your enquiry forms are closed", body: ["You’ve used every new lead in your plan this month, so your enquiry forms are telling visitors to contact you another way.", "Add more leads to open them again now, or they reopen when your next month starts."], cta: { label: "See options", path: `/app/${p.slug}/billing` } }),
   upgrade_requested: (p) => ({ subject: `${p.requested_by} asked for ${p.feature}`, heading: `Request for ${p.feature}`, body: [`${p.requested_by} would like ${p.feature} added to the ${p.company} workspace.`], cta: { label: "See options", path: `/app/${p.slug}/billing` } }),
 };

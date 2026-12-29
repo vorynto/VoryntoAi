@@ -1,0 +1,58 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { addBrand, addMember, as, company, one, pool, sql, staff } from "./helpers";
+afterAll(() => pool.end());
+const call = (user: string, f: string, p: unknown[]) => as(user, (q) => q(`select ${f} r`, p)).then((r) => r[0]?.r);
+async function team() { const c = await company("growth"); const user = c.owner.id, brand = await addBrand(user, c.tenant), other = await addBrand(user, c.tenant); return { ...c, user, brand, other, writer: await addMember(c.tenant, user, "content_writer", [brand]), viewer: await addMember(c.tenant, user, "viewer", [brand]) }; }
+type T = Awaited<ReturnType<typeof team>>;
+type O = { id?: string; version?: number; brand?: string | null; title?: string; due?: string | null; repeats?: string; to?: string | null; lead?: string | null };
+const save = (s: T, by: string, o: O = {}) => call(by, "save_task($1,$2,$3,$4,$5,'','normal',$6,$7,$8,$9)", [s.tenant, o.id ?? null, o.version ?? 1, o.brand === undefined ? s.brand : o.brand, o.title ?? "Call the printer", o.due ?? null, o.repeats ?? "none", o.to ?? null, o.lead ?? null]) as Promise<string>;
+const today = () => one("select (now() at time zone 'Asia/Kolkata')::date::text"); const plus = (n: number) => one("select ((now() at time zone 'Asia/Kolkata')::date + $1::int)::text", [n]);
+const seen = async (u: string, t: string) => (await as(u, (q) => q("select event, data, read_at from notifications where tenant_id=$1 order by id", [t])));
+
+describe("tasks", () => {
+  it("people see their brands’ tasks and anything given to them, and only editors change them", async () => {
+    const s = await team(); const [here, there, whole] = [await save(s, s.user), await save(s, s.user, { brand: s.other }), await save(s, s.user, { brand: null })];
+    const ids = async (u: string) => (await as(u, (q) => q("select id from tasks where tenant_id=$1", [s.tenant]))).map((r) => r.id).sort(); expect(await ids(s.user)).toEqual([here, there, whole].sort()); expect(await ids(s.writer.id)).toEqual([here, whole].sort());
+    await expect(save(s, s.writer.id, { id: there })).rejects.toThrow(/NOT_FOUND/); await expect(save(s, s.writer.id, { brand: s.other })).rejects.toThrow(/FORBIDDEN/); await expect(save(s, s.viewer.id)).rejects.toThrow(/FORBIDDEN/); await expect(call(s.viewer.id, "set_task_status($1,'done')", [here])).rejects.toThrow(/FORBIDDEN/);
+    const mine = await save(s, s.user, { to: s.viewer.id }); await call(s.viewer.id, "set_task_status($1,'doing')", [mine]); await call(s.viewer.id, "comment_on_task($1,'On it')", [mine]); await expect(save(s, s.viewer.id, { id: mine })).rejects.toThrow(/FORBIDDEN/); await expect(call(s.viewer.id, "delete_task($1)", [mine])).rejects.toThrow(/FORBIDDEN/);
+    await expect(save(s, s.user, { brand: s.other, to: s.writer.id })).rejects.toThrow(/INVALID_TASK_ASSIGNEE/);
+  });
+  it("tells the right people, once, the ways they chose", async () => {
+    const s = await team(); const t = await save(s, s.user, { to: s.writer.id }); expect(await seen(s.writer.id, s.tenant)).toMatchObject([{ event: "task_assigned", data: { task: t }, read_at: null }]); expect(await one("select count(*) from email_outbox where recipient=$1 and template='task_assigned'", [s.writer.email])).toBe(1);
+    expect((await seen(s.user, s.tenant)).filter((n) => n.event.startsWith("task"))).toEqual([]); await call(s.writer.id, "comment_on_task($1,'Which size?')", [t]); await call(s.writer.id, "set_task_status($1,'done')", [t]); expect((await seen(s.user, s.tenant)).map((n) => n.event).slice(-2)).toEqual(["task_comment", "task_done"]);
+    await call(s.writer.id, "save_notification_settings($1,$2)", [s.tenant, JSON.stringify([{ kind: "task", in_app: true, email: false }])]); await save(s, s.user, { to: s.writer.id }); expect(await seen(s.writer.id, s.tenant)).toHaveLength(2); expect(await one("select count(*) from email_outbox where recipient=$1 and template='task_assigned'", [s.writer.email])).toBe(1);
+    await call(s.writer.id, "mark_notifications_read($1,null)", [s.tenant]); expect((await seen(s.writer.id, s.tenant)).every((n) => n.read_at)).toBe(true); expect((await sql("select 1 from notifications where user_id=$1 and read_at is not null", [s.user]))).toEqual([]);
+    await expect(call(s.writer.id, "save_notification_settings($1,$2)", [s.tenant, JSON.stringify([{ kind: "billing", in_app: false, email: false }])])).rejects.toThrow(/check constraint/);
+    await sql("update tenant_memberships set status='disabled' where tenant_id=$1 and user_id=$2", [s.tenant, s.writer.id]); expect(await seen(s.writer.id, s.tenant)).toEqual([]);
+    const support = await staff("support_executive"); await call(support.id, "admin_grant_support_access($1,'Ticket 4321 help')", [s.tenant]); expect(await as(support.id, (q) => q("select id from tasks where tenant_id=$1", [s.tenant]))).not.toEqual([]); expect(await seen(support.id, s.tenant)).toEqual([]);
+  });
+  it("a repeating task makes exactly one next task, never in the past", async () => {
+    const s = await team(); await expect(save(s, s.user, { repeats: "weekly" })).rejects.toThrow(/TASK_DUE_REQUIRED/); const t = await save(s, s.user, { due: await plus(-10), repeats: "weekly", to: s.writer.id }); await call(s.user, "set_task_status($1,'done')", [t]);
+    const next = await sql("select id, due_day::text d, repeats, assigned_to from tasks where tenant_id=$1 and status='todo'", [s.tenant]); expect(next).toMatchObject([{ d: await plus(4), repeats: "weekly", assigned_to: s.writer.id }]);
+    await call(s.user, "set_task_status($1,'todo')", [t]); await call(s.user, "set_task_status($1,'done')", [t]); expect(await one("select count(*) from tasks where tenant_id=$1", [s.tenant])).toBe(2);
+  });
+  it("two editors can’t overwrite each other, and bad input is refused", async () => {
+    const s = await team(); const t = await save(s, s.user); await save(s, s.user, { id: t, title: "New name" }); await expect(save(s, s.writer.id, { id: t, title: "Old copy" })).rejects.toThrow(/EDIT_CONFLICT/);
+    await expect(save(s, s.user, { title: "  " })).rejects.toThrow(/TASK_TITLE_REQUIRED/); await expect(save(s, s.user, { due: "1990-01-01" })).rejects.toThrow(/INVALID_TASK_DUE/); await expect(call(s.user, "comment_on_task($1,' ')", [t])).rejects.toThrow(/COMMENT_REQUIRED/);
+    await sql("update subscriptions set status='expired' where tenant_id=$1", [s.tenant]); await expect(save(s, s.user)).rejects.toThrow(/FEATURE_LOCKED/); expect(await as(s.user, (q) => q("select id from tasks where id=$1", [t]))).toHaveLength(1);
+  });
+  it("a lead’s task follows the lead’s brand and survives the lead, whose alerts go", async () => {
+    const s = await team(); const sales = await addMember(s.tenant, s.user, "sales_executive", [s.brand]); const { id: l } = await call(s.user, "create_lead($1,$2,'{\"name\":\"Priya\",\"phone\":\"9840011111\"}','phone','unknown','',$3)", [s.tenant, s.brand, sales.id]); expect((await seen(sales.id, s.tenant))[0]).toMatchObject({ event: "lead_new", data: { name: "Priya" } });
+    const t = await save(s, s.user, { brand: s.other, lead: l }); expect(await one("select brand_id from tasks where id=$1", [t])).toBe(s.brand); await call(s.user, "delete_lead($1)", [l]); expect(await sql("select lead_id from tasks where id=$1", [t])).toEqual([{ lead_id: null }]); expect(await seen(sales.id, s.tenant)).toEqual([]);
+  });
+  it("a lead nobody owns stays out of reach of someone limited to their own", async () => {
+    const s = await team(); const sales = await addMember(s.tenant, s.user, "sales_executive", [s.brand]); const { id: l } = await call(s.user, "create_lead($1,$2,'{\"name\":\"Priya\",\"phone\":\"9840011111\"}','phone','unknown','',null)", [s.tenant, s.brand]); await call(s.user, "assign_lead($1,null)", [l]);
+    await expect(call(sales.id, "assign_lead($1,$2)", [l, sales.id])).rejects.toThrow(/NOT_FOUND/); await expect(call(sales.id, "log_lead_activity($1,'note','x',false)", [l])).rejects.toThrow(/NOT_FOUND/); await call(s.user, "assign_lead($1,$2)", [l, sales.id]); await call(sales.id, "log_lead_activity($1,'note','x',false)", [l]);
+  });
+  it("reminds once on the day, and forgets old notifications", async () => {
+    const s = await team(); const t = await save(s, s.user, { due: await today(), to: s.writer.id }); await save(s, s.user, { due: await plus(1), to: s.writer.id }); await sql("insert into notifications (tenant_id,user_id,kind,event,dedupe_key,created_at) values ($1,$2,'task','task_due','old',now()-interval '91 days')", [s.tenant, s.user]);
+    await sql("select run_task_reminders()"); await sql("select run_task_reminders()"); const due = (await seen(s.writer.id, s.tenant)).filter((n) => n.event === "task_due"); const morning = await one("select (now() at time zone 'Asia/Kolkata')::time >= '08:00'"); expect(due).toHaveLength(morning ? 1 : 0); if (morning) expect(due[0]!.data.task).toBe(t);
+    expect(await one("select count(*) from notifications where dedupe_key='old' and user_id=$1", [s.user])).toBe(0);
+  });
+});
+it("approvals reach the people who decide, and the answer reaches whoever asked", async () => {
+  const s = await team(); const designer = await addMember(s.tenant, s.user, "graphic_designer", [s.brand]), lead = await addMember(s.tenant, s.user, "team_leader", [s.brand]), elsewhere = await addMember(s.tenant, s.user, "team_leader", [s.other]);
+  const a = await one("insert into approvals (tenant_id,brand_id,entity_type,entity_id,version_id,title,requested_by) values ($1,$2,'design',gen_random_uuid(),gen_random_uuid(),'Diwali poster',$3) returning id", [s.tenant, s.brand, designer.id]);
+  const has = async (u: string, e: string) => (await seen(u, s.tenant)).filter((n) => n.event === e).length; expect([await has(s.user, "approval_requested"), await has(lead.id, "approval_requested"), await has(elsewhere.id, "approval_requested"), await has(designer.id, "approval_requested"), await has(s.viewer.id, "approval_requested")]).toEqual([1, 1, 0, 0, 0]);
+  await call(lead.id, "decide_approval($1,false,'Logo is too small')", [a]); expect((await seen(designer.id, s.tenant)).at(-1)).toMatchObject({ event: "approval_decided", data: { approved: false, note: "Logo is too small" } });
+});

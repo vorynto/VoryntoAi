@@ -83,6 +83,13 @@ const messages: Record<string, string> = {
   INVALID_SPEND_DATES: "Choose up to a year, from the last three years, ending today or earlier.",
   INVALID_SPEND_AMOUNT: "Enter an amount from ₹0.01 to ₹100 crore.",
   TOO_MANY_SPENDS: "This workspace has 5,000 entries. Combine or delete some older ones.",
+  TASK_TITLE_REQUIRED: "Say what needs doing, in up to 160 characters.",
+  TASK_DUE_REQUIRED: "A repeating task needs a due date to count from.",
+  INVALID_TASK_DUE: "Choose a due date from the last year up to five years ahead.",
+  INVALID_TASK_ASSIGNEE: "That person can’t see this brand. Choose someone else, or change their brand access.",
+  INVALID_TASK: "That change can’t be saved. Refresh the page and try again.",
+  TOO_MANY_TASKS: "This workspace has 5,000 open tasks. Finish or delete some first.",
+  COMMENT_REQUIRED: "Write the comment first.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };

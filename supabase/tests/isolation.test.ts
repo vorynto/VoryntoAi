@@ -4,7 +4,7 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string, taskB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
@@ -30,8 +30,10 @@ describe("tenant isolation", () => {
     pageB = (await as(b.owner.id, (q) => q("select create_landing_page($1,$2,'Private page',$3,'{\"sections\":[{\"type\":\"hero\",\"heading\":\"Private\"}]}') id", [b.tenant, brandB, `iso-${brandB.slice(0, 8)}`])))[0]!.id;
     await as(b.owner.id, (q) => q("select publish_landing_page($1,1,false)", [pageB])); pageVersionB = await one("select published_version_id from landing_pages where id=$1", [pageB]);
     await sql("select count_landing_event(slug,'view') from landing_pages where id=$1", [pageB]);
+    taskB = (await as(b.owner.id, (q) => q("select save_task($1,null,0,$2,'Private task','','normal',current_date,'none',$3,null) id", [b.tenant, brandB, b.owner.id])))[0]!.id;
+    await sql("select app.notify($1,$2,'task','task_due','iso','{}',null,null)", [b.tenant, b.owner.id]); await as(b.owner.id, (q) => q("select save_notification_settings($1,'[{\"kind\":\"task\",\"in_app\":true,\"email\":false}]')", [b.tenant]));
     // The sweep proves nothing about a table with no rows in it.
-    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
+    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days", "tasks", "task_activities", "notifications", "notification_settings"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
   });
 
   it("every public table has RLS enabled", async () => {
@@ -68,6 +70,10 @@ describe("tenant isolation", () => {
     await expect(as(a.owner.id, (q) => q("select create_landing_page($1,$2,'x','iso-x-y','{}')", [b.tenant, brandB]))).rejects.toThrow(/FORBIDDEN/);
     for (const call of ["import_leads($1,null,'[{}]','other','unknown',false)", "export_leads($1,null)", "save_lead_stages($1,'[]')", "set_lead_rotation($1,'{}')", "save_lead_form($1,null,null,'x','','{}','',null,true)", "marketing_report($1,'2026-01-01','2026-01-31',null)", "export_marketing_report($1,'2026-01-01','2026-01-31',null)", `save_ad_spend($1,null,'${brandB}','other','','2026-01-01','2026-01-02',100)`])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
+    for (const call of ["set_task_status($1,'done')", "comment_on_task($1,'x')", "delete_task($1)"]) await expect(as(a.owner.id, (q) => q(`select ${call}`, [taskB])), call).rejects.toThrow(/NOT_FOUND/);
+    const ownBrand = await addBrand(a.owner.id, a.tenant), task = (tenant: string, id: string | null, brand: string | null, to: string | null, lead: string | null) => as(a.owner.id, (q) => q("select save_task($1,$2,1,$3,'x','','normal',null,'none',$4,$5)", [tenant, id, brand, to, lead]));
+    await expect(task(b.tenant, null, null, null, null)).rejects.toThrow(/FORBIDDEN/); await expect(task(a.tenant, taskB, null, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, brandB, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, ownBrand, b.owner.id, null)).rejects.toThrow(/INVALID_TASK_ASSIGNEE/); await expect(task(a.tenant, null, null, null, leadB)).rejects.toThrow(/NOT_FOUND/);
+    await as(a.owner.id, (q) => q("select mark_notifications_read($1,null)", [b.tenant])); expect(await one("select count(*) from notifications where tenant_id=$1 and read_at is not null", [b.tenant])).toBe(0); await expect(as(a.owner.id, (q) => q("select save_notification_settings($1,'[]')", [b.tenant]))).rejects.toThrow(/FORBIDDEN/);
     const spendB = await one("insert into ad_spend (tenant_id, brand_id, source, from_day, to_day, amount_minor) values ($1,$2,'other','2026-01-01','2026-01-02',100) returning id", [b.tenant, brandB]);
     await expect(as(a.owner.id, (q) => q("select delete_ad_spend($1)", [spendB]))).rejects.toThrow(/NOT_FOUND/); expect(await as(a.owner.id, (q) => q("select id from ad_spend where id=$1", [spendB]))).toEqual([]);
     for (const [entry, brand] of [[spendB, await addBrand(a.owner.id, a.tenant)], [null, brandB]]) await expect(as(a.owner.id, (q) => q("select save_ad_spend($1,$2,$3,'other','','2026-01-01','2026-01-02',5)", [a.tenant, entry, brand]))).rejects.toThrow(/NOT_FOUND/);
@@ -82,7 +88,7 @@ describe("tenant isolation", () => {
   });
 
   it("anonymous visitors see no tables", async () => {
-    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend"])
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend", "tasks", "task_activities", "notifications", "notification_settings"])
       await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
   });
 
@@ -92,11 +98,11 @@ describe("tenant isolation", () => {
       `create_order('${a.owner.id}',null,'new','sandbox')`,
       "claim_ai_job('x',60)", `complete_poster_job('${a.order.id}','${a.order.id}','[]')`, `fail_ai_job('${a.order.id}','${a.order.id}','x',false)`, "ai_worker_heartbeat('x','{}')",
       `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`,
-      `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()", "run_lead_reminders()", "get_lead_form('x')", "submit_lead_form('x','{}','','','{}')",
+      `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()", "run_lead_reminders()", "run_task_reminders()", "get_lead_form('x')", "submit_lead_form('x','{}','','','{}')",
       "get_landing_page('x')", "landing_page_asset('x',null)", "count_landing_event('x','view')", "submit_landing_page('x','x','{}','','','{}')"];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
-      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true", "update leads set assigned_to = auth.uid()", "delete from leads", "insert into ad_spend (tenant_id) values (null)", "delete from ad_spend", "delete from lead_activities", "insert into lead_rotation values (null,null)", "update lead_stages set name = 'x'"])
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true", "update leads set assigned_to = auth.uid()", "delete from leads", "insert into ad_spend (tenant_id) values (null)", "delete from ad_spend", "update tasks set status = 'done'", "insert into notifications (tenant_id) values (null)", "update notifications set read_at = now()", "delete from lead_activities", "insert into lead_rotation values (null,null)", "update lead_stages set name = 'x'"])
       await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
   });
 

@@ -1,0 +1,28 @@
+import { date } from "./format";
+/* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
+export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"] } as const;
+export type NoticeKind = keyof typeof NOTICE_KINDS;
+type Data = Record<string, string | number | boolean | null | undefined>;
+type Notice = { text: string; detail?: string; path: string };
+const s = (v: unknown) => String(v ?? "");
+const events: Record<string, (d: Data) => Notice> = {
+  lead_new: (d) => ({ text: `${s(d.name)} is now your lead`, path: `modules/crm/${s(d.lead)}` }),
+  lead_follow_up: (d) => ({ text: `Follow up with ${s(d.name)}`, detail: s(d.note), path: `modules/crm/${s(d.lead)}` }),
+  task_assigned: (d) => ({ text: `New task for you: ${s(d.title)}`, detail: d.due ? `Due ${date(`${s(d.due)}T06:00:00Z`)}` : "", path: `tasks/${s(d.task)}` }),
+  task_due: (d) => ({ text: `Due today: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
+  task_comment: (d) => ({ text: `New comment on ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
+  task_done: (d) => ({ text: `Done: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
+  approval_requested: (d) => ({ text: `Approval needed: ${s(d.title)}`, path: "approvals" }),
+  approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${d.type === "design" ? "poster_design" : "social"}/${s(d.entity)}` }),
+  post_due: (d) => ({ text: `Time to post: ${s(d.title)}`, path: `modules/social/${s(d.post)}` }),
+  welcome: () => ({ text: "Your workspace is ready", path: "onboarding" }),
+  payment_received: () => ({ text: "Payment received", detail: "The invoice is in Billing.", path: "billing" }),
+  payment_due: () => ({ text: "Your subscription is due for renewal", path: "billing" }),
+  renewal_due: (d) => ({ text: `Your subscription renews on ${date(s(d.ends_at))}`, path: "billing" }),
+  subscription_suspended: () => ({ text: "This workspace is now read-only", detail: "Renew to start working again.", path: "billing" }),
+  trial_ending: (d) => ({ text: `Your trial ends on ${date(s(d.ends_at))}`, path: "billing" }),
+  trial_expired: () => ({ text: "Your trial has ended", path: "billing" }),
+  upgrade_requested: (d) => ({ text: `${s(d.requested_by) || "A teammate"} asked for ${s(d.feature)}`, path: "billing" }),
+};
+export const describeNotice = (event: string, data: unknown): Notice => events[event]?.((data ?? {}) as Data) ?? { text: "Something changed", path: "" };
+export const knownEvents = Object.keys(events);

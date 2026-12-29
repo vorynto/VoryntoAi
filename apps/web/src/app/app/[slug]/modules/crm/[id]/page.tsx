@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, buttonClass, Field, Notice, PageHeader, Panel, SelectField, TextField } from "@/components/ui";
-import { toIndia } from "@/lib/calendar";
+import { indiaDay, toIndia } from "@/lib/calendar";
 import { dateTime, money } from "@/lib/format";
 import { CONSENT, CONTACT, FIELDS, label, SOURCES } from "@/lib/leads";
 import { UUID } from "@/lib/studio";
+import { due } from "@/lib/tasks";
 import { assignLead, deleteLead, logActivity, moveLead, planFollowUp, updateLead } from "../actions";
 import { crm, getPeople, getStages } from "../data";
 import { LeadFields } from "../lead-fields";
@@ -15,7 +16,7 @@ type Meta = Record<string, string | string[] | null | undefined>;
 export default async function LeadPage({ params, searchParams }: { params: Promise<{ slug: string; id: string }>; searchParams: Promise<{ existing?: string }> }) {
   const { slug, id } = await params; const w = await crm(slug); if (!UUID.test(id)) notFound();
   const { data: l } = await w.db.from("leads").select("*, brands(name)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!l) notFound();
-  const [stages, people, history] = await Promise.all([getStages(w), getPeople(w), w.db.from("lead_activities").select("*").eq("lead_id", id).order("id", { ascending: false }).limit(200)]); if (history.error) throw new Error(history.error.message);
+  const [tasks, stages, people, history] = await Promise.all([w.db.from("tasks").select("id, title, due_day, status, assigned_to").eq("lead_id", id).eq("tenant_id", w.tenant.id).order("status", { ascending: false }).order("due_day").limit(20), getStages(w), getPeople(w), w.db.from("lead_activities").select("*").eq("lead_id", id).order("id", { ascending: false }).limit(200)]); if (history.error) throw new Error(history.error.message);
   const base = `/app/${slug}/modules/crm`; const edit = w.can("leads.edit"), manage = w.can("leads.manage"); const stage = stages.find((s) => s.id === l.stage_id)!; const hidden = <><input type="hidden" name="slug" value={slug} /><input type="hidden" name="lead" value={l.id} /></>; const no = l.consent === "declined";
   const words = (kind: string, m: Meta): string => {
     const t = (k: string) => String(m[k] ?? "");
@@ -46,7 +47,8 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         </div>
         <div className="grid gap-5">
           <Panel title="Next follow-up">{l.follow_up_at && <p className="mb-4 text-sm"><span className={Date.parse(l.follow_up_at) <= new Date().getTime() ? "font-semibold text-warn" : "font-semibold"}>{dateTime(l.follow_up_at)}</span>{l.follow_up_note && <span className="mt-1 block break-words">{l.follow_up_note}</span>}</p>}
-            {edit && stage.kind === "open" ? <ActionForm key={l.follow_up_at} action={planFollowUp} className="space-y-3">{hidden}<TextField label="When" name="at" type="datetime-local" defaultValue={l.follow_up_at ? toIndia(l.follow_up_at) : undefined} hint="India time. The lead’s owner gets an email when it’s due." /><TextField label="What to do" name="note" maxLength={300} defaultValue={l.follow_up_note} /><div className="flex flex-wrap gap-2"><Submit size="sm">{l.follow_up_at ? "Change it" : "Plan it"}</Submit>{l.follow_up_at && <Submit size="sm" variant="ghost" name="clear" value="1">Remove</Submit>}</div></ActionForm> : !l.follow_up_at && <p className="text-sm text-muted">{stage.kind === "open" ? "Nothing planned." : "This lead is closed."}</p>}</Panel>
+            {edit && stage.kind === "open" ? <ActionForm key={l.follow_up_at} action={planFollowUp} className="space-y-3">{hidden}<TextField label="When" name="at" type="datetime-local" defaultValue={l.follow_up_at ? toIndia(l.follow_up_at) : undefined} hint="India time. The lead’s owner is told when it’s due." /><TextField label="What to do" name="note" maxLength={300} defaultValue={l.follow_up_note} /><div className="flex flex-wrap gap-2"><Submit size="sm">{l.follow_up_at ? "Change it" : "Plan it"}</Submit>{l.follow_up_at && <Submit size="sm" variant="ghost" name="clear" value="1">Remove</Submit>}</div></ActionForm> : !l.follow_up_at && <p className="text-sm text-muted">{stage.kind === "open" ? "Nothing planned." : "This lead is closed."}</p>}</Panel>
+          <Panel title="Tasks" action={edit && w.can("tasks.edit") && <Link href={`/app/${slug}/tasks/new?lead=${l.id}`} className="text-sm font-semibold text-link">Add task</Link>}>{tasks.data?.length ? <ul className="-my-2 divide-y text-sm">{tasks.data.map((t) => { const d = due(t.due_day, indiaDay(new Date())); return <li key={t.id} className="py-2.5"><Link href={`/app/${slug}/tasks/${t.id}`} className={t.status === "done" ? "text-muted line-through" : "font-medium hover:text-link"}>{t.title}</Link><span className="block text-muted">{[people.name(t.assigned_to), t.status !== "done" && d?.text].filter(Boolean).join(", ")}</span></li>; })}</ul> : <p className="text-sm text-muted">No tasks for this lead.</p>}</Panel>
           {edit && <Panel title="Stage"><MoveForm key={l.stage_id} action={moveLead} slug={slug} lead={l.id} stages={stages} current={l.stage_id} /></Panel>}
           <Panel title="Owner">{edit && manage ? <ActionForm key={l.assigned_to} action={assignLead} className="space-y-3">{hidden}<SelectField label="Who follows up" name="assigned_to" defaultValue={l.assigned_to ?? ""} placeholder="Nobody" options={people.options} /><Submit size="sm">Change owner</Submit></ActionForm>
             : <><p className="text-sm">{people.name(l.assigned_to)}</p>{edit && !l.assigned_to && <ActionForm action={assignLead} className="mt-3">{hidden}<input type="hidden" name="assigned_to" value={w.user.id} /><Submit size="sm">Take this lead</Submit></ActionForm>}</>}</Panel>
