@@ -45,6 +45,7 @@ erDiagram
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
+| Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
 | Platform | `platform_settings`, `audit_logs`, `email_outbox`, `website_leads`, `app.rate_limits`, `app.invoice_counters` |
 
 ## Rules the schema holds
@@ -55,6 +56,7 @@ erDiagram
 - `tenant_id` is on every tenant-owned row, and brand and project links include it, so a row cannot point into another tenant.
 
 - `social_post_versions` cannot be edited. Content is locked once any channel is posted.
+- `lead_activities` has no way to be edited, and goes only when its lead is deleted. Each company has exactly one won and one lost stage.
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
 - Files are in the private `brand-assets` storage bucket and count against the storage limit.
 
@@ -62,4 +64,4 @@ erDiagram
 
 Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
 
-Tables for ads, CRM, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.
+Tables for ads, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.

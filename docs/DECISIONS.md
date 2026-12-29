@@ -34,3 +34,8 @@
 | D30 | An order for an add-on whose feature is in development is refused by the database | The page alone could be bypassed | Lifts itself when staff change the status |
 | D31 | Vercel hosts the site and, as a daemon, the worker | One place to deploy, in Mumbai beside the database. The Hostinger account has only shared web hosting | Needs the Pro plan. Daemons are in beta; the image can move to any container host |
 | D32 | The worker can run the 5-minute schedule | No extra scheduler to set up or forget | If the worker stops, so do reminders and renewals |
+| D33 | Seeing everyone's leads is its own permission, `leads.view_all` | Salespeople should not see each other's customers by default | A role with only `leads.view` sees its own |
+| D34 | A second enquiry from the same person joins their open lead, and is not charged. After a win or loss it is a new lead | One person, one conversation, and repeat customers still count | Two people sharing a phone number share a lead |
+| D35 | Deleting a lead really deletes it, and the activity log keeps only its id | People can ask for their details to be removed | A mistaken deletion cannot be undone |
+| D36 | A full allowance closes enquiry forms before the visitor types, and emails the owner once | Better than losing an enquiry after it was written | Customers must watch their allowance |
+| D37 | Follow-ups live on the lead, one at a time, with no separate task list | Every lead has one clear next step | Revisit if teams ask for several |

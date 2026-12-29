@@ -4,7 +4,7 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
@@ -22,6 +22,11 @@ describe("tenant isolation", () => {
     designB = d!.id;
     postB = (await as(b.owner.id, (q) => q("select request_post($1,$2,null,'Iso','{}','{facebook}','{\"facebook\":\"Private caption\"}',null,null,null,'iso-post-1') id", [b.tenant, brandB])))[0]!.id;
     await sql("insert into social_deliveries (tenant_id,post_id,channel) values ($1,$2,'facebook')", [b.tenant, postB]);
+    leadB = (await as(b.owner.id, (q) => q("select create_lead($1,$2,'{\"name\":\"Private person\",\"phone\":\"9840012345\"}','phone','unknown','',null)->>'id' id", [b.tenant, brandB])))[0]!.id;
+    formB = (await as(b.owner.id, (q) => q("select save_lead_form($1,null,$2,'Iso','','{}','',null,true) id", [b.tenant, brandB])))[0]!.id;
+    await as(b.owner.id, (q) => q("select set_lead_rotation($1,$2)", [b.tenant, [b.owner.id]]));
+    // The sweep proves nothing about a table with no rows in it.
+    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
   });
 
   it("every public table has RLS enabled", async () => {
@@ -51,6 +56,13 @@ describe("tenant isolation", () => {
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [designB])), call).rejects.toThrow(/NOT_FOUND/);
     for (const call of ["archive_post($1)", "cancel_post($1)", "export_post_picture($1)", "schedule_post($1,null)", "submit_post($1,null,'')", "save_post($1,null,'x','{}',null,null)", "record_delivery($1,'facebook','posted',null)"])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [postB])), call).rejects.toThrow(/NOT_FOUND/);
+    for (const call of ["update_lead($1,1,'{}','phone','unknown')", "move_lead($1,null,'')", "assign_lead($1,null)", "log_lead_activity($1,'note','x',false)", "set_lead_follow_up($1,null,'')", "delete_lead($1)"])
+      await expect(as(a.owner.id, (q) => q(`select ${call}`, [leadB])), call).rejects.toThrow(/NOT_FOUND/);
+    for (const call of ["import_leads($1,null,'[{}]','other','unknown',false)", "export_leads($1,null)", "save_lead_stages($1,'[]')", "set_lead_rotation($1,'{}')", "save_lead_form($1,null,null,'x','','{}','',null,true)"])
+      await expect(as(a.owner.id, (q) => q(`select ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
+    expect((await as(a.owner.id, (q) => q("select lead_report($1,'2020-01-01',null) r", [b.tenant])))[0]!.r.total).toBe(0);
+    await expect(as(a.owner.id, (q) => q("select save_lead_form($1,$2,null,'x','','{}','',null,true)", [a.tenant, formB]))).rejects.toThrow(/NOT_FOUND/);
+    await expect(as(a.owner.id, (q) => q("select create_lead($1,$2,'{\"name\":\"x\",\"phone\":\"9840012346\"}','phone','unknown','',null)", [a.tenant, brandB]))).rejects.toThrow();
     // Nor can A start a post in B, or attach B's poster or post to its own work.
     const brandA = await addBrand(a.owner.id, a.tenant);
     const make = (tenant: string, brand: string, post: string | null, design: string | null) => as(a.owner.id, (q) => q("select request_post($1,$2,$3,'x','{}','{facebook}','{\"facebook\":\"x\"}',$4,null,null,gen_random_uuid()::text)", [tenant, brand, post, design]));
@@ -58,7 +70,7 @@ describe("tenant isolation", () => {
   });
 
   it("anonymous visitors see no tables", async () => {
-    for (const t of ["tenants", "brands", "plans", "orders", "website_leads"])
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms"])
       await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
   });
 
@@ -68,10 +80,10 @@ describe("tenant isolation", () => {
       `create_order('${a.owner.id}',null,'new','sandbox')`,
       "claim_ai_job('x',60)", `complete_poster_job('${a.order.id}','${a.order.id}','[]')`, `fail_ai_job('${a.order.id}','${a.order.id}','x',false)`, "ai_worker_heartbeat('x','{}')",
       `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`,
-      `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()"];
+      `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()", "run_lead_reminders()", "get_lead_form('x')", "submit_lead_form('x','{}','','','{}')"];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
-      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true"])
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true", "update leads set assigned_to = auth.uid()", "delete from leads", "delete from lead_activities", "insert into lead_rotation values (null,null)", "update lead_stages set name = 'x'"])
       await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
   });
 

@@ -10,6 +10,7 @@ export async function POST(req: Request) {
   const { data, error } = await serviceClient().rpc("run_subscription_lifecycle");
   if (error) console.error("Lifecycle run failed", error);
   const due = await serviceClient().rpc("run_post_reminders"); if (due.error) console.error("Post reminders failed", due.error);
+  const leads = await serviceClient().rpc("run_lead_reminders"); if (leads.error) console.error("Lead reminders failed", leads.error);
   const email = await dispatchEmails(100);
-  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, email }, { status: error || due.error ? 500 : 200 });
+  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, email }, { status: error || due.error || leads.error ? 500 : 200 });
 }

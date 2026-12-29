@@ -35,6 +35,14 @@ Nothing below has been tested. Platforms rename permissions, so check their curr
 4. **Keep the rules.** Only the approved version goes out, and a company chooses automatic publishing for each account.
 5. **Test** with a private test account per platform, then update the table above and set `social_accounts` to available.
 
+## Lead sources
+
+Working now: enquiry forms, CSV import and adding by hand. Nothing else is connected.
+
+**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **Google lead forms** send leads to a webhook address with a key. **WhatsApp** needs a WhatsApp Business Platform number. Each should end in the same database steps as `submit_lead_form`, so duplicates, turns, the allowance and emails behave the same.
+
+Until then, use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
+
 ## AI providers
 
 1. Set the key on the **worker** only: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `LOCAL_AI_URL` for your own server. Set `LOCAL_AI_SCHEMA_MODE=json_object` if that server rejects JSON schemas. Restart the worker.

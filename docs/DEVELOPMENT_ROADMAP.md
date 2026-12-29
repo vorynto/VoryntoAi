@@ -7,7 +7,7 @@
 | 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs and approvals done. Rest planned |
 | 4 | Posters, brand assets, content, video | Posters and brand assets in beta. Rest planned |
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
-| 6 | Leads, pipelines, WhatsApp | Planned |
+| 6 | Leads, pipelines, WhatsApp | Leads in beta. WhatsApp planned |
 | 7 | Meta Ads and Google Ads | Planned |
 | 8 | SEO, email, landing pages, reporting | Planned |
 | 9 | Voice, workflow automation | Planned |
@@ -16,7 +16,7 @@
 
 ## Recommended order
 
-**Next: put posters and social posts in front of a few real companies.** Connect one AI provider, deploy to staging and watch what people change by hand. Start the Meta application the same week. Then build the lead module, which needs no outside approval.
+**Next: put posters, social posts and leads in front of a few real companies.** Connect one AI provider, deploy to staging and watch what people change by hand. Start the Meta application the same week.
 
 ## Backlog
 
@@ -26,6 +26,7 @@
 3. Email to approvers
 4. Resize an approved design to another size
 5. AI-generated backgrounds, behind the same text
+6. Lead scoring people can understand, once there are real leads to check it against
 
 **Before launch**
 1. Razorpay in test mode, then live
@@ -43,6 +44,7 @@
 **Later**
 1. Website CMS, blog, help centre
 2. Automatic renewals
-3. WhatsApp, after leads
-4. Automatic social publishing
-5. AI month planning
+3. WhatsApp
+4. Meta and Google lead forms straight into leads
+5. Automatic social publishing
+6. AI month planning

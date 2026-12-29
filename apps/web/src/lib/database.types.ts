@@ -489,6 +489,166 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_activities": {
+                  Row: {
+                    "actor_user_id": string | null,"body": string,"created_at": string,"id": number,"kind": string,"lead_id": string,"meta": NonNullable<Json>,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: never,"kind": string,"lead_id": string,"meta"?: NonNullable<Json>,"tenant_id": string
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: never,"kind"?: string,"lead_id"?: string,"meta"?: NonNullable<Json>,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_activities_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_activities_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"lead_forms": {
+                  Row: {
+                    "assigned_to": string | null,"brand_id": string,"created_at": string,"created_by": string | null,"id": string,"intro": string,"is_open": boolean,"options": (string)[],"tenant_id": string,"thanks": string,"title": string,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"brand_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"intro"?: string,"is_open"?: boolean,"options"?: (string)[],"tenant_id": string,"thanks"?: string,"title": string,"token"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"brand_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"intro"?: string,"is_open"?: boolean,"options"?: (string)[],"tenant_id"?: string,"thanks"?: string,"title"?: string,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_forms_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_forms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_forms_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "lead_forms_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_rotation": {
+                  Row: {
+                    "last_assigned_at": string | null,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_assigned_at"?: string | null,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "last_assigned_at"?: string | null,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_rotation_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_rotation_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_stages": {
+                  Row: {
+                    "id": string,"kind": string,"name": string,"sort_order": number,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"kind"?: string,"name": string,"sort_order": number,"tenant_id": string
+                  }
+                  Update: {
+                    "id"?: string,"kind"?: string,"name"?: string,"sort_order"?: number,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_stages_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leads": {
+                  Row: {
+                    "ad": string,"ad_set": string,"assigned_to": string | null,"brand_id": string,"campaign": string,"city": string,"consent": string,"consent_at": string | null,"created_at": string,"created_by": string | null,"email": string,"follow_up_at": string | null,"follow_up_note": string,"form_id": string | null,"id": string,"interest": string,"last_contact_at": string | null,"lost_reason": string,"name": string,"phone": string,"phone_key": string | null,"reminded_at": string | null,"source": string,"stage_changed_at": string,"stage_id": string,"tenant_id": string,"updated_at": string,"utm": NonNullable<Json>,"value_minor": number | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad"?: string,"ad_set"?: string,"assigned_to"?: string | null,"brand_id": string,"campaign"?: string,"city"?: string,"consent"?: string,"consent_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"follow_up_at"?: string | null,"follow_up_note"?: string,"form_id"?: string | null,"id"?: string,"interest"?: string,"last_contact_at"?: string | null,"lost_reason"?: string,"name": string,"phone"?: string,"phone_key"?: string | null,"reminded_at"?: string | null,"source": string,"stage_changed_at"?: string,"stage_id": string,"tenant_id": string,"updated_at"?: string,"utm"?: NonNullable<Json>,"value_minor"?: number | null,"version"?: number
+                  }
+                  Update: {
+                    "ad"?: string,"ad_set"?: string,"assigned_to"?: string | null,"brand_id"?: string,"campaign"?: string,"city"?: string,"consent"?: string,"consent_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"follow_up_at"?: string | null,"follow_up_note"?: string,"form_id"?: string | null,"id"?: string,"interest"?: string,"last_contact_at"?: string | null,"lost_reason"?: string,"name"?: string,"phone"?: string,"phone_key"?: string | null,"reminded_at"?: string | null,"source"?: string,"stage_changed_at"?: string,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"utm"?: NonNullable<Json>,"value_minor"?: number | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_form_id_fkey"
+      columns: ["form_id"]
+isOneToOne: false
+      referencedRelation: "lead_forms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "leads_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_tenant_id_stage_id_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "lead_stages"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"membership_brand_access": {
                   Row: {
                     "brand_id": string,"membership_id": string,"tenant_id": string
@@ -1341,6 +1501,9 @@ isOneToOne: false
 "archive_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"assign_lead":
+{ Args: { "p_lead": string,"p_user": string }; Returns: undefined
+                           },
 "attach_provider_order":
 { Args: { "p_order": string,"p_provider_order_id": string }; Returns: string
                            },
@@ -1380,6 +1543,9 @@ isOneToOne: false
 "consume_usage":
 { Args: { "p_actual"?: number,"p_reservation": string }; Returns: Json
                            },
+"create_lead":
+{ Args: { "p_assign_to": string,"p_brand": string,"p_consent": string,"p_lead": Json,"p_note": string,"p_source": string,"p_tenant": string }; Returns: Json
+                           },
 "create_order":
 { Args: { "p_addon"?: string,"p_billing"?: Json,"p_company"?: Json,"p_coupon"?: string,"p_currency"?: string,"p_interval"?: string,"p_kind": string,"p_provider": string,"p_quantity"?: number,"p_tenant": string,"p_user": string,"p_version"?: string }; Returns: {
               "addon_id": string | null,
@@ -1417,11 +1583,17 @@ isOneToOne: false
 "decide_approval":
 { Args: { "p_approval": string,"p_approve": boolean,"p_note": string }; Returns: undefined
                            },
+"delete_lead":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
                            },
 "export_design":
 { Args: { "p_design": string,"p_file_type": string }; Returns: Json
+                           },
+"export_leads":
+{ Args: { "p_brand": string,"p_tenant": string }; Returns: Json
                            },
 "export_post_picture":
 { Args: { "p_post": string }; Returns: Json
@@ -1437,11 +1609,26 @@ isOneToOne: false
               "can_consume": boolean,"category": string,"consumed": number,"description": string,"feature_key": string,"has_access": boolean,"is_unlimited": boolean,"limit_type": string,"limit_value": number,"name": string,"period_start": string,"release_status": string,"remaining": number,"requires_feature": string,"reserved": number,"resets_at": string,"sort_order": number,"state": string,"unit": string
             }[]
                            },
+"get_lead_form":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "get_public_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"import_leads":
+{ Args: { "p_brand": string,"p_consent": string,"p_rows": Json,"p_share_out": boolean,"p_source": string,"p_tenant": string }; Returns: Json
+                           },
 "invite_member":
 { Args: { "p_brand_ids"?: (string)[],"p_email": string,"p_role": string,"p_tenant": string }; Returns: string
+                           },
+"lead_report":
+{ Args: { "p_brand": string,"p_from": string,"p_tenant": string }; Returns: Json
+                           },
+"log_lead_activity":
+{ Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
+                           },
+"move_lead":
+{ Args: { "p_lead": string,"p_reason": string,"p_stage": string }; Returns: undefined
                            },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: Json
@@ -1482,6 +1669,9 @@ isOneToOne: false
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
                            },
+"run_lead_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "run_post_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1493,6 +1683,12 @@ isOneToOne: false
                            },
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string
+                           },
+"save_lead_form":
+{ Args: { "p_assign_to": string,"p_brand": string,"p_form": string,"p_intro": string,"p_open": boolean,"p_options": (string)[],"p_tenant": string,"p_thanks": string,"p_title": string }; Returns: string
+                           },
+"save_lead_stages":
+{ Args: { "p_stages": Json,"p_tenant": string }; Returns: undefined
                            },
 "save_post":
 { Args: { "p_asset": string,"p_captions": Json,"p_design": string,"p_expected": string,"p_post": string,"p_title": string }; Returns: string
@@ -1512,17 +1708,29 @@ isOneToOne: false
 "set_cancel_at_period_end":
 { Args: { "p_cancel": boolean,"p_tenant": string }; Returns: undefined
                            },
+"set_lead_follow_up":
+{ Args: { "p_at": string,"p_lead": string,"p_note": string }; Returns: undefined
+                           },
+"set_lead_rotation":
+{ Args: { "p_tenant": string,"p_users": (string)[] }; Returns: undefined
+                           },
 "start_trial":
 { Args: { "p_company": Json,"p_interval": string,"p_user": string,"p_version": string }; Returns: string
                            },
 "submit_design":
 { Args: { "p_design": string,"p_note": string,"p_version": string }; Returns: string
                            },
+"submit_lead_form":
+{ Args: { "p_consent": string,"p_lead": Json,"p_message": string,"p_token": string,"p_utm": Json }; Returns: boolean
+                           },
 "submit_post":
 { Args: { "p_note": string,"p_post": string,"p_version": string }; Returns: string
                            },
 "update_company":
 { Args: { "p_company": Json,"p_profile"?: Json,"p_tenant": string }; Returns: undefined
+                           },
+"update_lead":
+{ Args: { "p_consent": string,"p_fields": Json,"p_lead": string,"p_source": string,"p_version": number }; Returns: undefined
                            },
 "update_member":
 { Args: { "p_brand_ids"?: (string)[],"p_membership": string,"p_role": string,"p_status": string,"p_tenant": string }; Returns: undefined

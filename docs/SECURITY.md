@@ -44,19 +44,21 @@ Defaults copied into each new company. Owners hold everything, and can edit role
 |---|---|
 | Company Administrator | All |
 | Digital Marketing Manager | All except billing, roles, managing members, settings and activity log |
-| Team Leader | Projects, see invitations, agents, approvals, creative, video, draft social, view leads and analytics |
+| Team Leader | Projects, see invitations, agents, approvals, creative, video, draft social, view everyone’s leads, view analytics |
 | Graphic Designer | Agents, creative view and edit, view social |
 | Video Editor | Agents, view creative, edit video, view social |
 | Content Writer | Agents, view creative, draft social, view SEO |
 | Social Media Manager | Agents, creative, draft and publish social, view analytics |
-| Meta Ads Specialist | Agents, view creative, manage Meta Ads, view analytics and leads |
-| Google Ads Specialist | Agents, manage Google Ads, view analytics and leads |
+| Meta Ads Specialist | Agents, view creative, manage Meta Ads, view analytics and everyone’s leads |
+| Google Ads Specialist | Agents, manage Google Ads, view analytics and everyone’s leads |
 | SEO Specialist | Agents, manage SEO, view analytics |
-| Sales Manager | Leads with export, WhatsApp, calls, view analytics |
-| Sales Executive | View and edit leads, WhatsApp, view calls |
-| Customer Support Executive | View leads, WhatsApp, view calls |
+| Sales Manager | Everyone’s leads: edit, assign, import, export, delete, set up. WhatsApp, calls, view analytics |
+| Sales Executive | View and edit their own leads, WhatsApp, view calls |
+| Customer Support Executive | View everyone’s leads, WhatsApp, view calls |
 | Finance Executive | Billing, usage, view analytics |
 | Client / Viewer | View creative, social, ads, SEO and analytics |
+
+Enquiry forms are the one place strangers write to a company’s data. They reach a single server-only function, which cleans every field, needs consent, and never says whether the person was already known.
 
 No ads role can change budgets by default (`ad_budgets.manage`).
 

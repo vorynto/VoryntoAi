@@ -50,9 +50,25 @@ const messages: Record<string, string> = {
   POST_NOT_APPROVED: "This post needs approval first.",
   ALREADY_DECIDED: "Someone has already answered this request, or it was withdrawn.",
   MODEL_REQUIRED: "Enter the model name before turning this provider on.",
+  LEAD_NAME_REQUIRED: "Enter a name.",
+  LEAD_CONTACT_REQUIRED: "Enter a phone number or an email address.",
+  INVALID_PHONE: "Check the phone number. It should have 7 to 15 digits.",
+  INVALID_EMAIL: "Check the email address.",
+  INVALID_LEAD_VALUE: "Enter the value as an amount in rupees.",
+  INVALID_LEAD: "Something here is too long, or isn’t in the expected format.",
+  LEAD_HELD: "This person is already a lead that someone else is handling. Ask a manager.",
+  LEAD_CLOSED: "This lead is closed. Move it to an open stage first.",
+  LOST_REASON_REQUIRED: "Say in a few words why it was lost.",
+  INVALID_ASSIGNEE: "That person can’t be given these leads. Check their role and brand access.",
+  INVALID_FOLLOW_UP: "Choose a time from now up to two years ahead.",
+  NOTE_REQUIRED: "Write the note first.",
+  IMPORT_SIZE: "Import between 1 and 1,000 rows at a time.",
+  INVALID_STAGES: "Keep 1 to 13 open stages, each with a different name of up to 40 characters.",
+  INVALID_LEAD_FORM: "Use up to 20 choices of 200 characters each, and at most 100 forms.",
+  CONSENT_REQUIRED: "Tick the box so we may contact you.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits" };
+const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {
   MEDIA_REQUIRED: (n) => `${n} needs a picture. Choose one and save before you send this for approval.`, CAPTION_REQUIRED: (n) => `Write a caption for ${n}, or add a picture.`, CAPTION_TOO_LONG: (n) => `The ${n} caption is too long. Shorten it and save.`,
@@ -63,6 +79,7 @@ export function errorMessage(e: { message?: string; code?: string } | null | und
   const code = m.split(":")[0] ?? "";
   if (messages[code]) return messages[code];
   if (channel[code]) return channel[code](m.split(":")[1] ?? "This channel");
+  if (code === "STAGE_IN_USE") return `Move the leads out of ${m.slice(code.length + 1)} before you remove it.`;
   if (code === "LIMIT_REACHED") return `You’ve used all the ${features[m.split(":")[1] ?? ""] ?? "allowance"} in your plan. Upgrade or buy an add-on to add more.`;
   if (code === "FEATURE_LOCKED") return "Your subscription doesn’t currently allow this. Check Billing.";
   if (m.startsWith("FORBIDDEN:cannot_grant")) return "You can’t give someone a permission you don’t have yourself.";

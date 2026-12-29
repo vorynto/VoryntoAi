@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters and social posts work, and both are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters, social posts and leads work, and all three are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -12,9 +12,15 @@
 - **Legal pages are drafts**, and GST treatment needs an accountant.
 - **Prices in `seed.sql` are examples.**
 - **No two-factor screen.** Supabase has it enabled, but the app cannot enrol anyone. Super Admin accounts should not go live without it.
-- **No CAPTCHA** on sign-up, contact or trial.
+- **No CAPTCHA** on sign-up, contact, trial or enquiry forms. Forms have a hidden trap field and hourly limits, but a determined sender could use up a company’s monthly leads.
 
 ## Accepted for now
+
+- A phone number without a country code is taken to be Indian. Foreign numbers need a plus sign and the code.
+- Anyone can type someone else’s number into an enquiry form. That can only add a line to an open lead and fill its empty fields. It never replaces details or undoes "asked not to be contacted".
+- A salesperson who adds a person already held by a colleague is told so, but not who has them.
+- Reports count leads by the day they arrived, so a lead won today counts in the month it came in.
+- An export holds the newest 20,000 leads.
 
 - The worker runs on Vercel daemons, which are in public beta. The same image runs on any container host.
 - On Vercel the site and worker share one set of variables, so the site’s server can see AI keys. It never reads them, and browsers never receive them.

@@ -1,5 +1,15 @@
 # Progress
 
+## 29 December 2026: Lead Management (beta)
+
+**Built and tested:** one pipeline per company with stages it can change, board and list with search, lead page with history, follow-ups with email reminders, duplicates joined by phone or email, new enquiries shared out in turn or sent to a chosen person, public enquiry forms with recorded consent and campaign links, CSV import and export, reports by source, campaign and person, permanent deletion. Sales executives see only their own leads. New leads are metered.
+
+**Leads do not arrive from Meta, Google or WhatsApp by themselves.** Link ads to an enquiry form, or import a CSV. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
+
+**Not built:** scoring, assignment by rule, more than one pipeline, an appointment calendar, sending results back to ad platforms, an API for leads.
+
+**Not on the hosted database yet.** Apply `20270101000100_leads.sql` before anyone uses the live site.
+
 ## 29 December 2026: deployed to Vercel, waiting for keys
 
 **Decided:** the site and worker go on Vercel, at `ai.vorynto.com`. The Hostinger account has no server that can run a worker.
@@ -52,4 +62,4 @@
 - Super Admin: overview, companies, assigned subscriptions, overrides, support access, plans, add-ons, coupons, finance, operations, leads, audit log, settings
 - Continuous integration file and container image
 
-**Not built:** every AI and marketing module except posters and social posts, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).
+**Not built:** every AI and marketing module except posters, social posts and leads, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).
