@@ -6,7 +6,7 @@
 
 **Not built:** figures from Meta Ads, Google Ads and Google Analytics (nothing is connected), reports on a schedule (needs email), custom dashboards, Excel files.
 
-**Not on the hosted database yet.** Migration `20270103000100_analytics.sql` has run only locally. Until it is applied, the live site shows the module as in development.
+**On the hosted database** since 29 December 2026. All thirteen migrations match the tested local copy.
 
 **Email Marketing is on hold** at the owner’s request. Remind them once the other modules that need no outside account are done. It needs a bulk email service first: Amazon SES was recommended, Resend and Brevo are the alternatives.
 
@@ -16,7 +16,7 @@
 
 **Not built:** customers' own domains, A/B tests, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
 
-**On the hosted database** since 29 December 2026. All twelve migrations match the tested local copy. Plans that include the module also need a number of published landing pages.
+**On the hosted database** since 29 December 2026. Plans that include the module also need a number of published landing pages.
 
 ## 29 December 2026: easier plan form
 
