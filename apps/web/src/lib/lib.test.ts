@@ -5,7 +5,7 @@ import { services } from "./content/services";
 import { renderEmail } from "./email/templates";
 import { parseEnv } from "./env";
 import { errorMessage } from "./errors";
-import { money, safeNext } from "./format";
+import { money, safeNext, toCode } from "./format";
 
 const base = { NEXT_PUBLIC_SITE_URL: "https://x.test", NEXT_PUBLIC_SUPABASE_URL: "https://s.test", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "p".repeat(12), SUPABASE_SECRET_KEY: "s".repeat(12), PAYMENT_PROVIDER: "sandbox", SANDBOX_WEBHOOK_SECRET: "w".repeat(32), CRON_SECRET: "c".repeat(16), SMTP_URL: "smtp://localhost", EMAIL_FROM: "a@b.test" };
 describe("environment", () => {
@@ -37,6 +37,10 @@ it("has a service page for every module in the database, and none that doesn’t
   for (const s of services) expect(keys, s.slug).toContain(s.feature);
   keys.delete("module.command_center"); // described on /agents
   expect(new Set(services.map((s) => s.feature))).toEqual(keys);
+});
+it("makes a code from whatever is typed", () => {
+  expect(["Growth", "Growth Plan (2027)", " basic_plan ", "Café+", "प्रीमियम", "a".repeat(60)].map((v) => toCode(v))).toEqual(["growth", "growth-plan-2027", "basic_plan", "cafe", "", "a".repeat(40)]);
+  expect(toCode("Extra Seat-pack", "_")).toBe("extra_seat_pack");
 });
 describe("calendar in India time", () => {
   it("converts both ways and refuses dates that don’t exist", () => {

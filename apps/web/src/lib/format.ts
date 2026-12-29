@@ -15,4 +15,6 @@ export const intervalUnit = { monthly: "month", quarterly: "quarter", annual: "y
 /** Only same-site paths: blocks open redirects such as //evil.com or /\evil.com. */
 export const safeNext = (v: unknown, fallback = "/app") =>
   typeof v === "string" && /^\/(?![/\\])/.test(v) && !/[\\\u0000-\u001f]/.test(v) ? v : fallback;
+/** "Growth Plan (2027)" to "growth-plan-2027". Empty when nothing in it can be used. */
+export const toCode = (v: string, sep: "-" | "_" = "-") => v.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(sep === "_" ? /[^a-z0-9]+/g : /[^a-z0-9_]+/g, sep).replace(/^[-_]+/, "").slice(0, 40).replace(/[-_]+$/, "");
 export const humanize = (s: string) => s.replace(/[._]/g, " ").replace(/^\w/, (c) => c.toUpperCase());

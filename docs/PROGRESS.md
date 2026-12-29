@@ -1,5 +1,9 @@
 # Progress
 
+## 29 December 2026: easier plan form
+
+**Fixed:** creating a plan or add-on no longer fails on capitals or spaces in the code. The form tidies the code, or makes one from the name when it is blank. Prices and limits can have commas and a rupee sign.
+
 ## 29 December 2026: Lead Management (beta)
 
 **Built and tested:** one pipeline per company with stages it can change, board and list with search, lead page with history, follow-ups with email reminders, duplicates joined by phone or email, new enquiries shared out in turn or sent to a chosen person, public enquiry forms with recorded consent and campaign links, CSV import and export, reports by source, campaign and person, permanent deletion. Sales executives see only their own leads. New leads are metered.
@@ -10,7 +14,7 @@
 
 **Not on the hosted database yet.** Apply `20270101000100_leads.sql` before anyone uses the live site.
 
-## 29 December 2026: deployed to Vercel, waiting for keys
+## 29 December 2026: deployed to Vercel
 
 **Decided:** the site and worker go on Vercel, at `ai.vorynto.com`. The Hostinger account has no server that can run a worker.
 
@@ -18,7 +22,7 @@
 
 **Deployed:** Vercel project `vorynto-ai` builds the site and worker from this branch on every push. The address and its certificate work.
 
-**Not usable yet.** Pages show an error and the worker restarts until `SUPABASE_SECRET_KEY` is set in Vercel. Then: email (`SMTP_URL`, `EMAIL_FROM`), the Pro plan, Supabase Auth settings, and the first Super Admin. See [On Vercel](DEPLOYMENT.md#on-vercel).
+**Live:** the site opens, and its health check passes. The first Super Admin is set. **Still needed:** plans and prices, email (`SMTP_URL`, `EMAIL_FROM`), the Pro plan, and Supabase Auth settings. The worker has not been checked since the keys were added. See [On Vercel](DEPLOYMENT.md#on-vercel).
 
 ## 28 December 2026: hosted database
 

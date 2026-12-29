@@ -120,12 +120,18 @@ test("Super Admin publishes a plan, creates a company, and suspends another", as
   const code = id.replace(/[^a-z0-9]/g, "");
   await page.goto("/admin/plans/new");
   await page.getByLabel("Name").fill(`Solo ${code}`);
-  await page.getByLabel("Code").fill(code);
-  await page.getByLabel("Monthly").fill("1234");
+  // Typed the way people type: capitals, a stray space, and a rupee sign with a comma.
+  await page.getByLabel("Code").fill(` ${code.toUpperCase()} `);
+  await page.getByLabel("Monthly").fill("₹1,234");
   await page.getByLabel("Team members access").selectOption("limit");
   await page.getByLabel("Team members limit").fill("2");
   await page.getByRole("button", { name: "Create plan" }).click();
   await page.waitForURL(/\/admin\/plans\/[0-9a-f-]{36}/);
+  // No code at all: made from the name. The same name again is explained, not lost.
+  for (const again of [false, true]) {
+    await page.goto("/admin/plans/new"); await page.getByLabel("Name").fill(`Blank Code ${code}`); await page.getByLabel("Annual").fill("9,999"); await page.getByLabel("Who can see it").selectOption("private"); await page.getByRole("button", { name: "Create plan" }).click();
+    if (again) await expect(page.getByText(`Another plan already uses the code “blank-code-${code}”`)).toBeVisible(); else await page.waitForURL(/\/admin\/plans\/[0-9a-f-]{36}/);
+  }
   await page.goto("/pricing");
   await expect(page.getByTestId(`plan-${code}`)).toContainText("₹1,234");
   await sql("update plans set status = 'archived' where code = $1", [code]);

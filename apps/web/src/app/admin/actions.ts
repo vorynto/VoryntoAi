@@ -8,12 +8,13 @@ import { CATALOG_TAG } from "@/lib/catalog";
 import { STATES } from "@/lib/content/places";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { errorMessage } from "@/lib/errors";
-import { isInterval, INTERVALS } from "@/lib/format";
+import { isInterval, INTERVALS, toCode } from "@/lib/format";
 import { getStaff } from "@/lib/session";
 
 /* Every function runs as the staff member. The database checks their platform permission and writes the audit entry. */
 const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
-const rupees = (v: string) => { if (!/^\d{1,9}(\.\d{1,2})?$/.test(v)) return null; const [a, b = ""] = v.split("."); return Number(a) * 100 + Number(b.padEnd(2, "0")); };
+const plain = (v: string) => v.replace(/[₹,\s]/g, ""); // "₹4,999" as people type it
+const rupees = (raw: string) => { const v = plain(raw); if (!/^\d{1,9}(\.\d{1,2})?$/.test(v)) return null; const [a, b = ""] = v.split("."); return Number(a) * 100 + Number(b.padEnd(2, "0")); };
 const endOfDay = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T23:59:59+05:30` : null);
 const done = (path: string, ok: string): ActionState => { revalidatePath(path, "layout"); return { ok }; };
 
@@ -64,16 +65,17 @@ export async function supportAccess(_: ActionState, data: FormData): Promise<Act
 export async function savePlan(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const id = str(data, "id"); const prices = [];
   if (str(data, "name").length < 2) return { error: "Enter a plan name." };
-  if (!id && !/^[a-z0-9][a-z0-9_-]{1,40}$/.test(str(data, "code"))) return { error: "The code needs 2 or more lowercase letters, numbers or dashes." };
+  const code = id ? str(data, "code") : toCode(str(data, "code") || str(data, "name"));
+  if (code.length < 2) return { error: "Enter a code with at least 2 English letters or numbers, such as growth." };
   for (const i of Object.keys(INTERVALS)) { const v = str(data, `price_${i}`); if (!v) continue; const a = rupees(v); if (a === null) return { error: `Enter the ${i} price in rupees.` }; prices.push({ billing_interval: i, currency: "INR", amount_minor: a }); }
   const sales = data.get("is_contact_sales") === "on";
   if (!prices.length && !sales) return { error: "Add at least one price, or mark the plan as “contact sales”." };
   const entitlements = [];
-  for (const key of data.getAll("features").map(String)) { const mode = str(data, `mode_${key}`); if (mode === "off" || mode === "") continue; const limit = str(data, `limit_${key}`);
+  for (const key of data.getAll("features").map(String)) { const mode = str(data, `mode_${key}`); if (mode === "off" || mode === "") continue; const limit = plain(str(data, `limit_${key}`));
     if (mode === "limit" && !/^\d{1,12}$/.test(limit)) return { error: `Enter a whole number for ${str(data, `label_${key}`)}.` };
     entitlements.push({ feature_key: key, is_unlimited: mode === "unlimited", limit_value: mode === "limit" ? Number(limit) : null }); }
-  const { data: saved, error } = await db.rpc("admin_save_plan", { p_plan: (id || null) as string, p_meta: { code: str(data, "code"), name: str(data, "name"), description: str(data, "description"), status: str(data, "status") || "active", visibility: str(data, "visibility") || "public", is_recommended: data.get("is_recommended") === "on", is_contact_sales: sales, trial_days: Number(str(data, "trial_days")) || 0, display_order: Number(str(data, "display_order")) || 0 }, p_prices: prices, p_entitlements: entitlements });
-  if (error) return { error: errorMessage(error) };
+  const { data: saved, error } = await db.rpc("admin_save_plan", { p_plan: (id || null) as string, p_meta: { code, name: str(data, "name"), description: str(data, "description"), status: str(data, "status") || "active", visibility: str(data, "visibility") || "public", is_recommended: data.get("is_recommended") === "on", is_contact_sales: sales, trial_days: Number(str(data, "trial_days")) || 0, display_order: Number(str(data, "display_order")) || 0 }, p_prices: prices, p_entitlements: entitlements });
+  if (error) return { error: error.code === "23505" ? `Another plan already uses the code “${code}”. Enter a different one.` : errorMessage(error) };
   updateTag(CATALOG_TAG); revalidatePath("/admin", "layout");
   if (!id) redirect(`/admin/plans/${saved}`);
   return { ok: "Saved. The website shows it now. Existing customers keep the version they bought." };
@@ -81,7 +83,7 @@ export async function savePlan(_: ActionState, data: FormData): Promise<ActionSt
 export async function saveAddon(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const amount = rupees(str(data, "amount"));
   if (!amount) return { error: "Enter a price in rupees." };
-  const r = z.object({ code: z.string().regex(/^[a-z0-9_]{2,40}$/, "The code needs lowercase letters, numbers or underscores."), name: z.string().min(2, "Enter a name."), feature_key: z.string().min(1, "Choose what it adds."), units: z.coerce.number().int().min(1), billing: z.enum(["recurring", "one_time"]) }).safeParse(Object.fromEntries(["code", "name", "feature_key", "units", "billing"].map((k) => [k, str(data, k)])));
+  const r = z.object({ code: z.string().min(2, "Enter a code with at least 2 English letters or numbers, such as extra_seat."), name: z.string().min(2, "Enter a name."), feature_key: z.string().min(1, "Choose what it adds."), units: z.coerce.number().int().min(1), billing: z.enum(["recurring", "one_time"]) }).safeParse(Object.fromEntries(["code", "name", "feature_key", "units", "billing"].map((k) => [k, k === "code" ? toCode(str(data, "code") || str(data, "name"), "_") : str(data, k)])));
   if (!r.success) return { error: r.error.issues[0]!.message };
   const { error } = await db.from("addons").insert({ ...r.data, description: str(data, "description"), amount_minor: amount });
   if (error) return { error: errorMessage(error) }; updateTag(CATALOG_TAG); return done("/admin/plans", "Add-on published.");
