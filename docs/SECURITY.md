@@ -58,7 +58,9 @@ Defaults copied into each new company. Owners hold everything, and can edit role
 | Finance Executive | Billing, usage, view analytics |
 | Client / Viewer | View creative, social, ads, SEO and analytics |
 
-Enquiry forms are the one place strangers write to a company’s data. They reach a single server-only function, which cleans every field, needs consent, and never says whether the person was already known.
+Enquiry forms are the one place strangers write to a company’s data. They reach a single server-only function, which cleans every field, needs consent, and never says whether the person was already known. Enquiries from landing pages go through the same function.
+
+Landing page contents are plain text. The database keeps only known fields, allows only `http` and `https` links, and accepts only pictures and forms of the same brand. A picture is public only while a live page shows it.
 
 No ads role can change budgets by default (`ad_budgets.manage`).
 

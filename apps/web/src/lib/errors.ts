@@ -33,7 +33,7 @@ const messages: Record<string, string> = {
   BRAND_NOT_ACTIVE: "That brand is archived. Restore it first, or choose another.",
   INVALID_BRIEF: "Describe the poster in 5 to 600 characters.",
   ASSET_NOT_FOUND: "One of the images no longer exists. Choose another.",
-  ASSET_IN_USE: "This image is used in a poster or post, so it can’t be deleted.",
+  ASSET_IN_USE: "This image is used in a poster, post or landing page, so it can’t be deleted.",
   TOO_MANY_JOBS: "Five pieces of work are already in progress. Wait for one to finish.",
   DESIGN_BUSY: "This poster can’t be changed right now. Refresh the page to see where it is.",
   EDIT_CONFLICT: "Someone else changed this after you opened it. Refresh the page to see the latest version.",
@@ -66,9 +66,22 @@ const messages: Record<string, string> = {
   INVALID_STAGES: "Keep 1 to 13 open stages, each with a different name of up to 40 characters.",
   INVALID_LEAD_FORM: "Use up to 20 choices of 200 characters each, and at most 100 forms.",
   CONSENT_REQUIRED: "Tick the box so we may contact you.",
+  PAGE_NAME_REQUIRED: "Give the page a name of up to 120 characters.",
+  PAGE_ADDRESS_TAKEN: "That address is already in use. Try adding your business name or city.",
+  INVALID_PAGE_ADDRESS: "Use 3 to 60 small letters, numbers and single dashes for the address.",
+  PAGE_LIVE: "Take the page offline before you change its address, so shared links don’t break by surprise.",
+  TOO_MANY_PAGES: "This workspace has 200 pages. Delete one you no longer need.",
+  INVALID_PAGE: "Something on this page is too long, or can’t be saved. Shorten the last thing you changed and try again.",
+  INVALID_PAGE_LINK: "Button links need a full web address that starts with https://",
+  PAGE_FORM_NOT_FOUND: "That enquiry form belongs to another brand. Choose one of this brand’s forms.",
+  PAGE_HEADING_REQUIRED: "Write a heading for the first section before you publish.",
+  PAGE_FORM_REQUIRED: "Choose an enquiry form for the enquiry section, or remove that section.",
+  PAGE_BUTTON_EMPTY: "One of your buttons has no words, or nowhere to go. Finish it, or set it to No button.",
+  PAGE_BUTTON_NO_FORM: "A button points to the enquiry form, but this page has none. Add an enquiry section.",
+  TESTIMONIALS_UNCONFIRMED: "Confirm that the customer comments are real and that you may use them.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads" };
+const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {
   MEDIA_REQUIRED: (n) => `${n} needs a picture. Choose one and save before you send this for approval.`, CAPTION_REQUIRED: (n) => `Write a caption for ${n}, or add a picture.`, CAPTION_TOO_LONG: (n) => `The ${n} caption is too long. Shorten it and save.`,

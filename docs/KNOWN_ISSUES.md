@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters, social posts and leads work, and all three are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters, social posts, leads and landing pages work, and all four are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -14,7 +14,14 @@
 - **No two-factor screen.** Supabase has it enabled, but the app cannot enrol anyone. Super Admin accounts should not go live without it.
 - **No CAPTCHA** on sign-up, contact, trial or enquiry forms. Forms have a hidden trap field and hourly limits, but a determined sender could use up a company’s monthly leads.
 
+- **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.
+
 ## Accepted for now
+
+- While `APP_ENV` is not `production`, search engines are kept off the whole site, including landing pages that ask to be listed.
+- After a page goes offline, its pictures can stay in caches for up to an hour.
+- Page views are counted by a script, once per browser tab. Ad blockers lower the count, and someone could raise it on purpose, up to the hourly limit per connection.
+- Moving to a smaller plan does not take pages offline. No new ones can go live until the company is under its limit.
 
 - A phone number without a country code is taken to be Indian. Foreign numbers need a plus sign and the code.
 - Anyone can type someone else’s number into an enquiry form. That can only add a line to an open lead and fill its empty fields. It never replaces details or undoes "asked not to be contacted".

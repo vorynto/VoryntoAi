@@ -14,6 +14,9 @@
 | `GET /api/designs/{id}/file/{png,jpeg,webp,svg,pdf}` | Someone with access to the brand | The approved version at full size, 403 if none is approved |
 | `GET /api/leads/export?workspace={slug}&brand={id}` | Someone who may export leads | CSV of the leads they can see. Recorded in the activity log |
 | `GET /f/{token}` | Anyone with the link | A company’s enquiry form |
+| `GET /p/{address}` | Anyone | A company’s published landing page |
+| `GET /p/{address}/image/{id}` | Anyone, while the page is live | A picture on that page, or the brand’s logo |
+| `POST /p/{address}/event?kind=view` or `click` | Anyone, 300 an hour per connection | Adds to the page’s daily totals |
 | `GET /api/health` | Monitoring | 200 when database and sign-in respond |
 
 ## Database functions
@@ -23,9 +26,9 @@ Call them through Supabase RPC. Exact types are in `apps/web/src/lib/database.ty
 | Who | Functions |
 |---|---|
 | Anyone | `get_public_catalog`, `preview_invitation` |
-| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon`, `request_poster`, `cancel_poster`, `save_design_version`, `choose_design_version`, `submit_design`, `decide_approval`, `archive_design`, `export_design`, `request_post`, `cancel_post`, `save_post`, `schedule_post`, `submit_post`, `record_delivery`, `archive_post`, `export_post_picture`, `set_ai_settings`, `get_ai_status`, `create_lead`, `update_lead`, `move_lead`, `assign_lead`, `log_lead_activity`, `set_lead_follow_up`, `delete_lead`, `import_leads`, `export_leads`, `save_lead_stages`, `set_lead_rotation`, `save_lead_form`, `lead_report` |
+| Company user | `authorize_action`, `get_entitlements`, `save_role`, `delete_role`, `invite_member`, `revoke_invitation`, `accept_invitation`, `update_member`, `update_company`, `request_upgrade`, `schedule_plan_change`, `clear_scheduled_change`, `set_cancel_at_period_end`, `cancel_addon`, `request_poster`, `cancel_poster`, `save_design_version`, `choose_design_version`, `submit_design`, `decide_approval`, `archive_design`, `export_design`, `request_post`, `cancel_post`, `save_post`, `schedule_post`, `submit_post`, `record_delivery`, `archive_post`, `export_post_picture`, `set_ai_settings`, `get_ai_status`, `create_lead`, `update_lead`, `move_lead`, `assign_lead`, `log_lead_activity`, `set_lead_follow_up`, `delete_lead`, `import_leads`, `export_leads`, `save_lead_stages`, `set_lead_rotation`, `save_lead_form`, `lead_report`, `create_landing_page`, `save_landing_page`, `publish_landing_page`, `unpublish_landing_page`, `restore_landing_page`, `delete_landing_page` |
 | Platform staff | `admin_*` |
-| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent`, `ai_worker_heartbeat`, `claim_ai_job`, `complete_poster_job`, `complete_post_job`, `run_post_reminders`, `fail_ai_job`, `record_ai_run`, `get_lead_form`, `submit_lead_form`, `run_lead_reminders` |
+| Server only | `quote_order`, `create_order`, `attach_provider_order`, `record_payment`, `record_payment_failure`, `complete_free_order`, `run_provisioning`, `start_trial`, `run_subscription_lifecycle`, `reserve_usage`, `consume_usage`, `release_usage`, `check_rate_limit`, `record_consent`, `ai_worker_heartbeat`, `claim_ai_job`, `complete_poster_job`, `complete_post_job`, `run_post_reminders`, `fail_ai_job`, `record_ai_run`, `get_lead_form`, `submit_lead_form`, `run_lead_reminders`, `get_landing_page`, `landing_page_asset`, `count_landing_event`, `submit_landing_page` |
 
 Business errors are upper-case codes such as `LIMIT_REACHED:brands`. `apps/web/src/lib/errors.ts` turns them into sentences.
 

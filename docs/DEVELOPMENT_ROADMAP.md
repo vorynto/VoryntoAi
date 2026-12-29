@@ -9,7 +9,7 @@
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
 | 6 | Leads, pipelines, WhatsApp | Leads in beta. WhatsApp planned |
 | 7 | Meta Ads and Google Ads | Planned |
-| 8 | SEO, email, landing pages, reporting | Planned |
+| 8 | SEO, email, landing pages, reporting | Landing pages in beta. Rest planned |
 | 9 | Voice, workflow automation | Planned |
 | 10 | Flutter app | Planned |
 | 11 | Security audit, load tests, recovery, launch | Planned |

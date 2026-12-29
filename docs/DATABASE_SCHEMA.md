@@ -46,6 +46,7 @@ erDiagram
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
 | Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
+| Landing pages | `landing_pages`, `landing_page_versions`, `landing_page_days` |
 | Platform | `platform_settings`, `audit_logs`, `email_outbox`, `website_leads`, `app.rate_limits`, `app.invoice_counters` |
 
 ## Rules the schema holds
@@ -56,6 +57,7 @@ erDiagram
 - `tenant_id` is on every tenant-owned row, and brand and project links include it, so a row cannot point into another tenant.
 
 - `social_post_versions` cannot be edited. Content is locked once any channel is posted.
+- `landing_pages.draft` is rebuilt field by field on every save. Visitors read `landing_page_versions` only, through the server. `landing_page_days` holds totals, never visitors.
 - `lead_activities` has no way to be edited, and goes only when its lead is deleted. Each company has exactly one won and one lost stage.
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
 - Files are in the private `brand-assets` storage bucket and count against the storage limit.

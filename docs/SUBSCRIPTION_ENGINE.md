@@ -55,6 +55,7 @@ Data is never deleted by a lifecycle change. `POST /api/cron/lifecycle` drives i
 | Posters a month | 30 | 100 | 300 | Unlimited |
 | Videos a month | 5 | 20 | 60 | Unlimited |
 | New leads a month | 500 | 2,500 | 10,000 | Unlimited |
+| Landing pages live at once | No | No | 25 | Unlimited |
 | WhatsApp conversations a month | No | 1,000 | 5,000 | Unlimited |
 | AI credits a month | 1,000 | 5,000 | 20,000 | Unlimited |
 | Storage | 5 GB | 25 GB | 100 GB | Unlimited |

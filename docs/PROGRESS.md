@@ -1,5 +1,13 @@
 # Progress
 
+## 29 December 2026: Landing Page Builder (beta)
+
+**Built and tested:** five starting points, nine kinds of section, an editor with a live preview, brand photos and colour, call, WhatsApp, link and enquiry buttons, page title and description, publishing with version history, taking a page offline, copies, and daily totals of views, button presses and enquiries. Enquiries become leads, with the page name as the campaign when the link has none. Plans limit how many pages are live at once.
+
+**Not built:** customers' own domains, A/B tests, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
+
+**Not on the hosted database yet.** Migration `20270102000100_landing_pages.sql` has run only locally. Until it is applied, the live site shows the module as in development. Existing plans that include the module also need a number of published landing pages.
+
 ## 29 December 2026: easier plan form
 
 **Fixed:** creating a plan or add-on no longer fails on capitals or spaces in the code. The form tidies the code, or makes one from the name when it is blank. Prices and limits can have commas and a rupee sign.
@@ -66,4 +74,4 @@
 - Super Admin: overview, companies, assigned subscriptions, overrides, support access, plans, add-ons, coupons, finance, operations, leads, audit log, settings
 - Continuous integration file and container image
 
-**Not built:** every AI and marketing module except posters, social posts and leads, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).
+**Not built:** every AI and marketing module except posters, social posts, leads and landing pages, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).

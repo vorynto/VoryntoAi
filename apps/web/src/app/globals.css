@@ -40,6 +40,14 @@
     color-scheme: dark;
   }
 }
+/* A customer's own page: always light, in their colour. --brand, --action and --on-action are set on the element. */
+.customer-page {
+  --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f5; --line: #dcdfe2; --ink: #16191d; --muted: #545b64;
+  --link: color-mix(in oklab, var(--brand) 55%, #10141a);
+  --tint: color-mix(in oklab, var(--brand) 9%, #ffffff);
+  --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
+  color-scheme: light; background: var(--bg); color: var(--ink);
+}
 @theme inline {
   --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);

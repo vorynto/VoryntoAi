@@ -39,3 +39,7 @@
 | D35 | Deleting a lead really deletes it, and the activity log keeps only its id | People can ask for their details to be removed | A mistaken deletion cannot be undone |
 | D36 | A full allowance closes enquiry forms before the visitor types, and emails the owner once | Better than losing an enquiry after it was written | Customers must watch their allowance |
 | D37 | Follow-ups live on the lead, one at a time, with no separate task list | Every lead has one clear next step | Revisit if teams ask for several |
+| D38 | Landing pages have one shared address space, `/p/address`, without the company's name | An agency's client should not see the agency's name in the link | Good addresses can be taken by someone else |
+| D39 | Visitors get a published copy that never changes. The draft is separate | Nobody sees half-finished work, and earlier versions can come back | One more step to publish |
+| D40 | Starting points hold headings only, and customer comments need a confirmation before publishing | Example facts get published by accident, and invented reviews mislead people | A new page looks emptier |
+| D41 | Live pages count towards the plan, drafts do not | People can prepare campaigns freely | None yet |
