@@ -6,7 +6,7 @@
 
 **Not built:** customers' own domains, A/B tests, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
 
-**Not on the hosted database yet.** Migration `20270102000100_landing_pages.sql` has run only locally. Until it is applied, the live site shows the module as in development. Existing plans that include the module also need a number of published landing pages.
+**On the hosted database** since 29 December 2026. All twelve migrations match the tested local copy. Plans that include the module also need a number of published landing pages.
 
 ## 29 December 2026: easier plan form
 
