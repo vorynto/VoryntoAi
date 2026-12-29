@@ -14,10 +14,13 @@ const schema = z
     RAZORPAY_KEY_SECRET: z.string().optional(),
     RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
     CRON_SECRET: z.string().min(16),
-    SMTP_URL: z.string().min(5),
-    EMAIL_FROM: z.string().min(3),
+    // Outside production the site runs without email: messages wait in the outbox.
+    SMTP_URL: z.string().min(5).optional(),
+    EMAIL_FROM: z.string().min(3).optional(),
   })
   .superRefine((e, ctx) => {
+    if (!e.SMTP_URL !== !e.EMAIL_FROM) ctx.addIssue("Set SMTP_URL and EMAIL_FROM together");
+    if (e.APP_ENV === "production" && !e.SMTP_URL) ctx.addIssue("SMTP_URL and EMAIL_FROM are required when APP_ENV=production");
     if (e.PAYMENT_PROVIDER === "sandbox") {
       if (e.APP_ENV === "production") ctx.addIssue("PAYMENT_PROVIDER=sandbox is not allowed when APP_ENV=production");
       if ((e.SANDBOX_WEBHOOK_SECRET?.length ?? 0) < 32) ctx.addIssue("SANDBOX_WEBHOOK_SECRET must be at least 32 characters");

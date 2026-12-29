@@ -13,6 +13,11 @@ describe("environment", () => {
     expect(parseEnv({ ...base, APP_ENV: "staging" }).PAYMENT_PROVIDER).toBe("sandbox");
     expect(() => parseEnv({ ...base, APP_ENV: "production" })).toThrow(/not allowed/);
   });
+  it("can run without email, but not in production", () => {
+    const rest = { ...base, SMTP_URL: "", EMAIL_FROM: "" }; const live = { PAYMENT_PROVIDER: "razorpay", RAZORPAY_KEY_ID: "x", RAZORPAY_KEY_SECRET: "x", RAZORPAY_WEBHOOK_SECRET: "x", APP_ENV: "production" };
+    expect(parseEnv({ ...rest, APP_ENV: "staging" }).SMTP_URL).toBeUndefined(); expect(() => parseEnv({ ...rest, SMTP_URL: "smtp://x" })).toThrow(/together/);
+    expect(parseEnv({ ...base, ...live }).EMAIL_FROM).toBe("a@b.test"); expect(() => parseEnv({ ...rest, ...live })).toThrow(/required when/);
+  });
   it("needs all three Razorpay values", () => { expect(() => parseEnv({ ...base, PAYMENT_PROVIDER: "razorpay", RAZORPAY_KEY_ID: "x", RAZORPAY_KEY_SECRET: "" })).toThrow(/Razorpay needs/); });
 });
 it("only redirects within the site", () => {

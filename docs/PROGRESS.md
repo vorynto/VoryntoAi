@@ -8,7 +8,7 @@
 
 **Deployed:** Vercel project `vorynto-ai` builds the site and worker from this branch on every push. The address and its certificate work.
 
-**Not usable yet.** Pages show an error and the worker restarts until `SUPABASE_SECRET_KEY`, `SMTP_URL` and `EMAIL_FROM` are set in Vercel. Then: the Pro plan, Supabase Auth settings, and the first Super Admin. See [On Vercel](DEPLOYMENT.md#on-vercel).
+**Not usable yet.** Pages show an error and the worker restarts until `SUPABASE_SECRET_KEY` is set in Vercel. Then: email (`SMTP_URL`, `EMAIL_FROM`), the Pro plan, Supabase Auth settings, and the first Super Admin. See [On Vercel](DEPLOYMENT.md#on-vercel).
 
 ## 28 December 2026: hosted database
 

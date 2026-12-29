@@ -29,6 +29,7 @@ One Vercel project runs both. This replaces steps 3, 5 and 6 above. `apps/web/ve
 - **Plan:** Pro. The Hobby plan is for [personal or non-commercial use](https://vercel.com/legal/terms), and its [monthly daemon quota](https://vercel.com/docs/daemons/limits) (420 GB-hours) stops a 1 GB worker after about 17 days.
 - **Variables:** everything in `apps/web/.env.example`, on Production only for secrets. Set `WORKER_RUNS_SCHEDULE=true`: the worker then runs the 5-minute job, so no cron is needed. The site and worker share one set of variables, so AI keys are also present in the site's server, which never reads them.
 - **Before Razorpay is live:** `APP_ENV=staging` with `PAYMENT_PROVIDER=sandbox`. The site hides from search engines and says no real money is charged. Do not add plans for real customers in this state: test payments would activate them.
+- **Before email is connected:** leave `SMTP_URL` and `EMAIL_FROM` unset. Messages wait in the outbox, and Super Admin, Operations says so. They are sent once both are set, so clear old test messages first.
 - **Large files:** Vercel refuses uploads over 4.5 MB, so the browser shrinks bigger pictures first. Downloads are streamed.
 - Daemons run only for production deployments. Previews have no worker.
 
