@@ -7,5 +7,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!UUID.test(id) || !(await getUser())) return none;
   const { data: a } = await (await userClient()).from("brand_assets").select("storage_path, mime").eq("id", id).maybeSingle();
   if (!a) return none;
-  try { return new Response(new Uint8Array(await download(a.storage_path)), { headers: { "content-type": a.mime, "cache-control": "private, max-age=3600" } }); } catch { return none; }
+  try { return new Response(new Blob([new Uint8Array(await download(a.storage_path))]).stream(), { headers: { "content-type": a.mime, "cache-control": "private, max-age=3600" } }); } catch { return none; }
 }

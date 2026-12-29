@@ -14,6 +14,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   try {
     const images = await loadImages(db, row.tenant_id, d.data, "full"); const file = await inTurn(() => exportFile(d.data, images, type as FileType));
     const base = name.replace(/[^\p{L}\p{M}\p{N} _-]+/gu, "").trim().slice(0, 80) || "poster"; const ext = type === "jpeg" ? "jpg" : type;
-    return new Response(new Uint8Array(file), { headers: { "content-type": FILE_TYPES[type as FileType], "cache-control": "no-store", "content-disposition": `attachment; filename="poster.${ext}"; filename*=UTF-8''${encodeURIComponent(`${base}.${ext}`)}`, "content-security-policy": "sandbox" } });
+    // Streamed, because Vercel refuses larger files in one piece.
+    return new Response(new Blob([new Uint8Array(file)]).stream(), { headers: { "content-type": FILE_TYPES[type as FileType], "cache-control": "no-store", "content-disposition": `attachment; filename="poster.${ext}"; filename*=UTF-8''${encodeURIComponent(`${base}.${ext}`)}`, "content-security-policy": "sandbox" } });
   } catch (e) { console.error("Poster export failed", e); return text("We couldn’t make that file. Try again in a moment.", 500); }
 }

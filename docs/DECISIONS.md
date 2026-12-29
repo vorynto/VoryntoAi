@@ -32,3 +32,5 @@
 | D28 | AI captions cost one AI credit, and nothing if no model wrote them. Starting from your own words is free | Nobody pays for their own text | Revisit when real costs are known |
 | D29 | Only approved posters can be attached, and the post keeps that version | A later edit to the poster cannot change an approved post | People must reattach a newer version |
 | D30 | An order for an add-on whose feature is in development is refused by the database | The page alone could be bypassed | Lifts itself when staff change the status |
+| D31 | Vercel hosts the site and, as a daemon, the worker | One place to deploy, in Mumbai beside the database. The Hostinger account has only shared web hosting | Needs the Pro plan. Daemons are in beta; the image can move to any container host |
+| D32 | The worker can run the 5-minute schedule | No extra scheduler to set up or forget | If the worker stops, so do reminders and renewals |

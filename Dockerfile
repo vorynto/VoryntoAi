@@ -17,16 +17,6 @@ COPY packages/poster packages/poster
 COPY apps/web apps/web
 RUN pnpm --filter @vorynto/web build
 
-# Makes posters. Runs TypeScript directly, so there is no build step.
-FROM base AS worker
-ENV NODE_ENV=production
-RUN pnpm install --frozen-lockfile --prod --filter @vorynto/worker...
-COPY packages/poster packages/poster
-COPY apps/worker apps/worker
-USER node
-WORKDIR /repo/apps/worker
-CMD ["node", "--disable-warning=ExperimentalWarning", "src/main.ts"]
-
 FROM node:22-alpine AS web
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
@@ -36,3 +26,14 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 CMD ["node", "apps/web/server.js"]
+
+# Makes posters. Runs TypeScript directly, so there is no build step.
+# Keep this stage last: Vercel builds the last one for its daemon (apps/web/vercel.json).
+FROM base AS worker
+ENV NODE_ENV=production
+RUN pnpm install --frozen-lockfile --prod --filter @vorynto/worker...
+COPY packages/poster packages/poster
+COPY apps/worker apps/worker
+USER node
+WORKDIR /repo/apps/worker
+CMD ["node", "--disable-warning=ExperimentalWarning", "src/main.ts"]

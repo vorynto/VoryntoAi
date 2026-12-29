@@ -31,6 +31,14 @@ test("a brand gets a logo, and files that aren’t pictures are refused", async 
   await expect.poll(() => shown.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(400);
 });
 
+test("a large photo is shrunk in the browser, so hosts with small upload limits accept it", async ({ page }) => {
+  await logIn(page, owner); await page.goto(`/app/${tenant.slug}/brands/${brand}`); const form = page.locator("form").filter({ has: page.locator("#photo-file") });
+  const big = await sharp({ create: { width: 3600, height: 2700, channels: 3, background: "#888", noise: { type: "gaussian", mean: 128, sigma: 40 } } }).jpeg({ quality: 92 }).toBuffer(); expect(big.length).toBeGreaterThan(4_500_000);
+  await form.locator("#photo-file").setInputFiles({ name: "large.jpg", mimeType: "image/jpeg", buffer: big });
+  await expect.poll(() => form.locator("#photo-file").evaluate((e: HTMLInputElement) => e.validity.valid && e.files![0]!.size <= 4_000_000), { timeout: 30_000 }).toBe(true);
+  await form.getByRole("button", { name: "Upload" }).click(); await expect(page.getByRole("img", { name: "large.jpg" })).toBeVisible();
+});
+
 test("a brief becomes three designs that print the facts exactly", async ({ page }) => {
   await logIn(page, owner); await page.goto(home()); await page.getByRole("link", { name: "New poster" }).first().click();
   await expect(page.getByText("AI copywriting isn’t switched on")).toBeVisible();

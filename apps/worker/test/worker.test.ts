@@ -7,6 +7,7 @@ import type { Run } from "../src/ask.ts";
 import { captionPrompt, writePost, type PostJob } from "../src/post.ts";
 import { buildPrompt, makePoster, type PosterJob } from "../src/poster.ts";
 import { anthropic, openaiCompatible, providersFromEnv, type Provider } from "../src/providers.ts";
+import { runSchedule } from "../src/schedule.ts";
 
 beforeAll(() => useFonts(fileURLToPath(new URL("../../../packages/poster/fonts", import.meta.url))));
 let server: Server | undefined; afterEach(() => { server?.close(); server = undefined; });
@@ -35,6 +36,17 @@ const run = async (providers: Record<string, Provider>, j = job()) => { const ru
 const says = (data: unknown): Provider => async () => ({ data: data as never, usage: { inputTokens: 10, outputTokens: 5 } });
 const fake = (list: object[]) => says(named(list));
 const headlines = (o: Awaited<ReturnType<typeof run>>["options"]) => o.map((x) => x.document.layers.find((l) => l.type === "text" && l.role === "headline")).map((l) => (l as { text: string }).text);
+
+describe("schedule", () => {
+  it("calls the site's recurring job with the shared secret, and reports failures", async () => {
+    const calls: string[] = []; let status = 200;
+    server = createServer((q, s) => { calls.push(`${q.method} ${q.url} ${q.headers.authorization}`); s.writeHead(status).end("{}"); });
+    await new Promise<void>((r) => server!.listen(0, "127.0.0.1", r)); const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    expect(await runSchedule(url, "s3cret")).toBeNull(); expect(calls).toEqual(["POST /api/cron/lifecycle Bearer s3cret"]);
+    status = 401; expect(await runSchedule(url, "wrong")).toBe("HTTP 401");
+    expect(await runSchedule("http://127.0.0.1:1", "s3cret")).toBeTruthy();
+  });
+});
 
 describe("providers", () => {
   it("Claude: asks for structured output and reads the reply", async () => {

@@ -1,5 +1,13 @@
 # Progress
 
+## 29 December 2026: ready for Vercel
+
+**Decided:** the site and worker go on Vercel, at `ai.vorynto.com`. The Hostinger account has no server that can run a worker.
+
+**Built and tested:** Vercel settings, the worker as a daemon that also runs the 5-minute schedule, large photos shrunk in the browser, streamed downloads.
+
+**Not live yet.** It needs the Vercel Pro plan, the Supabase secret key and an email account. See [On Vercel](DEPLOYMENT.md#on-vercel).
+
 ## 28 December 2026: hosted database
 
 **Done:** Supabase project "Vorynto AI" (`syphgkgmmmbzkcmxlnul`, Mumbai, free plan) holds all ten migrations. Its tables, functions, access rules and reference data were compared with the tested local database and match. It has no customers, plans or prices yet.

@@ -8,6 +8,7 @@ import type { Run } from "./ask.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
+import { runSchedule } from "./schedule.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
 const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SECRET_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -65,6 +66,13 @@ const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [.
 
 for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { if (!stopping) log("worker.stopping"); stopping = true; wake.abort(); });
 await beat(); const timer = setInterval(beat, 30_000);
+// For hosts without a scheduler of their own. Several workers may do this at once: the site's job is safe to repeat.
+let schedule: NodeJS.Timeout | undefined;
+if (process.env.WORKER_RUNS_SCHEDULE === "true") {
+  const site = need("NEXT_PUBLIC_SITE_URL"), secret = need("CRON_SECRET");
+  const tick = async () => { const failed = await runSchedule(site, secret); log(failed ? "schedule.error" : "schedule.done", failed ? { detail: failed } : {}); };
+  void tick(); schedule = setInterval(tick, 300_000);
+}
 log("worker.started", { slots, providers: [...providers.keys()] });
 await Promise.all(Array.from({ length: slots }, slot));
-clearInterval(timer); log("worker.stopped");
+clearInterval(timer); clearInterval(schedule); log("worker.stopped");

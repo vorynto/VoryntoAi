@@ -16,6 +16,8 @@
 
 ## Accepted for now
 
+- The worker runs on Vercel daemons, which are in public beta. The same image runs on any container host.
+- On Vercel the site and worker share one set of variables, so the site’s server can see AI keys. It never reads them, and browsers never receive them.
 - Numbers written as words ("fifty percent") are not caught by the copy check. Digits in Latin and Indian scripts are.
 - "Posted" means a person said so. Vorynto does not check the social account.
 - Due reminders go out when the scheduler runs, so up to 5 minutes late, and only to whoever set the date.

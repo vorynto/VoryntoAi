@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ActionForm, Submit } from "@/components/form";
+import { ImageInput } from "@/components/image-input";
 import { cx, Field, Notice, SelectField, TextField } from "@/components/ui";
 import { FORMATS, LANGUAGES, OBJECTIVES, STYLES, type Brief } from "@vorynto/poster/model";
 import { requestPoster, uploadAsset } from "./actions";
@@ -54,7 +55,7 @@ export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
           {brand.photos.map((p) => <button key={p.id} type="button" aria-pressed={photo === p.id} aria-label={`Use ${p.name}`} onClick={() => setPhoto(p.id)} className={cx("aspect-square overflow-hidden rounded-lg border", photo === p.id && "outline-2 outline-brand")}><img src={`/api/assets/${p.id}`} alt="" loading="lazy" className="size-full object-cover" /></button>)}
         </div>
         <ActionForm action={uploadAsset} resetOnOk className="mt-4 space-y-3 border-t pt-4"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="brand" value={brand.id} /><input type="hidden" name="kind" value="photo" />
-          <Field label="Add a photo" hint="PNG, JPEG or WebP, up to 8 MB." htmlFor="photo-file"><input id="photo-file" type="file" name="file" required accept="image/png,image/jpeg,image/webp" className="file-field" /></Field><Submit size="sm" variant="secondary" pendingLabel="Uploading…">Upload</Submit></ActionForm>
+          <Field label="Add a photo" hint="PNG, JPEG or WebP, up to 8 MB." htmlFor="photo-file"><ImageInput id="photo-file" name="file" required /></Field><Submit size="sm" variant="secondary" pendingLabel="Uploading…">Upload</Submit></ActionForm>
       </section>
     </div>
   );
