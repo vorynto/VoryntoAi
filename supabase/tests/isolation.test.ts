@@ -66,8 +66,12 @@ describe("tenant isolation", () => {
     for (const call of ["save_landing_page($1,1,'x','x-y-z','{}')", "publish_landing_page($1,1,false)", "unpublish_landing_page($1)", "delete_landing_page($1)", `restore_landing_page($1,'${pageVersionB}')`])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [pageB])), call).rejects.toThrow(/NOT_FOUND/);
     await expect(as(a.owner.id, (q) => q("select create_landing_page($1,$2,'x','iso-x-y','{}')", [b.tenant, brandB]))).rejects.toThrow(/FORBIDDEN/);
-    for (const call of ["import_leads($1,null,'[{}]','other','unknown',false)", "export_leads($1,null)", "save_lead_stages($1,'[]')", "set_lead_rotation($1,'{}')", "save_lead_form($1,null,null,'x','','{}','',null,true)"])
+    for (const call of ["import_leads($1,null,'[{}]','other','unknown',false)", "export_leads($1,null)", "save_lead_stages($1,'[]')", "set_lead_rotation($1,'{}')", "save_lead_form($1,null,null,'x','','{}','',null,true)", "marketing_report($1,'2026-01-01','2026-01-31',null)", "export_marketing_report($1,'2026-01-01','2026-01-31',null)", `save_ad_spend($1,null,'${brandB}','other','','2026-01-01','2026-01-02',100)`])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
+    const spendB = await one("insert into ad_spend (tenant_id, brand_id, source, from_day, to_day, amount_minor) values ($1,$2,'other','2026-01-01','2026-01-02',100) returning id", [b.tenant, brandB]);
+    await expect(as(a.owner.id, (q) => q("select delete_ad_spend($1)", [spendB]))).rejects.toThrow(/NOT_FOUND/); expect(await as(a.owner.id, (q) => q("select id from ad_spend where id=$1", [spendB]))).toEqual([]);
+    for (const [entry, brand] of [[spendB, await addBrand(a.owner.id, a.tenant)], [null, brandB]]) await expect(as(a.owner.id, (q) => q("select save_ad_spend($1,$2,$3,'other','','2026-01-01','2026-01-02',5)", [a.tenant, entry, brand]))).rejects.toThrow(/NOT_FOUND/);
+    await expect(as(a.owner.id, (q) => q("select marketing_report($1,'2026-01-01','2026-01-31',$2)", [a.tenant, brandB]))).resolves.toMatchObject([{ marketing_report: { now: { spend: 0 } } }]);
     expect((await as(a.owner.id, (q) => q("select lead_report($1,'2020-01-01',null) r", [b.tenant])))[0]!.r.total).toBe(0);
     await expect(as(a.owner.id, (q) => q("select save_lead_form($1,$2,null,'x','','{}','',null,true)", [a.tenant, formB]))).rejects.toThrow(/NOT_FOUND/);
     await expect(as(a.owner.id, (q) => q("select create_lead($1,$2,'{\"name\":\"x\",\"phone\":\"9840012346\"}','phone','unknown','',null)", [a.tenant, brandB]))).rejects.toThrow();
@@ -78,7 +82,7 @@ describe("tenant isolation", () => {
   });
 
   it("anonymous visitors see no tables", async () => {
-    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days"])
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend"])
       await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
   });
 
@@ -92,7 +96,7 @@ describe("tenant isolation", () => {
       "get_landing_page('x')", "landing_page_asset('x',null)", "count_landing_event('x','view')", "submit_landing_page('x','x','{}','','','{}')"];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",
-      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true", "update leads set assigned_to = auth.uid()", "delete from leads", "delete from lead_activities", "insert into lead_rotation values (null,null)", "update lead_stages set name = 'x'"])
+      "update tenant_memberships set is_owner = true", "delete from audit_logs", "update tenants set status='active'", "select token_hash from invitations", "select * from email_outbox", "select * from ai_jobs", "select * from ai_runs", "update designs set status = 'approved'", "insert into approvals (tenant_id) values (null)", "update social_posts set status = 'approved'", "update social_deliveries set status = 'posted'", "insert into social_post_versions (tenant_id) values (null)", "update ai_providers set is_enabled = true", "update leads set assigned_to = auth.uid()", "delete from leads", "insert into ad_spend (tenant_id) values (null)", "delete from ad_spend", "delete from lead_activities", "insert into lead_rotation values (null,null)", "update lead_stages set name = 'x'"])
       await expect(as(a.owner.id, (q) => q(s)), s).rejects.toThrow(/permission denied/);
   });
 

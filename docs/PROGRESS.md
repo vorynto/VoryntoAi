@@ -1,5 +1,15 @@
 # Progress
 
+## 29 December 2026: Advanced Analytics (beta)
+
+**Built and tested:** one report for any dates up to a year, compared with the period before, for one brand or all. It covers leads, sales, sale value, cost per lead, landing pages, posts and posters, by channel, campaign and person. Advertising spend is typed in by hand. Every figure says whether it is measured, entered, estimated or not available. It can be printed, saved as a PDF or downloaded as a CSV.
+
+**Not built:** figures from Meta Ads, Google Ads and Google Analytics (nothing is connected), reports on a schedule (needs email), custom dashboards, Excel files.
+
+**Not on the hosted database yet.** Migration `20270103000100_analytics.sql` has run only locally. Until it is applied, the live site shows the module as in development.
+
+**Email Marketing is on hold** at the owner’s request. Remind them once the other modules that need no outside account are done. It needs a bulk email service first: Amazon SES was recommended, Resend and Brevo are the alternatives.
+
 ## 29 December 2026: Landing Page Builder (beta)
 
 **Built and tested:** five starting points, nine kinds of section, an editor with a live preview, brand photos and colour, call, WhatsApp, link and enquiry buttons, page title and description, publishing with version history, taking a page offline, copies, and daily totals of views, button presses and enquiries. Enquiries become leads, with the page name as the campaign when the link has none. Plans limit how many pages are live at once.

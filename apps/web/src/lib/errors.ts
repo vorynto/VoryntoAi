@@ -79,6 +79,10 @@ const messages: Record<string, string> = {
   PAGE_BUTTON_EMPTY: "One of your buttons has no words, or nowhere to go. Finish it, or set it to No button.",
   PAGE_BUTTON_NO_FORM: "A button points to the enquiry form, but this page has none. Add an enquiry section.",
   TESTIMONIALS_UNCONFIRMED: "Confirm that the customer comments are real and that you may use them.",
+  INVALID_PERIOD: "Choose up to a year, ending today or earlier.",
+  INVALID_SPEND_DATES: "Choose up to a year, from the last three years, ending today or earlier.",
+  INVALID_SPEND_AMOUNT: "Enter an amount from ₹0.01 to ₹100 crore.",
+  TOO_MANY_SPENDS: "This workspace has 5,000 entries. Combine or delete some older ones.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };

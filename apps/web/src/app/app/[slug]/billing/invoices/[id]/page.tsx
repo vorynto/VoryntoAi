@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InvoiceDocument } from "@/components/invoice";
 import { getWorkspace } from "@/lib/session";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/print-button";
 export const metadata = { title: "Invoice" };
 export default async function InvoicePage({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); if (!/^[0-9a-f-]{36}$/.test(id)) notFound();

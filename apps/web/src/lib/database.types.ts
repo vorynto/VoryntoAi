@@ -5,7 +5,39 @@ export type Database = {
   
   "public": {
           Tables: {
-            "addons": {
+            "ad_spend": {
+                  Row: {
+                    "amount_minor": number,"brand_id": string,"campaign": string,"created_at": string,"created_by": string | null,"from_day": string,"id": string,"source": string,"tenant_id": string,"to_day": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"brand_id": string,"campaign"?: string,"created_at"?: string,"created_by"?: string | null,"from_day": string,"id"?: string,"source": string,"tenant_id": string,"to_day": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"brand_id"?: string,"campaign"?: string,"created_at"?: string,"created_by"?: string | null,"from_day"?: string,"id"?: string,"source"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_spend_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_spend_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ad_spend_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"addons": {
                   Row: {
                     "amount_minor": number,"billing": string,"code": string,"currency": string,"description": string,"display_order": number,"feature_key": string,"id": string,"name": string,"status": string,"units": number
                   }
@@ -1673,6 +1705,9 @@ isOneToOne: false
 "decide_approval":
 { Args: { "p_approval": string,"p_approve": boolean,"p_note": string }; Returns: undefined
                            },
+"delete_ad_spend":
+{ Args: { "p_spend": string }; Returns: undefined
+                           },
 "delete_landing_page":
 { Args: { "p_page": string }; Returns: undefined
                            },
@@ -1687,6 +1722,9 @@ isOneToOne: false
                            },
 "export_leads":
 { Args: { "p_brand": string,"p_tenant": string }; Returns: Json
+                           },
+"export_marketing_report":
+{ Args: { "p_brand": string,"p_from": string,"p_tenant": string,"p_to": string }; Returns: Json
                            },
 "export_post_picture":
 { Args: { "p_post": string }; Returns: Json
@@ -1725,6 +1763,9 @@ isOneToOne: false
                            },
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
+                           },
+"marketing_report":
+{ Args: { "p_brand": string,"p_from": string,"p_tenant": string,"p_to": string }; Returns: Json
                            },
 "move_lead":
 { Args: { "p_lead": string,"p_reason": string,"p_stage": string }; Returns: undefined
@@ -1785,6 +1826,9 @@ isOneToOne: false
                            },
 "run_subscription_lifecycle":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"save_ad_spend":
+{ Args: { "p_amount_minor": number,"p_brand": string,"p_campaign": string,"p_from": string,"p_source": string,"p_spend": string,"p_tenant": string,"p_to": string }; Returns: string
                            },
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string

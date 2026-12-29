@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters, social posts, leads and landing pages work, and all four are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters, social posts, leads, landing pages and analytics work, and all five are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -26,7 +26,9 @@
 - A phone number without a country code is taken to be Indian. Foreign numbers need a plus sign and the code.
 - Anyone can type someone else’s number into an enquiry form. That can only add a line to an open lead and fill its empty fields. It never replaces details or undoes "asked not to be contacted".
 - A salesperson who adds a person already held by a colleague is told so, but not who has them.
-- Reports count leads by the day they arrived, so a lead won today counts in the month it came in.
+- Lead reports count leads by the day they arrived, so a lead won today counts in the month it came in. Analytics counts the sale on the day it was won, so the two pages can show different numbers of sales.
+- Analytics uses the day a lead last changed stage as the day it was won. Moving a won lead out and back in moves the sale to the new day.
+- Spend and leads are matched by campaign name. A different spelling makes two rows.
 - An export holds the newest 20,000 leads.
 
 - The worker runs on Vercel daemons, which are in public beta. The same image runs on any container host.

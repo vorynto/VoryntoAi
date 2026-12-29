@@ -2,9 +2,9 @@
 
 | Suite | Command | Covers |
 |---|---|---|
-| Unit (70) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo, captions, calendar dates, CSV and amounts, page addresses and links |
-| Database (91) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster and post approvals, scheduling, deliveries, reminders, who sees which lead, duplicates, turns, import, enquiry forms, landing page contents, publishing and limits |
-| Browser (37) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download, posts from brief to posted, leads from enquiry to report, landing pages from draft to enquiry |
+| Unit (75) | `pnpm test` | Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo, captions, calendar dates, CSV and amounts, page addresses and links, report periods and sums |
+| Database (99) | `pnpm test:db` | Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster and post approvals, scheduling, deliveries, reminders, who sees which lead, duplicates, turns, import, enquiry forms, landing page contents, publishing and limits, report counting and advertising spend |
+| Browser (41) | `pnpm test:e2e` | Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download, posts from brief to posted, leads from enquiry to report, landing pages from draft to enquiry, reports from spend to CSV |
 
 Browser tests need `pnpm db:start`, `pnpm env:local` and `pnpm build` first. They and the database tests create data and refuse to run against anything but localhost.
 

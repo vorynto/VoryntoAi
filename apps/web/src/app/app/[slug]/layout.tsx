@@ -23,7 +23,7 @@ export default async function WorkspaceLayout({ children, params }: P & { childr
   return (
     <Shell groups={groups} brand={<Link href="/app?all=1" className="block min-w-0"><span className="block truncate font-bold">{w.tenant.name}</span><span className="text-xs text-muted">Switch workspace</span></Link>}
       footer={<form action={signOut} className="border-t pt-4"><p className="truncate px-3 text-xs text-muted">{w.user.email}</p><Submit variant="ghost" size="sm">Log out</Submit></form>}>
-      <div className="mb-6 space-y-3 empty:hidden">
+      <div className="mb-6 space-y-3 empty:hidden print:hidden">
         {w.tenant.status !== "active" ? <Notice tone="danger" title="This workspace is suspended">You can view everything but not make changes. Contact support.</Notice>
           : blocked ? <Notice tone="danger" title="This workspace is read-only">The subscription has ended. Your data is safe. {billing || "Ask your company owner to renew."}</Notice>
           : sub?.status === "past_due" || sub?.status === "grace_period" ? <Notice tone="warn" title="Payment is due">Renew by {date(sub.grace_ends_at)} to avoid interruption. {billing}</Notice>

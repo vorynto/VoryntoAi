@@ -86,8 +86,8 @@ export const Empty = ({ title, children }: { title: string; children?: ReactNode
 );
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="-mx-5 overflow-x-auto" tabIndex={0} role="group" aria-label="Scrollable table">
-      <table className="w-full text-left text-sm tabular-nums [&_td]:border-t [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle">
+    <div className="relative -mx-5 overflow-x-auto print:overflow-visible" tabIndex={0} role="group" aria-label="Scrollable table">
+      <table className="w-full text-left text-sm tabular-nums [&_td]:border-t [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle print:text-xs print:[&_td]:px-2 print:[&_th]:px-2 print:[&_tr>:first-child]:pl-5">
         <thead><tr>{head.map((h, i) => <th key={i} scope="col" className="px-5 pb-2.5 font-medium whitespace-nowrap text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
         <tbody>{children}</tbody>
       </table>

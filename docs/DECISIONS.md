@@ -43,3 +43,6 @@
 | D39 | Visitors get a published copy that never changes. The draft is separate | Nobody sees half-finished work, and earlier versions can come back | One more step to publish |
 | D40 | Starting points hold headings only, and customer comments need a confirmation before publishing | Example facts get published by accident, and invented reviews mislead people | A new page looks emptier |
 | D41 | Live pages count towards the plan, drafts do not | People can prepare campaigns freely | None yet |
+| D42 | Advertising spend can be typed in before any ad account is connected | Cost per lead is the number owners ask for, and platform approval takes weeks | Only as right as what people type |
+| D43 | Spend that partly overlaps a period is split evenly by day and marked as estimated | A monthly bill still helps a weekly report | Real daily spend varies |
+| D44 | The page and the CSV come from one database function, which returns only the reader’s brands | The two can never disagree, and nobody sees another brand’s totals | One large function |

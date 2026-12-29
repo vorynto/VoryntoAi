@@ -21,7 +21,7 @@
   --warn-tint: #fbf1dc;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) { /* paper is always light */
   :root {
     --bg: #071720;
     --surface: #0d222e;
@@ -40,6 +40,7 @@
     color-scheme: dark;
   }
 }
+@media print { :root { --bg: #ffffff; } }
 /* A customer's own page: always light, in their colour. --brand, --action and --on-action are set on the element. */
 .customer-page {
   --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f5; --line: #dcdfe2; --ink: #16191d; --muted: #545b64;
