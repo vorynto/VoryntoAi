@@ -12,7 +12,7 @@
 
 **Not built:** scoring, assignment by rule, more than one pipeline, an appointment calendar, sending results back to ad platforms, an API for leads.
 
-**Not on the hosted database yet.** Apply `20270101000100_leads.sql` before anyone uses the live site.
+**On the hosted database** since 29 December 2026. All eleven migrations match the tested local copy.
 
 ## 29 December 2026: deployed to Vercel
 
@@ -22,7 +22,7 @@
 
 **Deployed:** Vercel project `vorynto-ai` builds the site and worker from this branch on every push. The address and its certificate work.
 
-**Live:** the site opens, and its health check passes. The first Super Admin is set. **Still needed:** plans and prices, email (`SMTP_URL`, `EMAIL_FROM`), the Pro plan, and Supabase Auth settings. The worker has not been checked since the keys were added. See [On Vercel](DEPLOYMENT.md#on-vercel).
+**Live:** the site opens, and its health check passes. The first Super Admin is set. **Still needed:** plans and prices, email (`SMTP_URL`, `EMAIL_FROM`), the Pro plan, and Supabase Auth settings. The worker is running and checking in. It has no AI provider key yet, so AI text cannot be made. `/api/health` does not test `SUPABASE_SECRET_KEY`: a wrong key there still shows as healthy. See [On Vercel](DEPLOYMENT.md#on-vercel).
 
 ## 28 December 2026: hosted database
 
