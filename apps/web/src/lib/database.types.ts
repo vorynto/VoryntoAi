@@ -189,6 +189,108 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"automation_runs": {
+                  Row: {
+                    "automation_id": string,"event_key": string,"finished_at": string | null,"id": string,"lead_id": string | null,"log": NonNullable<Json>,"resume_at": string | null,"started_at": string,"status": string,"step": number,"tenant_id": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "automation_id": string,"event_key": string,"finished_at"?: string | null,"id"?: string,"lead_id"?: string | null,"log"?: NonNullable<Json>,"resume_at"?: string | null,"started_at"?: string,"status"?: string,"step"?: number,"tenant_id": string,"version_id": string
+                  }
+                  Update: {
+                    "automation_id"?: string,"event_key"?: string,"finished_at"?: string | null,"id"?: string,"lead_id"?: string | null,"log"?: NonNullable<Json>,"resume_at"?: string | null,"started_at"?: string,"status"?: string,"step"?: number,"tenant_id"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automation_runs_tenant_id_automation_id_fkey"
+      columns: ["tenant_id","automation_id"]
+isOneToOne: false
+      referencedRelation: "automations"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "automation_runs_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "automation_runs_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "automation_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"automation_versions": {
+                  Row: {
+                    "automation_id": string,"brand_id": string | null,"config": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"number": number,"steps": NonNullable<Json>,"tenant_id": string,"trigger": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "automation_id": string,"brand_id"?: string | null,"config": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"number": number,"steps": NonNullable<Json>,"tenant_id": string,"trigger": string
+                  }
+                  Update: {
+                    "automation_id"?: string,"brand_id"?: string | null,"config"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"number"?: number,"steps"?: NonNullable<Json>,"tenant_id"?: string,"trigger"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automation_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_versions_tenant_id_automation_id_fkey"
+      columns: ["tenant_id","automation_id"]
+isOneToOne: false
+      referencedRelation: "automations"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"automations": {
+                  Row: {
+                    "brand_id": string | null,"config": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"is_on": boolean,"live_version_id": string | null,"name": string,"steps": NonNullable<Json>,"tenant_id": string,"trigger": string,"turned_on_at": string | null,"turned_on_by": string | null,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id"?: string | null,"config"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_on"?: boolean,"live_version_id"?: string | null,"name": string,"steps"?: NonNullable<Json>,"tenant_id": string,"trigger": string,"turned_on_at"?: string | null,"turned_on_by"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"config"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_on"?: boolean,"live_version_id"?: string | null,"name"?: string,"steps"?: NonNullable<Json>,"tenant_id"?: string,"trigger"?: string,"turned_on_at"?: string | null,"turned_on_by"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automations_live_version_id_fkey"
+      columns: ["live_version_id"]
+isOneToOne: false
+      referencedRelation: "automation_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automations_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "automations_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automations_turned_on_by_fkey"
+      columns: ["turned_on_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"billing_webhook_events": {
                   Row: {
                     "attempts": number,"error": string | null,"event_id": string,"event_type": string,"id": string,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"status": string
@@ -1839,6 +1941,9 @@ isOneToOne: false
 "delete_ad_spend":
 { Args: { "p_spend": string }; Returns: undefined
                            },
+"delete_automation":
+{ Args: { "p_automation": string }; Returns: undefined
+                           },
 "delete_landing_page":
 { Args: { "p_page": string }; Returns: undefined
                            },
@@ -1946,11 +2051,17 @@ isOneToOne: false
 "reserve_usage":
 { Args: { "p_amount": number,"p_feature": string,"p_idempotency_key": string,"p_tenant": string,"p_ttl_seconds"?: number }; Returns: Json
                            },
+"restore_automation":
+{ Args: { "p_automation": string,"p_from": string }; Returns: undefined
+                           },
 "restore_landing_page":
 { Args: { "p_from": string,"p_page": string }; Returns: undefined
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
+                           },
+"run_automations":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_lead_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1969,6 +2080,9 @@ isOneToOne: false
                            },
 "save_ad_spend":
 { Args: { "p_amount_minor": number,"p_brand": string,"p_campaign": string,"p_from": string,"p_source": string,"p_spend": string,"p_tenant": string,"p_to": string }; Returns: string
+                           },
+"save_automation":
+{ Args: { "p_automation": string,"p_brand": string,"p_config": Json,"p_name": string,"p_steps": Json,"p_tenant": string,"p_trigger": string,"p_version": number }; Returns: string
                            },
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string
@@ -2029,6 +2143,15 @@ isOneToOne: false
                            },
 "submit_post":
 { Args: { "p_note": string,"p_post": string,"p_version": string }; Returns: string
+                           },
+"test_automation":
+{ Args: { "p_automation": string,"p_lead": string }; Returns: Json
+                           },
+"turn_off_automation":
+{ Args: { "p_automation": string }; Returns: undefined
+                           },
+"turn_on_automation":
+{ Args: { "p_automation": string,"p_version": number }; Returns: undefined
                            },
 "unpublish_landing_page":
 { Args: { "p_page": string }; Returns: undefined

@@ -38,7 +38,7 @@ No two-factor screen, no CAPTCHA, and the content policy still allows inline scr
 
 ## Company permission matrix
 
-Defaults copied into each new company. Owners hold everything, and can edit roles or add their own.
+Defaults copied into each new company. Every role can also see and edit tasks, except Client / Viewer, who can only see them. Owners hold everything, and can edit roles or add their own.
 
 | Role | Permissions |
 |---|---|

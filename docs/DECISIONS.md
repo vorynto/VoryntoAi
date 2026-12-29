@@ -46,3 +46,8 @@
 | D42 | Advertising spend can be typed in before any ad account is connected | Cost per lead is the number owners ask for, and platform approval takes weeks | Only as right as what people type |
 | D43 | Spend that partly overlaps a period is split evenly by day and marked as estimated | A monthly bill still helps a weekly report | Real daily spend varies |
 | D44 | The page and the CSV come from one database function, which returns only the reader’s brands | The two can never disagree, and nobody sees another brand’s totals | One large function |
+| D45 | An automation is a list of steps in order, not a drawing on a canvas | Works on a phone and with a keyboard, and covers what small teams asked of it | No branches |
+| D46 | Automations run inside the database, when the lead's own history is written | A lead and what follows from it are saved together, and a fault in a rule never loses the lead | Steps that call other systems will need the worker |
+| D47 | What an automation does never starts another automation | Endless loops cannot happen | Rules cannot be chained |
+| D48 | An automation acts with the rights of whoever turned it on, checked at every step | It can never do more than that person could | It stops when they leave |
+| D49 | All notices go through one database function that applies each person's choices. Billing notices cannot be turned off | One place decides who is told what | None yet |

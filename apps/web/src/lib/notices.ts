@@ -15,6 +15,8 @@ const events: Record<string, (d: Data) => Notice> = {
   approval_requested: (d) => ({ text: `Approval needed: ${s(d.title)}`, path: "approvals" }),
   approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${d.type === "design" ? "poster_design" : "social"}/${s(d.entity)}` }),
   post_due: (d) => ({ text: `Time to post: ${s(d.title)}`, path: `modules/social/${s(d.post)}` }),
+  automation_message: (d) => ({ text: s(d.message), detail: [d.name, `From the automation “${s(d.automation)}”`].filter(Boolean).join(". "), path: d.lead ? `modules/crm/${s(d.lead)}` : "tasks" }),
+  automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),
   welcome: () => ({ text: "Your workspace is ready", path: "onboarding" }),
   payment_received: () => ({ text: "Payment received", detail: "The invoice is in Billing.", path: "billing" }),
   payment_due: () => ({ text: "Your subscription is due for renewal", path: "billing" }),

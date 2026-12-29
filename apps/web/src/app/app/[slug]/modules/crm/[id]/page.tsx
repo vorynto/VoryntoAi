@@ -42,7 +42,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
           </Panel>
           <Panel title="History">
             {edit && <ActionForm action={logActivity} resetOnOk className="mb-6 space-y-3 border-b pb-6">{hidden}<SelectField label="What happened" name="kind" defaultValue="call" options={Object.entries(CONTACT).map(([value, l]) => ({ value, label: l }))} /><Field label="Notes" htmlFor="body"><textarea id="body" name="body" rows={3} maxLength={2000} className="field" /></Field>{l.follow_up_at && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="done" defaultChecked className="size-4" />This was the planned follow-up</label>}<Submit size="sm">Add to history</Submit></ActionForm>}
-            <ol className="space-y-5 text-sm">{history.data!.map((a) => <li key={a.id} className="border-l-2 pl-4"><p className="font-medium break-words">{words(a.kind, a.meta as Meta)}</p>{a.body && <p className="mt-1 break-words whitespace-pre-line">{a.body}</p>}<p className="mt-1 text-muted">{dateTime(a.created_at)}{a.actor_user_id && `, ${people.name(a.actor_user_id)}`}</p></li>)}</ol>
+            <ol className="space-y-5 text-sm">{history.data!.map((a) => <li key={a.id} className="border-l-2 pl-4"><p className="font-medium break-words">{words(a.kind, a.meta as Meta)}</p>{a.body && <p className="mt-1 break-words whitespace-pre-line">{a.body}</p>}<p className="mt-1 text-muted">{dateTime(a.created_at)}{a.actor_user_id ? `, ${people.name(a.actor_user_id)}` : (a.meta as Meta).automation ? `, by the automation “${String((a.meta as Meta).automation)}”` : ""}</p></li>)}</ol>
           </Panel>
         </div>
         <div className="grid gap-5">

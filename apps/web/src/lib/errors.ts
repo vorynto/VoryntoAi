@@ -90,9 +90,18 @@ const messages: Record<string, string> = {
   INVALID_TASK: "That change can’t be saved. Refresh the page and try again.",
   TOO_MANY_TASKS: "This workspace has 5,000 open tasks. Finish or delete some first.",
   COMMENT_REQUIRED: "Write the comment first.",
+  AUTOMATION_NAME: "Give the automation a name.",
+  AUTOMATION_STEPS: "Add between 1 and 20 steps.",
+  AUTOMATION_TRIGGER: "Finish choosing when this should start.",
+  AUTOMATION_BRAND: "You can only see some brands, so choose one of them.",
+  AUTOMATION_LEAD_BRAND: "That lead belongs to another brand. Choose a lead from this automation’s brand.",
+  AUTOMATION_OWNER: "Whoever turned this on no longer has the access this step needs. Someone with access can turn it on again.",
+  AUTOMATION_STAGE: "The stage this step uses was removed. Choose another.",
+  TOO_MANY_AUTOMATIONS: "A workspace can have 50 automations. Delete one you no longer use.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const features: Record<string, string> = { brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
+const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };
+const features: Record<string, string> = { automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {
   MEDIA_REQUIRED: (n) => `${n} needs a picture. Choose one and save before you send this for approval.`, CAPTION_REQUIRED: (n) => `Write a caption for ${n}, or add a picture.`, CAPTION_TOO_LONG: (n) => `The ${n} caption is too long. Shorten it and save.`,
@@ -103,6 +112,7 @@ export function errorMessage(e: { message?: string; code?: string } | null | und
   const code = m.split(":")[0] ?? "";
   if (messages[code]) return messages[code];
   if (channel[code]) return channel[code](m.split(":")[1] ?? "This channel");
+  if (code === "AUTOMATION_STEP") { const [, n, why] = m.split(":"); return `Step ${n}: ${steps[why ?? ""] ?? "this can’t run as it is."}`; }
   if (code === "STAGE_IN_USE") return `Move the leads out of ${m.slice(code.length + 1)} before you remove it.`;
   if (code === "LIMIT_REACHED") return `You’ve used all the ${features[m.split(":")[1] ?? ""] ?? "allowance"} in your plan. Upgrade or buy an add-on to add more.`;
   if (code === "FEATURE_LOCKED") return "Your subscription doesn’t currently allow this. Check Billing.";

@@ -46,6 +46,9 @@ erDiagram
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
 | Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
+| Tasks | `tasks`, `task_activities` |
+| Notifications | `notifications`, `notification_settings` |
+| Automation | `automations`, `automation_versions`, `automation_runs` |
 | Analytics | `ad_spend` |
 | Landing pages | `landing_pages`, `landing_page_versions`, `landing_page_days` |
 | Platform | `platform_settings`, `audit_logs`, `email_outbox`, `website_leads`, `app.rate_limits`, `app.invoice_counters` |

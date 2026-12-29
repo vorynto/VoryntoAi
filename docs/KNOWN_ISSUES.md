@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters, social posts, leads, landing pages and analytics work, and all five are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters, social posts, leads, landing pages, analytics and automations work, and all six are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -30,6 +30,11 @@
 - Analytics uses the day a lead last changed stage as the day it was won. Moving a won lead out and back in moves the sale to the new day.
 - Spend and leads are matched by campaign name. A different spelling makes two rows.
 - An export holds the newest 20,000 leads.
+- Waits and timed automations can run up to 5 minutes late. A timed automation missed for more than two hours is skipped that day.
+- An automation acts with the rights of whoever turned it on. If they leave or lose access, its runs fail and someone else has to turn it on again.
+- A run that fails partway is not repeated. The steps it finished stay done.
+- Deleting a lead deletes its automation runs and notifications. Its tasks stay, without the link, so check task titles for the person’s name.
+- The unread count updates about once a minute while the page is open.
 
 - The worker runs on Vercel daemons, which are in public beta. The same image runs on any container host.
 - On Vercel the site and worker share one set of variables, so the site’s server can see AI keys. It never reads them, and browsers never receive them.

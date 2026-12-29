@@ -1,5 +1,17 @@
 # Progress
 
+## 29 December 2026: Tasks, Notifications and Marketing Automation (beta)
+
+**Built and tested:**
+- **Tasks:** a shared board, due dates, priority, repeats, comments and history, tasks on a lead, a daily reminder. Everyone with a role can see their brands' tasks. People who may only view can still work on tasks given to them.
+- **Notifications:** one list on the site, with an unread count, and email. Each person chooses what they are told about and how. Approvals now tell the people who decide, and the person who asked.
+- **Automations:** five things can start one (new lead, repeat enquiry, a stage, a lead nobody has contacted, a set time) and eight steps can follow. Drafts, versions that can come back, a try-out that changes nothing, and a record of every run.
+- **Fixed:** someone limited to their own leads could change a lead that had no owner, if they had its id.
+
+**Not built:** a drag-and-drop canvas, branches, approvals inside an automation, webhooks to other systems, and WhatsApp, email or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
+
+**Not yet on the hosted database.** Two migrations wait for the owner's approval: `20270104000100_tasks_and_notifications` and `20270105000100_automations`. Until then the new pages show an error online and the five-minute job reports a failure. Everything else keeps working.
+
 ## 29 December 2026: Advanced Analytics (beta)
 
 **Built and tested:** one report for any dates up to a year, compared with the period before, for one brand or all. It covers leads, sales, sale value, cost per lead, landing pages, posts and posters, by channel, campaign and person. Advertising spend is typed in by hand. Every figure says whether it is measured, entered, estimated or not available. It can be printed, saved as a PDF or downloaded as a CSV.

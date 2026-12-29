@@ -26,7 +26,7 @@ export async function updateLead(_: ActionState, d: FormData): Promise<ActionSta
 }
 export async function moveLead(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("move_lead", { p_lead: str(d, "lead"), p_stage: str(d, "stage"), p_reason: str(d, "reason") });
-  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Moved." };
+  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); refresh(w.tenant.slug); return { ok: "Moved." };
 }
 export async function assignLead(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("assign_lead", { p_lead: str(d, "lead"), p_user: id(d, "assigned_to") as string });
