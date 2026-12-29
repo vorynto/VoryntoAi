@@ -1,12 +1,14 @@
 # Progress
 
-## 29 December 2026: ready for Vercel
+## 29 December 2026: deployed to Vercel, waiting for keys
 
 **Decided:** the site and worker go on Vercel, at `ai.vorynto.com`. The Hostinger account has no server that can run a worker.
 
 **Built and tested:** Vercel settings, the worker as a daemon that also runs the 5-minute schedule, large photos shrunk in the browser, streamed downloads.
 
-**Not live yet.** It needs the Vercel Pro plan, the Supabase secret key and an email account. See [On Vercel](DEPLOYMENT.md#on-vercel).
+**Deployed:** Vercel project `vorynto-ai` builds the site and worker from this branch on every push. The address and its certificate work.
+
+**Not usable yet.** Pages show an error and the worker restarts until `SUPABASE_SECRET_KEY`, `SMTP_URL` and `EMAIL_FROM` are set in Vercel. Then: the Pro plan, Supabase Auth settings, and the first Super Admin. See [On Vercel](DEPLOYMENT.md#on-vercel).
 
 ## 28 December 2026: hosted database
 

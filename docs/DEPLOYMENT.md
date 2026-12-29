@@ -1,6 +1,6 @@
 # Deployment
 
-The database is deployed (step 1). The site and worker are being set up on Vercel at `ai.vorynto.com`; see [PROGRESS.md](PROGRESS.md) for what is live. This is the runbook.
+The database is deployed (step 1). The site and worker are deployed on Vercel at `ai.vorynto.com` but still need their keys; see [PROGRESS.md](PROGRESS.md) for what is live. This is the runbook.
 
 ## What you need
 
