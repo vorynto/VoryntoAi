@@ -62,6 +62,8 @@ Enquiry forms are the one place strangers write to a company’s data. They reac
 
 Landing page contents are plain text. The database keeps only known fields, allows only `http` and `https` links, and accepts only pictures and forms of the same brand. A picture is public only while a live page shows it.
 
+The website check opens addresses that customers type. It resolves the name itself, refuses private, local and reserved addresses, connects to the address it checked, follows no redirect to another site, and limits time and size. What it reads is treated as data.
+
 No ads role can change budgets by default (`ad_budgets.manage`).
 
 ## Platform permission matrix

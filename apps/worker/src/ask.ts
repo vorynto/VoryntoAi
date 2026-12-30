@@ -2,9 +2,10 @@ import { ModelError, type Prompt, type Provider, type Shape, type Usage } from "
 
 export type Run = { provider: string; model: string; status: "succeeded" | "failed" | "rejected"; error: string | null; usage: Usage; ms: number };
 export type Models = { providers: Map<string, Provider>; log: (run: Run) => Promise<void> };
+export type Guide = { sells: string; audience: string; strengths: string; words_to_use: string; words_to_avoid: string; rules: string };
 /** What every writing job is told about the customer. */
 export type Business = {
-  brand: { name: string; description: string; website: string | null; tone: string; primary: string | null; secondary: string | null };
+  brand: { name: string; description: string; website: string | null; tone: string; primary: string | null; secondary: string | null; guide?: Guide };
   business: { category: string | null; profile: unknown }; providers: { key: string; kind: string; model: string }[];
 };
 
@@ -26,4 +27,15 @@ export async function ask<T, R>(allowed: Business["providers"], t: Models, promp
     }
   }
   return null;
+}
+
+/** The brand as a writer needs to know it. Empty answers are left out, so nothing invites a guess. */
+export const aboutBrand = ({ brand, business }: Business) => Object.fromEntries(Object.entries({
+  name: brand.name, description: brand.description, category: business.category, what_it_sells: brand.guide?.sells, customers: brand.guide?.audience, why_people_choose_it: brand.guide?.strengths,
+  tone_of_voice: brand.tone, words_to_use: brand.guide?.words_to_use, words_never_to_use: brand.guide?.words_to_avoid, rules_to_follow: brand.guide?.rules,
+}).filter(([, v]) => v));
+/** Asking a model to avoid a word is not enough, so its reply is checked too. */
+export function avoided(text: string, { brand }: Business): string | null {
+  const flat = (s: string) => ` ${(s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join(" ")} `; const all = flat(text);
+  const hit = (brand.guide?.words_to_avoid ?? "").split(/[,;\n]/).map((w) => w.trim()).find((w) => flat(w).trim() && all.includes(flat(w))); return hit ? `word to avoid: ${hit}` : null;
 }

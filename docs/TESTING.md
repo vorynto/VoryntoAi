@@ -2,9 +2,9 @@
 
 | Suite | Command | Covers |
 |---|---|---|
-| Unit (78) | `pnpm test` | Words for every notification, Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo, captions, calendar dates, CSV and amounts, page addresses and links, report periods and sums |
-| Database (118) | `pnpm test:db` | Tasks, who is notified, automations, Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster and post approvals, scheduling, deliveries, reminders, who sees which lead, duplicates, turns, import, enquiry forms, landing page contents, publishing and limits, report counting and advertising spend |
-| Browser (45) | `pnpm test:e2e` | A task from one person to another, an automation from draft to live and back, Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download, posts from brief to posted, leads from enquiry to report, landing pages from draft to enquiry, reports from spend to CSV |
+| Unit (97) | `pnpm test` | The website check and which addresses it may open, Words for every notification, Gateway signatures, Razorpay mapping, environment rules, redirects, email escaping, poster layout, Indian scripts, file types, copy checks, AI adapters and fallback, editor undo, captions, calendar dates, CSV and amounts, page addresses and links, report periods and sums |
+| Database (137) | `pnpm test:db` | Website checks, calendar, Tasks, who is notified, automations, Isolation, privilege escalation, payments under concurrency, invoices, GST, quotas, lifecycle, job queue, poster and post approvals, scheduling, deliveries, reminders, who sees which lead, duplicates, turns, import, enquiry forms, landing page contents, publishing and limits, report counting and advertising spend |
+| Browser (50) | `pnpm test:e2e` | A website checked, fixed and checked again, the calendar, the brand guide, A task from one person to another, an automation from draft to live and back, Purchase, decline, trial, invitation, roles, Super Admin, suspension, webhooks, every public page, posters from brief to download, posts from brief to posted, leads from enquiry to report, landing pages from draft to enquiry, reports from spend to CSV |
 
 Browser tests need `pnpm db:start`, `pnpm env:local` and `pnpm build` first. They and the database tests create data and refuse to run against anything but localhost.
 

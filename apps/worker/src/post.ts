@@ -1,6 +1,6 @@
 import { assemble, hashtags, inventedFact, LANGUAGES, OBJECTIVES, ownWords, postBriefSchema, withoutRepeats, WRITING } from "@vorynto/poster";
 import { z } from "zod";
-import { ask, type Business, type Models } from "./ask.ts";
+import { aboutBrand, ask, avoided, type Business, type Models } from "./ask.ts";
 import type { Prompt } from "./providers.ts";
 
 export type PostJob = { id: string; token: string; tenant_id: string; attempt: number; input: { brief: unknown }; channels: { key: string; name: string; max: number }[] } & Business;
@@ -24,10 +24,11 @@ Rules:
 - Write in ${LANGUAGES[b.language]}, using its own script. Hashtags may be in English.
 - Use only facts in the record. Never add a price, discount, number, date, award, certification, guarantee or comparison that isn't there.
 - The offer, date and place are added below the caption exactly as given, along with contact details. Don't repeat them.
+- Follow rules_to_follow, and never use words_never_to_use, when the record has them.
 - Write plainly and specifically, in the brand's tone of voice. Don't use the same opening line twice. No emoji, links or markup.`,
     user: JSON.stringify({
       post: { about: b.message, goal: OBJECTIVES[b.objective], audience: b.audience, added_below_the_caption: { offer: b.offer, when: b.when, where: b.where } },
-      business: { name: job.brand.name, description: job.brand.description, tone_of_voice: job.brand.tone, category: job.business.category },
+      business: aboutBrand(job),
     }),
   };
 }
@@ -40,9 +41,9 @@ export async function writePost(job: PostJob, t: Models): Promise<{ captions: Re
   const written = await ask(job.providers, t, captionPrompt(job), { name: "social_captions", schema, maxTokens: 3000 }, (r) => {
     const good: Record<string, string> = {}, problems: string[] = [];
     for (const { key } of job.channels) {
-      const words = withoutRepeats(r[key]!.caption.replace(/(^|\s)#[\p{L}\p{M}\p{N}_]+/gu, "").trim(), `${b.offer} ${b.when}`); const why = words ? inventedFact(words, source) : "empty";
+      const words = withoutRepeats(r[key]!.caption.replace(/(^|\s)#[\p{L}\p{M}\p{N}_]+/gu, "").trim(), `${b.offer} ${b.when}`); const why = words ? inventedFact(words, source) ?? avoided(words, job) : "empty";
       if (why) { problems.push(`${key}: ${why}`); continue; }
-      const tags = hashtags(r[key]!.hashtags).filter((x) => !inventedFact(x.slice(1), source));
+      const tags = hashtags(r[key]!.hashtags).filter((x) => !inventedFact(x.slice(1), source) && !avoided(x, job));
       good[key] = assemble(key, b, words, hashtags(`${b.hashtags} ${tags.join(" ")}`), true);
     }
     return { result: Object.keys(good).length ? good : null, problems };

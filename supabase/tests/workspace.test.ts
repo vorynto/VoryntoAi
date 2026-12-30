@@ -1,0 +1,77 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { addBrand, addMember, as, company, one, pool, sql } from "./helpers";
+afterAll(() => pool.end());
+/* Website checks, the marketing calendar and the brand guide. */
+let c: Awaited<ReturnType<typeof company>>, brand: string, other: string; const me = () => c.owner.id;
+type Row = Record<string, never> & { id: string; token: string; kind: string; input: Record<string, unknown>; brand: Record<string, unknown> };
+const claim = async () => (await one("select claim_ai_job('test', 60)")) as Row | null;
+const call = async (user: string, q: string, p: unknown[]) => (await as(user, (x) => x(`select ${q} r`, p)))[0]!.r;
+const site = (url = `https://s${Math.random().toString(36).slice(2)}.example`, user = me(), b = brand) => call(user, "add_site($1,$2,$3,true)", [c.tenant, b, url]);
+const site2 = (url: string | null) => call(me(), "add_site($1,$2,$3,true)", [c.tenant, brand, url]);
+const check = (s: string, user = me()) => call(user, "request_site_check($1)", [s]);
+const result = (codes: string[], o: object = {}) => JSON.stringify({ pages: [{ url: "https://x.example/", status: 200, title: "Home", words: 200, ms: 90, problems: codes.length }], issues: codes.map((code) => ({ code, severity: "high", count: 1, items: [{ url: "https://x.example/" }] })), answers: [{ topic: "cakes", url: null, place: null }], known: 3, stopped: null, ...o });
+const finish = async (codes: string[]) => { const j = (await claim())!; expect(j.kind).toBe("site.check"); expect(await one("select complete_site_check($1,$2,$3)", [j.id, j.token, result(codes)])).toBe(true); return j; };
+beforeAll(async () => { c = await company("growth"); brand = await addBrand(me(), c.tenant); other = await addBrand(me(), c.tenant); });
+beforeEach(async () => { await sql("update ai_jobs set status='cancelled' where status in ('queued','running')"); await sql("update site_checks set status='cancelled' where status='running'"); await sql("delete from ai_jobs where kind='site.check'"); await sql("delete from ai_workers"); });
+
+describe("website checks", () => {
+  it("takes only a confirmed, plain web address, once for each brand", async () => {
+    await expect(call(me(), "add_site($1,$2,'https://a.example',false)", [c.tenant, brand])).rejects.toThrow(/SITE_UNCONFIRMED/); await expect(call(me(), "add_site($1,$2,'https://a.example',null)", [c.tenant, brand])).rejects.toThrow(/SITE_UNCONFIRMED/);
+    for (const u of ["https://a.example/path", "ftp://a.example", "https://A.example", "https://a:b@a.example", "javascript:1", null]) await expect(site2(u), String(u)).rejects.toThrow(/INVALID_SITE/);
+    await site("https://once.example"); await expect(site("https://once.example")).rejects.toThrow(/SITE_EXISTS/); await site("https://once.example", me(), other);
+  });
+  it("runs once at a time, stores the result, and keeps what people decided for the next check", async () => {
+    const s = await site(); await call(me(), "save_site_topics($1,$2)", [s, [" cakes ", "", "cakes", "bread"]]); expect(await one("select topics from sites where id=$1", [s])).toEqual(["cakes", "bread"]);
+    const k = await check(s); await expect(check(s)).rejects.toThrow(/SITE_BUSY/); const j = await finish(["slow", "broken_links"]); expect(j.input).toMatchObject({ topics: ["cakes", "bread"], pages: 100 });
+    expect(await as(me(), (q) => q("select status, pages, known, answers from site_checks where id=$1", [k]))).toMatchObject([{ status: "done", pages: 1, known: 3, answers: [{ topic: "cakes" }] }]); expect(await as(me(), (q) => q("select code from site_issues where check_id=$1 order by 1", [k]))).toEqual([{ code: "broken_links" }, { code: "slow" }]);
+    await call(me(), "hide_site_issue($1,'slow',true)", [s]); const task = await call(me(), "make_site_task($1,'broken_links','Fix links','Details')", [s]); expect(await call(me(), "make_site_task($1,'broken_links','Fix links','Details')", [s])).toBe(task);
+    expect((await sql("select brand_id, title from tasks where id=$1", [task]))[0]).toEqual({ brand_id: brand, title: "Fix links" }); await call(me(), "set_task_status($1,'done')", [task]); expect(await call(me(), "make_site_task($1,'broken_links','Fix links','Details')", [s])).not.toBe(task);
+    await check(s); await finish(["slow"]); expect(await one("select hidden from site_issue_marks where site_id=$1 and code='slow'", [s])).toBe(true);
+  });
+  it("a late, repeated or cancelled result changes nothing", async () => {
+    const s = await site(), k = await check(s), j = (await claim())!; expect(await one("select complete_site_check($1,gen_random_uuid(),$2)", [j.id, result([])])).toBe(false);
+    await call(me(), "cancel_site_check($1)", [k]); expect(await one("select complete_site_check($1,$2,$3)", [j.id, j.token, result([])])).toBe(false); expect(await one("select status from site_checks where id=$1", [k])).toBe("cancelled"); await expect(call(me(), "cancel_site_check($1)", [k])).rejects.toThrow(/NOT_CANCELLABLE/);
+    await check(s); const again = (await claim())!; await call(me(), "delete_site($1)", [s]); expect(await one("select complete_site_check($1,$2,$3)", [again.id, again.token, result([])])).toBe(false); expect(await one("select count(*) from site_checks where site_id=$1", [s])).toBe(0);
+  });
+  it("tells the owner why it failed", async () => {
+    const s = await site(), k = await check(s), j = (await claim())!; await one("select fail_ai_job($1,$2,'site_refused',false)", [j.id, j.token]); expect((await sql("select status, failure from site_checks where id=$1", [k]))[0]).toEqual({ status: "failed", failure: "site_refused" }); await check(s);
+  });
+  it("is limited for each day, also when a website is removed and added again", async () => {
+    for (let i = 0; i < 10; i++) { const s = await site(); await check(s); await finish([]); await call(me(), "delete_site($1)", [s]); }
+    await expect(check(await site())).rejects.toThrow(/SITE_CHECKS_TODAY/);
+  });
+  it("keeps ten checks", async () => {
+    const s = await site(); for (let i = 0; i < 12; i++) { await check(s); await finish([]); await sql("update ai_jobs set created_at = now() - interval '2 days' where kind='site.check'"); } expect(await one("select count(*) from site_checks where site_id=$1", [s])).toBe(10);
+  });
+  it("never holds up posters and captions: one check for each running worker", async () => {
+    await check(await site()); await check(await site()); expect((await claim())!.kind).toBe("site.check"); expect(await claim()).toBeNull();
+    await as(me(), (q) => q("select request_poster($1,$2,null,'P','{\"message\":\"A poster\"}','instagram_square','ws-poster-1')", [c.tenant, brand])); expect((await claim())!.kind).toBe("poster.generate");
+    await sql("insert into ai_workers (name) values ('a'), ('b')"); expect((await claim())!.kind).toBe("site.check");
+  });
+  it("needs the role, the brand and the plan", async () => {
+    const viewer = await addMember(c.tenant, me(), "viewer"), seo = await addMember(c.tenant, me(), "seo_specialist", [other]), sales = await addMember(c.tenant, me(), "sales_executive"); const s = await site(); await check(s); await finish(["slow"]);
+    const sees = async (u: string) => Promise.all(["sites", "site_checks", "site_pages", "site_issues"].map(async (t) => (await as(u, (q) => q(`select 1 from ${t} where tenant_id=$1`, [c.tenant]))).length > 0));
+    expect(await sees(viewer.id)).toEqual([true, true, true, true]); expect(await sees(sales.id)).toEqual([false, false, false, false]); await expect(check(s, viewer.id)).rejects.toThrow(/FORBIDDEN/);
+    expect(await as(seo.id, (q) => q("select 1 from sites where id=$1", [s]))).toEqual([]); await expect(check(s, seo.id)).rejects.toThrow(/NOT_FOUND/); await expect(site(undefined, seo.id)).rejects.toThrow(/FORBIDDEN/); await check(await site(undefined, seo.id, other), seo.id);
+    const small = await company("starter"), b = await addBrand(small.owner.id, small.tenant); await expect(as(small.owner.id, (q) => q("select add_site($1,$2,'https://a.example',true)", [small.tenant, b]))).rejects.toThrow(/FORBIDDEN/);
+  });
+});
+
+describe("calendar", () => {
+  const save = (user: string, o: { id?: string; brand?: string | null; title?: string; from?: string; to?: string | null } = {}) => call(user, "save_calendar_entry($1,$2,$3,'campaign',$4,'',$5,$6)", [c.tenant, o.id ?? null, o.brand === undefined ? brand : o.brand, o.title ?? "Diwali offer", o.from ?? "2027-01-10", o.to === undefined ? "2027-01-20" : o.to]);
+  it("keeps entries, and refuses impossible ones", async () => {
+    const e = await save(me()); await save(me(), { id: e, title: "Pongal offer", to: null, brand: null }); expect((await sql("select title, from_day = to_day one_day, brand_id from calendar_entries where id=$1", [e]))[0]).toEqual({ title: "Pongal offer", one_day: true, brand_id: null });
+    await expect(save(me(), { title: "  " })).rejects.toThrow(/ENTRY_TITLE_REQUIRED/); for (const o of [{ to: "2027-01-09" }, { to: "2028-06-01" }, { from: "1999-01-01", to: null }]) await expect(save(me(), o)).rejects.toThrow(/INVALID_ENTRY_DAYS/);
+    await call(me(), "delete_calendar_entry($1)", [e]); expect(await one("select count(*) from calendar_entries where id=$1", [e])).toBe(0);
+  });
+  it("shows each person their brands and the whole company's entries. Changing them needs a role", async () => {
+    const mine = await save(me(), { brand: other }), theirs = await save(me()), all = await save(me(), { brand: null }); const u = await addMember(c.tenant, me(), "team_leader", [other]), v = await addMember(c.tenant, me(), "viewer");
+    const ids = (await as(u.id, (q) => q("select id from calendar_entries where tenant_id=$1", [c.tenant]))).map((r) => r.id); expect(ids.sort()).toEqual([mine, all].sort());
+    await save(u.id, { id: mine, brand: other }); await expect(save(u.id, { id: theirs, brand: other })).rejects.toThrow(/NOT_FOUND/); await expect(save(u.id, { id: mine, brand })).rejects.toThrow(/FORBIDDEN/); await expect(call(u.id, "delete_calendar_entry($1)", [theirs])).rejects.toThrow(/NOT_FOUND/); await expect(save(v.id)).rejects.toThrow(/FORBIDDEN/);
+  });
+});
+
+it("the brand guide reaches the writer", async () => {
+  await as(me(), (q) => q("update brands set sells='Cakes', words_to_avoid='cheap' where id=$1", [brand])); await as(me(), (q) => q("select request_poster($1,$2,null,'P','{\"message\":\"A poster\"}','instagram_square','ws-poster-2')", [c.tenant, brand]));
+  expect((await claim())!.brand).toMatchObject({ guide: { sells: "Cakes", words_to_avoid: "cheap", audience: "", rules: "" } });
+});

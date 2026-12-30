@@ -50,6 +50,8 @@ erDiagram
 | Notifications | `notifications`, `notification_settings` |
 | Automation | `automations`, `automation_versions`, `automation_runs` |
 | Analytics | `ad_spend` |
+| Website checks | `sites`, `site_checks`, `site_pages`, `site_issues`, `site_issue_marks` |
+| Calendar | `calendar_entries` |
 | Landing pages | `landing_pages`, `landing_page_versions`, `landing_page_days` |
 | Platform | `platform_settings`, `audit_logs`, `email_outbox`, `website_leads`, `app.rate_limits`, `app.invoice_counters` |
 

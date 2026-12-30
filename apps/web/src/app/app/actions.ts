@@ -31,10 +31,11 @@ export async function createBrand(_: ActionState, data: FormData): Promise<Actio
 }
 export async function updateBrand(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data);
-  const r = z.object({ name: text(120).min(1, "Enter a brand name."), website, description: text(2000), tone_of_voice: text(1000), primary_color: color, secondary_color: color })
-    .safeParse(Object.fromEntries(["name", "website", "description", "tone_of_voice", "primary_color", "secondary_color"].map((k) => [k, str(data, k)])));
+  const r = z.object({ name: text(120).min(1, "Enter a brand name."), website, description: text(2000), tone_of_voice: text(1000), primary_color: color, secondary_color: color, sells: text(1000), audience: text(1000), strengths: text(1000), words_to_use: text(500), words_to_avoid: text(500), rules: text(1000) })
+    .safeParse(Object.fromEntries(["name", "website", "description", "tone_of_voice", "primary_color", "secondary_color", "sells", "audience", "strengths", "words_to_use", "words_to_avoid", "rules"].map((k) => [k, str(data, k)])));
   if (!r.success) return { error: r.error.issues[0]!.message };
-  const { data: rows, error } = await w.db.from("brands").update({ ...r.data, website: r.data.website || null }).eq("id", str(data, "id")).eq("tenant_id", w.tenant.id).select("id");
+  const sent = Object.fromEntries(Object.entries(r.data).filter(([k]) => data.has(k))); // a form without a field leaves it alone
+  const { data: rows, error } = await w.db.from("brands").update({ ...sent, website: r.data.website || null }).eq("id", str(data, "id")).eq("tenant_id", w.tenant.id).select("id");
   if (error || !rows?.length) return { error: errorMessage(error ?? { code: "42501" }) };
   refresh(w.tenant.slug); return { ok: "Saved." };
 }

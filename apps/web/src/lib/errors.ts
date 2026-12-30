@@ -109,6 +109,16 @@ const messages: Record<string, string> = {
   INVALID_TICKET: "That change can’t be saved. Refresh the page and try again.",
   INVALID_SUPPORT_ASSIGNEE: "That person doesn’t handle support. Choose someone else.",
   ARTICLE_REQUIRED: "Add a title, and some text before you publish it.",
+  ENTRY_TITLE_REQUIRED: "Give it a title of up to 160 characters.",
+  INVALID_ENTRY_DAYS: "Choose real dates, with the end on or after the start and no more than a year apart.",
+  TOO_MANY_ENTRIES: "The calendar has 5,000 entries. Delete some old ones first.",
+  INVALID_SITE: "Enter the website’s address, such as example.com.",
+  SITE_UNCONFIRMED: "Tick the box to confirm that you may check this website.",
+  SITE_EXISTS: "That website is already added to this brand.",
+  SITE_BUSY: "This website is already being checked.",
+  SITE_CHECKS_TODAY: "You’ve reached today’s limit for website checks. Try again tomorrow.",
+  TOO_MANY_SITES: "This workspace has 50 websites. Remove one first.",
+  INVALID_TOPICS: "Keep up to 30 topics of 80 characters each, one on each line.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };

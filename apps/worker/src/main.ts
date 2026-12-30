@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { useFonts } from "@vorynto/poster";
 import type { Run } from "./ask.ts";
+import { fetcher } from "./net.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
 import { runSchedule } from "./schedule.ts";
+import { BOT, checkSite, SiteError, type SiteJob } from "./site.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
 const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SECRET_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -27,7 +29,10 @@ async function load(path: string) {
   if (error || !data) throw new Error("asset_unavailable");
   return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" });
+// Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
+const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
+const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
 const record = (job: Job, agent: string, task: string) => (r: Run) => rpc<void>("record_ai_run", { p_tenant: job.tenant_id, p_job: job.id, p_agent: agent, p_task: task, p_provider: r.provider, p_model: r.model, p_status: r.status, p_error: r.error, p_input_tokens: r.usage.inputTokens, p_output_tokens: r.usage.outputTokens, p_latency_ms: r.ms });
 /** Does the work and stores it. Returns who wrote the words, and false for `kept` when the job was cancelled or handed to another worker meanwhile. */
 async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
@@ -36,6 +41,7 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
     const p = await writePost(job, { providers, log: record(job, "content_writer", "post.captions") });
     return { kept: await rpc("complete_post_job", { ...lock, p_captions: p.captions, p_made_with: p.made_with }), made_with: p.made_with };
   }
+  if (job.kind === "site.check") return { kept: await rpc("complete_site_check", { ...lock, p_result: await checkSite(job, { fetch: fetchPage, pause: local ? 0 : 300 }) }) };
   if (job.kind !== "poster.generate") throw new Error("unknown job kind"); // the database is newer than this worker
   const options = await makePoster(job, { providers, load, log: record(job, "graphic_designer", "poster.copy") });
   return { kept: await rpc("complete_poster_job", { ...lock, p_versions: options }), made_with: options[0]?.made_with };
@@ -47,7 +53,7 @@ async function handle(job: Job) {
     log(kept ? "job.done" : "job.dropped", { job: job.id, kind: job.kind, ms: Date.now() - started, made_with });
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
-    const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: detail === "asset_unavailable" ? detail : "internal", p_retry: true });
+    const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: e instanceof SiteError || detail === "asset_unavailable" ? detail : "internal", p_retry: !(e instanceof SiteError) || e.retry });
     log("job.error", { job: job.id, kind: job.kind, attempt: job.attempt, outcome, detail: detail.slice(0, 300) });
   }
 }

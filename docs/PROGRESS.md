@@ -1,5 +1,19 @@
 # Progress
 
+## 30 December 2026: SEO website check, calendar and brand guide (SEO in beta)
+
+**Built and tested:**
+- **Website check:** a company adds its own site, and the worker opens up to 100 public pages. It lists what to fix in plain words, most important first, with the pages concerned. Each fix can become a task or be hidden. The next check shows what is new and what is fixed.
+- **Topics:** the company lists what customers ask for, and sees which page covers each one.
+- **Calendar:** posts, tasks, lead follow-ups, and the company's own campaigns, events, meetings and deadlines on one page.
+- **Brand guide:** what the brand sells, to whom, why people choose it, rules, and words to use or avoid. AI posters and captions follow it, and AI writing with a word to avoid is thrown away.
+
+**Tried on a real website:** vorynto.com, one page, with believable results. Large real sites have not been tried.
+
+**Not built:** Google Search Console, positions in search, Google Analytics, changing WordPress sites, checks on a schedule, competitor research, checks of how AI assistants answer. For the calendar: moving things by dragging, a list of festivals.
+
+**Not yet on the hosted database.** It needs the owner's approval for migration `20270107000100_company_workspace`. Until then the live site hides the brand guide and calendar entries, and SEO shows as in development.
+
 ## 30 December 2026: Customer support and help centre (beta)
 
 **Built and tested:**

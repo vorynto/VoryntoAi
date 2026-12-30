@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters, social posts, leads, landing pages, analytics and automations work, and all six are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only posters, social posts, leads, landing pages, analytics, automations and the SEO website check work, and all seven are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -17,6 +17,12 @@
 - **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.
 
 ## Accepted for now
+
+- The website check reads what a page sends before its scripts run. Sites built entirely with scripts show few words, and the check says so.
+- Page speed is measured once, from our server. It is not what a visitor in another place sees.
+- A topic counts as covered when its words are on the page. That does not mean the page answers it well.
+- Some websites turn away automatic visitors. The check then says so and gives no result.
+- The calendar shows up to 1,000 items of each kind for a month, and says when there are more.
 
 - Support reply targets count every hour, including nights and holidays.
 - A ticket shows its first 500 messages. Staff lists show 100 tickets for each view.

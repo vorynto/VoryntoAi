@@ -55,3 +55,9 @@
 | D51 | Tickets work without an active subscription | People need help most when payment or access has gone wrong | Former customers can still write |
 | D52 | Reply targets are shown to staff only | A time shown to customers is a promise, and the owner has not made one | Customers don't know how long to expect |
 | D53 | Help articles are plain text with simple headings and lists | Nothing typed can become code on the public site | No pictures or links inside an article yet |
+| D54 | A website is added by confirming the right to check it, not by proving ownership | The check only reads public pages, slowly, and obeys robots.txt. Proof would stop most owners at the first step | Someone could check a site that isn't theirs. Who confirmed it is recorded |
+| D55 | The checker connects only to public addresses, checks the address it really connects to, and follows no redirect to another site | Customers choose the address, so it must never reach our own systems | Sites on unusual ports can't be checked |
+| D56 | No overall score | A number out of 100 looks exact and means little | Customers may ask for one |
+| D57 | Customers type their topics. We show no search volumes | We have no source for real volumes, and invented ones mislead | Needs Search Console or a paid source |
+| D58 | At most one website check for each running worker | A slow website must not hold up posters and captions | Checks can queue |
+| D59 | Calendar entries use the tasks permission | They are the same kind of planning, done by the same people | None yet |

@@ -47,6 +47,7 @@ flowchart TB
 - Agents never touch the database or outside services directly. The tool gateway checks every call.
 - Text read from websites, documents or messages is data. It cannot grant a permission.
 - Models are reached through one interface. Order of preference: rule, template, cache, small local model, larger model.
+- The brand guide goes to the writing model with each brief. A draft with a word to avoid is rejected like any other failed copy check.
 - Knowledge is stored per tenant (pgvector). Tenant data never trains a shared model without written consent.
 - Publishing, spending and contacting customers need approval by default.
 

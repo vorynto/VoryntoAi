@@ -339,14 +339,14 @@ isOneToOne: false
                   ]
                 },"brands": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string,"id": string,"name": string,"primary_color": string | null,"secondary_color": string | null,"status": string,"tenant_id": string,"tone_of_voice": string,"updated_at": string,"website": string | null
+                    "audience": string,"created_at": string,"created_by": string | null,"description": string,"id": string,"name": string,"primary_color": string | null,"rules": string,"secondary_color": string | null,"sells": string,"status": string,"strengths": string,"tenant_id": string,"tone_of_voice": string,"updated_at": string,"website": string | null,"words_to_avoid": string,"words_to_use": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"name": string,"primary_color"?: string | null,"secondary_color"?: string | null,"status"?: string,"tenant_id": string,"tone_of_voice"?: string,"updated_at"?: string,"website"?: string | null
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"name": string,"primary_color"?: string | null,"rules"?: string,"secondary_color"?: string | null,"sells"?: string,"status"?: string,"strengths"?: string,"tenant_id": string,"tone_of_voice"?: string,"updated_at"?: string,"website"?: string | null,"words_to_avoid"?: string,"words_to_use"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"name"?: string,"primary_color"?: string | null,"secondary_color"?: string | null,"status"?: string,"tenant_id"?: string,"tone_of_voice"?: string,"updated_at"?: string,"website"?: string | null
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"name"?: string,"primary_color"?: string | null,"rules"?: string,"secondary_color"?: string | null,"sells"?: string,"status"?: string,"strengths"?: string,"tenant_id"?: string,"tone_of_voice"?: string,"updated_at"?: string,"website"?: string | null,"words_to_avoid"?: string,"words_to_use"?: string
                   }
                   Relationships: [
                     {
@@ -357,6 +357,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "brands_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_entries": {
+                  Row: {
+                    "brand_id": string | null,"created_at": string,"created_by": string | null,"from_day": string,"id": string,"kind": string,"notes": string,"tenant_id": string,"title": string,"to_day": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"from_day": string,"id"?: string,"kind": string,"notes"?: string,"tenant_id": string,"title": string,"to_day": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"from_day"?: string,"id"?: string,"kind"?: string,"notes"?: string,"tenant_id"?: string,"title"?: string,"to_day"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_entries_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_entries_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "calendar_entries_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenants"
@@ -1321,6 +1353,130 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"site_checks": {
+                  Row: {
+                    "answers": NonNullable<Json>,"created_at": string,"created_by": string | null,"failure": string | null,"finished_at": string | null,"id": string,"known": number,"pages": number,"site_id": string,"status": string,"stopped": string | null,"tenant_id": string,"topics": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id": string,"status"?: string,"stopped"?: string | null,"tenant_id": string,"topics"?: (string)[]
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id"?: string,"status"?: string,"stopped"?: string | null,"tenant_id"?: string,"topics"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_checks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_checks_tenant_id_site_id_fkey"
+      columns: ["tenant_id","site_id"]
+isOneToOne: false
+      referencedRelation: "sites"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"site_issue_marks": {
+                  Row: {
+                    "code": string,"hidden": boolean,"site_id": string,"task_id": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"hidden"?: boolean,"site_id": string,"task_id"?: string | null,"tenant_id": string
+                  }
+                  Update: {
+                    "code"?: string,"hidden"?: boolean,"site_id"?: string,"task_id"?: string | null,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_issue_marks_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_issue_marks_tenant_id_site_id_fkey"
+      columns: ["tenant_id","site_id"]
+isOneToOne: false
+      referencedRelation: "sites"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"site_issues": {
+                  Row: {
+                    "check_id": string,"code": string,"count": number,"items": NonNullable<Json>,"severity": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_id": string,"code": string,"count": number,"items"?: NonNullable<Json>,"severity": string,"tenant_id": string
+                  }
+                  Update: {
+                    "check_id"?: string,"code"?: string,"count"?: number,"items"?: NonNullable<Json>,"severity"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_issues_tenant_id_check_id_fkey"
+      columns: ["tenant_id","check_id"]
+isOneToOne: false
+      referencedRelation: "site_checks"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"site_pages": {
+                  Row: {
+                    "check_id": string,"ms": number,"position": number,"problems": number,"status": number,"tenant_id": string,"title": string,"url": string,"words": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_id": string,"ms"?: number,"position": number,"problems"?: number,"status": number,"tenant_id": string,"title"?: string,"url": string,"words"?: number
+                  }
+                  Update: {
+                    "check_id"?: string,"ms"?: number,"position"?: number,"problems"?: number,"status"?: number,"tenant_id"?: string,"title"?: string,"url"?: string,"words"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_pages_tenant_id_check_id_fkey"
+      columns: ["tenant_id","check_id"]
+isOneToOne: false
+      referencedRelation: "site_checks"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"sites": {
+                  Row: {
+                    "brand_id": string,"confirmed_at": string,"confirmed_by": string | null,"created_at": string,"id": string,"tenant_id": string,"topics": (string)[],"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"tenant_id": string,"topics"?: (string)[],"url": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"tenant_id"?: string,"topics"?: (string)[],"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sites_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sites_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "sites_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"social_channels": {
                   Row: {
                     "key": string,"max_length": number,"name": string,"needs_media": boolean,"sort_order": number
@@ -1894,6 +2050,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"add_site":
+{ Args: { "p_brand": string,"p_confirmed": boolean,"p_tenant": string,"p_url": string }; Returns: string
+                           },
 "add_support_file":
 { Args: { "p_bytes": number,"p_id": string,"p_message": string,"p_mime": string,"p_name": string }; Returns: undefined
                            },
@@ -1986,6 +2145,9 @@ isOneToOne: false
 "cancel_poster":
 { Args: { "p_design": string }; Returns: undefined
                            },
+"cancel_site_check":
+{ Args: { "p_check": string }; Returns: undefined
+                           },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
@@ -2009,6 +2171,9 @@ isOneToOne: false
                            },
 "complete_poster_job":
 { Args: { "p_job": string,"p_token": string,"p_versions": Json }; Returns: boolean
+                           },
+"complete_site_check":
+{ Args: { "p_job": string,"p_result": Json,"p_token": string }; Returns: boolean
                            },
 "consume_usage":
 { Args: { "p_actual"?: number,"p_reservation": string }; Returns: Json
@@ -2065,6 +2230,9 @@ isOneToOne: false
 "delete_automation":
 { Args: { "p_automation": string }; Returns: undefined
                            },
+"delete_calendar_entry":
+{ Args: { "p_entry": string }; Returns: undefined
+                           },
 "delete_landing_page":
 { Args: { "p_page": string }; Returns: undefined
                            },
@@ -2073,6 +2241,9 @@ isOneToOne: false
                            },
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
+                           },
+"delete_site":
+{ Args: { "p_site": string }; Returns: undefined
                            },
 "delete_task":
 { Args: { "p_task": string }; Returns: undefined
@@ -2112,6 +2283,9 @@ isOneToOne: false
 "get_public_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"hide_site_issue":
+{ Args: { "p_code": string,"p_hidden": boolean,"p_site": string }; Returns: undefined
+                           },
 "import_leads":
 { Args: { "p_brand": string,"p_consent": string,"p_rows": Json,"p_share_out": boolean,"p_source": string,"p_tenant": string }; Returns: Json
                            },
@@ -2126,6 +2300,9 @@ isOneToOne: false
                            },
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
+                           },
+"make_site_task":
+{ Args: { "p_code": string,"p_details": string,"p_site": string,"p_title": string }; Returns: string
                            },
 "mark_notifications_read":
 { Args: { "p_notification": number,"p_tenant": string }; Returns: undefined
@@ -2178,6 +2355,9 @@ isOneToOne: false
 "request_poster":
 { Args: { "p_brand": string,"p_brief": Json,"p_design": string,"p_format": string,"p_idempotency_key": string,"p_name": string,"p_tenant": string }; Returns: string
                            },
+"request_site_check":
+{ Args: { "p_site": string }; Returns: string
+                           },
 "request_upgrade":
 { Args: { "p_feature": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2220,6 +2400,9 @@ isOneToOne: false
 "save_automation":
 { Args: { "p_automation": string,"p_brand": string,"p_config": Json,"p_name": string,"p_steps": Json,"p_tenant": string,"p_trigger": string,"p_version": number }; Returns: string
                            },
+"save_calendar_entry":
+{ Args: { "p_brand": string,"p_entry": string,"p_from": string,"p_kind": string,"p_notes": string,"p_tenant": string,"p_title": string,"p_to": string }; Returns: string
+                           },
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string
                            },
@@ -2240,6 +2423,9 @@ isOneToOne: false
                            },
 "save_role":
 { Args: { "p_name": string,"p_permissions": (string)[],"p_role": string,"p_tenant": string }; Returns: string
+                           },
+"save_site_topics":
+{ Args: { "p_site": string,"p_topics": (string)[] }; Returns: undefined
                            },
 "save_task":
 { Args: { "p_assign_to": string,"p_brand": string,"p_details": string,"p_due": string,"p_lead": string,"p_priority": string,"p_repeats": string,"p_task": string,"p_tenant": string,"p_title": string,"p_version": number }; Returns: string

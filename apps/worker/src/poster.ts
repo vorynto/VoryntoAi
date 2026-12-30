@@ -1,5 +1,5 @@
 import { briefSchema, checkDocument, compose, conceptsSchema, LANGUAGES, LIMITS, OBJECTIVES, problemWith, rankTemplates, writeFromBrief, type Brief, type Copy, type PosterDocument } from "@vorynto/poster";
-import { ask, type Business, type Models } from "./ask.ts";
+import { aboutBrand, ask, avoided, type Business, type Models } from "./ask.ts";
 import type { Prompt } from "./providers.ts";
 
 type Asset = { id: string; width: number; height: number; path: string };
@@ -28,10 +28,11 @@ Rules:
 - Write in ${LANGUAGES[b.language]}, using its own script.
 - Use only facts in the record. Never add a price, discount, number, date, award, certification, guarantee or comparison that isn't there.
 - The offer, date, place, phone, website and terms are printed separately, exactly as given. Don't repeat them.
+- Follow rules_to_follow, and never use words_never_to_use, when the record has them.
 - Write plainly and specifically. No hashtags, emoji, links or markup.`,
     user: JSON.stringify({
       brief: { about: b.message, goal: OBJECTIVES[b.objective], audience: b.audience, style: b.style, headline_already_chosen: b.headline, points_already_chosen: b.points, printed_separately: { offer: b.offer, when: b.when, where: b.where, terms: b.terms }, button_already_chosen: b.cta },
-      business: { name: job.brand.name, description: job.brand.description, tone_of_voice: job.brand.tone, category: job.business.category },
+      business: aboutBrand(job),
     }),
   };
 }
@@ -41,7 +42,7 @@ async function writeCopy(b: Brief, job: PosterJob, t: Tools) {
   // Contact details are printed but never needed by a model, so they are not sent. They still count as known facts when checking the reply.
   const source = JSON.stringify([b, job.brand]);
   return ask(job.providers, t, buildPrompt(b, job), { name: "poster_concepts", schema: conceptsSchema, maxTokens: 1500 }, (r) => {
-    const problems: string[] = []; const copies: Copy[] = [r.first, r.second, r.third].filter((c) => { const why = problemWith(c, source); if (why) problems.push(why); return !why; });
+    const problems: string[] = []; const copies: Copy[] = [r.first, r.second, r.third].filter((c) => { const why = problemWith(c, source) ?? avoided([c.eyebrow, c.headline, c.subhead, ...c.points, c.cta].join(" / "), job); if (why) problems.push(why); return !why; });
     return { result: copies.length ? copies : null, problems };
   });
 }
