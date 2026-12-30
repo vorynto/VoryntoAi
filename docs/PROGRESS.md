@@ -9,7 +9,7 @@
 
 **Not built:** the AI support chatbot. It needs an AI key first, and the help articles are what it will answer from. Also not built: tickets by email, phone or WhatsApp, saved replies, working hours in reply targets, video tutorials.
 
-**Not yet on the hosted database.** `20270106000100_support.sql` waits for the owner’s approval. Until then the support pages and the help articles don’t work online.
+**On the hosted database** since 30 December 2026. All sixteen migrations match the tested local copy.
 
 ## 29 December 2026: Tasks, Notifications and Marketing Automation (beta)
 
