@@ -13,7 +13,7 @@
 | Module release labels | Database | Staff, in Super Admin |
 | Page copy, services, industries, FAQs, legal text | `apps/web/src/lib/content` | A developer |
 
-A page-editing CMS is **planned** for Phase 2: versioned sections, preview, publish and roll back, plus blog, help centre and case studies.
+A page-editing CMS is **planned** for Phase 2: versioned sections, preview, publish and roll back, plus blog and case studies. The help centre exists already, with its own editor in Super Admin.
 
 ## Rules
 

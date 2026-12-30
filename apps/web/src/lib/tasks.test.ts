@@ -10,10 +10,10 @@ it("says when a task is due", () => {
 describe("notifications", () => {
   const dir = new URL("../../../../supabase/migrations/", import.meta.url); const all = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   it("has words for every event the database can send, and an email for every template", () => {
-    const events = new Set([...all.matchAll(/notify(?:_task)?\([^;]*?'((?:task|approval|post|automation)_[a-z]+)'/g)].map((m) => m[1]!)); expect(events.size).toBeGreaterThan(5);
+    const events = new Set([...all.matchAll(/notify(?:_task)?\([^;]*?'((?:task|approval|post|automation|support)_[a-z]+)'/g)].map((m) => m[1]!)); expect(events.size).toBeGreaterThan(5);
     for (const e of [...events, ...[...all.matchAll(/perform app\.email_owners\([a-z_.]+, [^,]+, '([a-z_]+)'/g)].map((m) => m[1]!)]) expect(knownEvents, e).toContain(e);
     const v = { slug: "x", title: "T", name: "N", ends_at: "2027-01-01T00:00:00Z", total_minor: 100, currency: "INR", due: "2027-01-01" };
-    for (const e of ["automation_message", "automation_failed", "task_assigned", "task_due", "approval_requested", "approval_decided", "lead_new", "lead_follow_up", "post_due"]) expect(renderEmail(e, v, { product: "P", siteUrl: "https://x.test" }).subject.length, e).toBeGreaterThan(5);
+    for (const e of ["automation_message", "automation_failed", "task_assigned", "task_due", "approval_requested", "approval_decided", "lead_new", "lead_follow_up", "post_due", "support_reply", "support_solved", "support_ticket", "support_message", "support_assigned", "support_late"]) expect(renderEmail(e, v, { product: "P", siteUrl: "https://x.test" }).subject.length, e).toBeGreaterThan(5);
     for (const e of knownEvents) expect(describeNotice(e, v).text, e).not.toMatch(/undefined|null|Invalid/);
   });
   it("never breaks on an event it doesn’t know", () => { expect(describeNotice("later_thing", null).text).toBe("Something changed"); });

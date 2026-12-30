@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const leads = await serviceClient().rpc("run_lead_reminders"); if (leads.error) console.error("Lead reminders failed", leads.error);
   const automations = await serviceClient().rpc("run_automations"); if (automations.error) console.error("Automations failed", automations.error);
   const tasks = await serviceClient().rpc("run_task_reminders"); if (tasks.error) console.error("Task reminders failed", tasks.error);
+  const support = await serviceClient().rpc("run_support"); if (support.error) console.error("Support run failed", support.error);
   const email = await dispatchEmails(100);
-  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || due.error || leads.error || tasks.error || automations.error ? 500 : 200 });
+  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || due.error || leads.error || tasks.error || automations.error || support.error ? 500 : 200 });
 }

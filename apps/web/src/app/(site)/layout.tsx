@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_2fr_1fr_1fr]">
           <div><Logo name={branding.product_name} /><p className="mt-3 max-w-xs text-sm text-muted">An AI marketing workspace by Vorynto Pvt. Ltd.</p>{branding.support_email && <a className="mt-3 block text-sm text-link" href={`mailto:${branding.support_email}`}>{branding.support_email}</a>}</div>
           <FooterList title="Services" columns links={services.map((s) => [`/services/${s.slug}`, s.title])} />
-          <FooterList title="Company" links={[["/about", "About"], ["/industries", "Industries"], ["/demo", "Book a demo"], ["/contact", "Contact"], ["/faq", "FAQs"], ["/status", "System status"]]} />
+          <FooterList title="Company" links={[["/about", "About"], ["/industries", "Industries"], ["/demo", "Book a demo"], ["/contact", "Contact"], ["/help", "Help centre"], ["/faq", "FAQs"], ["/status", "System status"]]} />
           <FooterList title="Legal" links={[["/legal/privacy", "Privacy"], ["/legal/terms", "Terms"], ["/legal/refunds", "Refunds"], ["/legal/cookies", "Cookies"], ["/legal/acceptable-use", "Acceptable use"], ["/legal/security", "Security"]]} />
         </div>
       </footer>

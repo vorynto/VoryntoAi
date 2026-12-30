@@ -1,5 +1,16 @@
 # Progress
 
+## 30 December 2026: Customer support and help centre (beta)
+
+**Built and tested:**
+- **Tickets:** anyone in a company can ask for help from their workspace, also while it is suspended or unpaid. Category, priority, a screenshot or PDF, the whole conversation, solving, reopening and a rating.
+- **For staff:** a queue sorted by which reply is due first, private notes, handing a ticket to someone, and figures for late replies, first reply and ratings. Reply targets are in Super Admin, Settings. Late replies are emailed to staff once. Plans with Priority support get the shorter targets.
+- **Help centre:** a public page with search and 11 first articles. Staff write, publish and remove them in Super Admin.
+
+**Not built:** the AI support chatbot. It needs an AI key first, and the help articles are what it will answer from. Also not built: tickets by email, phone or WhatsApp, saved replies, working hours in reply targets, video tutorials.
+
+**Not yet on the hosted database.** `20270106000100_support.sql` waits for the owner’s approval. Until then the support pages and the help articles don’t work online.
+
 ## 29 December 2026: Tasks, Notifications and Marketing Automation (beta)
 
 **Built and tested:**

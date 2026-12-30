@@ -565,6 +565,26 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"help_articles": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"is_published": boolean,"section": string,"slug": string,"sort_order": number,"summary": string,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"section": string,"slug": string,"sort_order"?: number,"summary"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"section"?: string,"slug"?: string,"sort_order"?: number,"summary"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_articles_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invitations": {
                   Row: {
                     "brand_ids": (string)[] | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"is_owner": boolean,"role_id": string | null,"status": string,"tenant_id": string,"token_hash": string
@@ -1533,6 +1553,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"support_files": {
+                  Row: {
+                    "bytes": number,"created_at": string,"id": string,"message_id": string,"mime": string,"name": string,"storage_path": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes": number,"created_at"?: string,"id": string,"message_id": string,"mime": string,"name": string,"storage_path"?: never,"tenant_id": string
+                  }
+                  Update: {
+                    "bytes"?: number,"created_at"?: string,"id"?: string,"message_id"?: string,"mime"?: string,"name"?: string,"storage_path"?: never,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_files_tenant_id_message_id_fkey"
+      columns: ["tenant_id","message_id"]
+isOneToOne: false
+      referencedRelation: "support_messages"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"support_messages": {
+                  Row: {
+                    "author_user_id": string | null,"body": string,"created_at": string,"id": string,"kind": string,"meta": NonNullable<Json>,"tenant_id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"kind": string,"meta"?: NonNullable<Json>,"tenant_id": string,"ticket_id": string
+                  }
+                  Update: {
+                    "author_user_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"meta"?: NonNullable<Json>,"tenant_id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_messages_author_user_id_fkey"
+      columns: ["author_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_messages_tenant_id_ticket_id_fkey"
+      columns: ["tenant_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "support_tickets"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"support_tickets": {
+                  Row: {
+                    "assigned_to": string | null,"category": string,"created_at": string,"created_by": string | null,"first_replied_at": string | null,"has_priority": boolean,"id": string,"last_message_at": string,"late_replies": number,"number": number,"overdue_told_at": string | null,"priority": string,"rating": string | null,"rating_note": string,"replies": number,"reply_due_at": string | null,"solved_at": string | null,"status": string,"subject": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"category": string,"created_at"?: string,"created_by"?: string | null,"first_replied_at"?: string | null,"has_priority"?: boolean,"id"?: string,"last_message_at"?: string,"late_replies"?: number,"number"?: never,"overdue_told_at"?: string | null,"priority": string,"rating"?: string | null,"rating_note"?: string,"replies"?: number,"reply_due_at"?: string | null,"solved_at"?: string | null,"status"?: string,"subject": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string | null,"first_replied_at"?: string | null,"has_priority"?: boolean,"id"?: string,"last_message_at"?: string,"late_replies"?: number,"number"?: never,"overdue_told_at"?: string | null,"priority"?: string,"rating"?: string | null,"rating_note"?: string,"replies"?: number,"reply_due_at"?: string | null,"solved_at"?: string | null,"status"?: string,"subject"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_tickets_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"task_activities": {
                   Row: {
                     "actor_user_id": string | null,"body": string,"created_at": string,"id": number,"kind": string,"meta": NonNullable<Json>,"task_id": string,"tenant_id": string
@@ -1796,6 +1894,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"add_support_file":
+{ Args: { "p_bytes": number,"p_id": string,"p_message": string,"p_mime": string,"p_name": string }; Returns: undefined
+                           },
 "admin_ai_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1811,17 +1912,26 @@ isOneToOne: false
 "admin_dashboard":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_delete_article":
+{ Args: { "p_article": string }; Returns: undefined
+                           },
 "admin_end_support_access":
 { Args: { "p_tenant": string }; Returns: undefined
                            },
 "admin_grant_support_access":
 { Args: { "p_minutes"?: number,"p_reason": string,"p_tenant": string }; Returns: string
                            },
+"admin_reply_ticket":
+{ Args: { "p_body": string,"p_then": string,"p_ticket": string }; Returns: string
+                           },
 "admin_retry_provisioning":
 { Args: { "p_order": string }; Returns: Json
                            },
 "admin_save_ai_provider":
 { Args: { "p_daily_budget_micros": number,"p_enabled": boolean,"p_input_price_micros": number,"p_key": string,"p_model": string,"p_output_price_micros": number,"p_priority": number }; Returns: undefined
+                           },
+"admin_save_article":
+{ Args: { "p_article": string,"p_body": string,"p_published": boolean,"p_section": string,"p_slug": string,"p_sort": number,"p_summary": string,"p_title": string,"p_version": number }; Returns: string
                            },
 "admin_save_plan":
 { Args: { "p_entitlements": Json,"p_meta": Json,"p_plan": string,"p_prices": Json }; Returns: string
@@ -1837,6 +1947,17 @@ isOneToOne: false
                            },
 "admin_set_release_status":
 { Args: { "p_feature": string,"p_status": string }; Returns: undefined
+                           },
+"admin_support_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_support_team":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"name": string
+            }[]
+                           },
+"admin_update_ticket":
+{ Args: { "p_assigned_to": string,"p_category": string,"p_priority": string,"p_status": string,"p_ticket": string }; Returns: undefined
                            },
 "ai_worker_heartbeat":
 { Args: { "p_configured": (string)[],"p_worker": string }; Returns: undefined
@@ -1979,6 +2100,9 @@ isOneToOne: false
               "can_consume": boolean,"category": string,"consumed": number,"description": string,"feature_key": string,"has_access": boolean,"is_unlimited": boolean,"limit_type": string,"limit_value": number,"name": string,"period_start": string,"release_status": string,"remaining": number,"requires_feature": string,"reserved": number,"resets_at": string,"sort_order": number,"state": string,"unit": string
             }[]
                            },
+"get_help":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_landing_page":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -2012,6 +2136,9 @@ isOneToOne: false
 "move_lead":
 { Args: { "p_lead": string,"p_reason": string,"p_stage": string }; Returns: undefined
                            },
+"open_ticket":
+{ Args: { "p_body": string,"p_category": string,"p_priority": string,"p_subject": string,"p_tenant": string }; Returns: Json
+                           },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -2020,6 +2147,9 @@ isOneToOne: false
                            },
 "quote_order":
 { Args: { "p_addon"?: string,"p_country"?: string,"p_coupon"?: string,"p_currency"?: string,"p_interval"?: string,"p_kind": string,"p_quantity"?: number,"p_state"?: string,"p_tenant": string,"p_user": string,"p_version"?: string }; Returns: Json
+                           },
+"rate_ticket":
+{ Args: { "p_note": string,"p_rating": string,"p_ticket": string }; Returns: undefined
                            },
 "record_ai_run":
 { Args: { "p_agent": string,"p_error": string,"p_input_tokens": number,"p_job": string,"p_latency_ms": number,"p_model": string,"p_output_tokens": number,"p_provider": string,"p_status": string,"p_task": string,"p_tenant": string }; Returns: undefined
@@ -2038,6 +2168,9 @@ isOneToOne: false
                            },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
+                           },
+"reply_to_ticket":
+{ Args: { "p_body": string,"p_ticket": string }; Returns: string
                            },
 "request_post":
 { Args: { "p_asset": string,"p_brand": string,"p_brief": Json,"p_captions": Json,"p_channels": (string)[],"p_design": string,"p_idempotency_key": string,"p_post": string,"p_scheduled_at": string,"p_tenant": string,"p_title": string }; Returns: string
@@ -2074,6 +2207,9 @@ isOneToOne: false
                            },
 "run_subscription_lifecycle":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"run_support":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_task_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -2128,6 +2264,9 @@ isOneToOne: false
                            },
 "set_task_status":
 { Args: { "p_status": string,"p_task": string }; Returns: undefined
+                           },
+"solve_ticket":
+{ Args: { "p_ticket": string }; Returns: undefined
                            },
 "start_trial":
 { Args: { "p_company": Json,"p_interval": string,"p_user": string,"p_version": string }; Returns: string

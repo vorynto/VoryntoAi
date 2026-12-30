@@ -18,6 +18,11 @@
 
 ## Accepted for now
 
+- Support reply targets count every hour, including nights and holidays.
+- A ticket shows its first 500 messages. Staff lists show 100 tickets for each view.
+- PDFs attached to tickets are not scanned for viruses. They always download, and never open inside the site.
+- Deleting a company leaves its ticket files in private storage, as with brand pictures.
+
 - While `APP_ENV` is not `production`, search engines are kept off the whole site, including landing pages that ask to be listed.
 - After a page goes offline, its pictures can stay in caches for up to an hour.
 - Page views are counted by a script, once per browser tab. Ad blockers lower the count, and someone could raise it on purpose, up to the hourly limit per connection.

@@ -51,3 +51,7 @@
 | D47 | What an automation does never starts another automation | Endless loops cannot happen | Rules cannot be chained |
 | D48 | An automation acts with the rights of whoever turned it on, checked at every step | It can never do more than that person could | It stops when they leave |
 | D49 | All notices go through one database function that applies each person's choices. Billing notices cannot be turned off | One place decides who is told what | None yet |
+| D50 | Support staff can read tickets without opening the company's workspace, and see nothing else there | People write tickets to us, and asking for access first would slow every answer | Customers may paste private details into a ticket |
+| D51 | Tickets work without an active subscription | People need help most when payment or access has gone wrong | Former customers can still write |
+| D52 | Reply targets are shown to staff only | A time shown to customers is a promise, and the owner has not made one | Customers don't know how long to expect |
+| D53 | Help articles are plain text with simple headings and lists | Nothing typed can become code on the public site | No pictures or links inside an article yet |

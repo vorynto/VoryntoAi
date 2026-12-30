@@ -21,9 +21,9 @@ async function prepare(e: ChangeEvent<HTMLInputElement>) {
   const input = e.currentTarget; const file = input.files?.[0]; input.setCustomValidity("");
   if (!file || file.size <= MAX_BYTES) return;
   input.setCustomValidity("Still preparing your picture. Try again in a moment."); // stops the form being sent too early
-  const smaller = await shrink(file).catch(() => null);
+  const smaller = file.type === "application/pdf" ? null : await shrink(file).catch(() => null);
   if (input.files?.[0] !== file) return; // another file was chosen meanwhile
-  if (!smaller) return input.setCustomValidity("That picture is too large. Choose one under 4 MB.");
+  if (!smaller) return input.setCustomValidity("That file is too large. Choose one under 4 MB.");
   const files = new DataTransfer(); files.items.add(smaller); input.files = files.files; input.setCustomValidity("");
 }
-export const ImageInput = (props: InputHTMLAttributes<HTMLInputElement>) => <input {...props} type="file" accept="image/png,image/jpeg,image/webp" className="file-field" onChange={prepare} />;
+export const ImageInput = ({ pdf, ...props }: InputHTMLAttributes<HTMLInputElement> & { pdf?: boolean }) => <input {...props} type="file" accept={`image/png,image/jpeg,image/webp${pdf ? ",application/pdf" : ""}`} className="file-field" onChange={prepare} />;

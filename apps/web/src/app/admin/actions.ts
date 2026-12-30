@@ -117,13 +117,15 @@ export async function setLeadStatus(_: ActionState, data: FormData): Promise<Act
   const { db } = await getStaff(); const { error } = await db.from("website_leads").update({ status: z.enum(["new", "contacted", "closed"]).parse(data.get("status")) }).eq("id", str(data, "id"));
   return error ? { error: errorMessage(error) } : done("/admin/leads", "Updated.");
 }
+const hours = z.coerce.number().int("Use whole hours.").min(1, "Use at least 1 hour.").max(240, "Use at most 240 hours.");
 const settings = {
   branding: z.object({ product_name: z.string().min(2, "Enter the product name.").max(40), primary: z.string().regex(/^#[0-9a-fA-F]{6}$/), secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/), support_email: z.union([z.literal(""), z.email("Check the support email.")]), sales_email: z.union([z.literal(""), z.email("Check the sales email.")]), phone: z.string().max(30), announcement: z.string().max(200) }),
   company: z.object({ legal_name: z.string().min(2, "Enter the legal name."), gstin: z.string().toUpperCase().regex(/^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z])?$/, "Check the GSTIN."), state: z.enum(STATES), address: z.string().max(400) }),
   billing: z.object({ tax_rate_bps: z.coerce.number().int().min(0).max(5000), grace_days: z.coerce.number().int().min(0).max(60), invoice_prefix: z.string().regex(/^[A-Z0-9]{2,6}$/, "Use 2 to 6 capital letters or numbers for the invoice prefix.") }),
+  support: z.object({ hours, urgent_hours: hours, priority_hours: hours, priority_urgent_hours: hours }),
 };
 export async function saveSetting(_: ActionState, data: FormData): Promise<ActionState> {
-  const { db } = await getStaff(); const key = z.enum(["branding", "company", "billing"]).parse(data.get("key")); const shape = settings[key];
+  const { db } = await getStaff(); const key = z.enum(["branding", "company", "billing", "support"]).parse(data.get("key")); const shape = settings[key];
   const r = shape.safeParse(Object.fromEntries(Object.keys(shape.shape).map((k) => [k, str(data, k)])));
   if (!r.success) return { error: r.error.issues[0]!.message };
   const { error } = await db.rpc("admin_save_setting", { p_key: key, p_value: r.data });

@@ -98,6 +98,17 @@ const messages: Record<string, string> = {
   AUTOMATION_OWNER: "Whoever turned this on no longer has the access this step needs. Someone with access can turn it on again.",
   AUTOMATION_STAGE: "The stage this step uses was removed. Choose another.",
   TOO_MANY_AUTOMATIONS: "A workspace can have 50 automations. Delete one you no longer use.",
+  SUPPORT_SUBJECT_REQUIRED: "Give it a short title, up to 160 characters.",
+  SUPPORT_MESSAGE_REQUIRED: "Write the message first.",
+  SUPPORT_MESSAGE_LONG: "That message is too long. Keep it under 8,000 characters.",
+  SUPPORT_TOO_MANY: "You’ve sent a lot of messages in the last hour. Try again a little later.",
+  SUPPORT_TOO_MANY_FILES: "A message can have three files.",
+  TOO_MANY_TICKETS: "Your company has 50 open tickets. Mark some as solved first.",
+  TICKET_CLOSED: "This ticket is closed. Open a new one.",
+  TICKET_NOT_RATEABLE: "You can rate a ticket once we’ve answered it and it’s solved.",
+  INVALID_TICKET: "That change can’t be saved. Refresh the page and try again.",
+  INVALID_SUPPORT_ASSIGNEE: "That person doesn’t handle support. Choose someone else.",
+  ARTICLE_REQUIRED: "Add a title, and some text before you publish it.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };

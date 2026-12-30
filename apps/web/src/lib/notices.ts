@@ -1,6 +1,6 @@
 import { date } from "./format";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
-export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"] } as const;
+export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;
 type Notice = { text: string; detail?: string; path: string };
@@ -17,6 +17,8 @@ const events: Record<string, (d: Data) => Notice> = {
   post_due: (d) => ({ text: `Time to post: ${s(d.title)}`, path: `modules/social/${s(d.post)}` }),
   automation_message: (d) => ({ text: s(d.message), detail: [d.name, `From the automation “${s(d.automation)}”`].filter(Boolean).join(". "), path: d.lead ? `modules/crm/${s(d.lead)}` : "tasks" }),
   automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),
+  support_reply: (d) => ({ text: `New reply: ${s(d.subject)}`, detail: "From our support team", path: `support/${s(d.ticket)}` }),
+  support_solved: (d) => ({ text: `Solved: ${s(d.subject)}`, detail: "Reply within a week if it isn’t.", path: `support/${s(d.ticket)}` }),
   welcome: () => ({ text: "Your workspace is ready", path: "onboarding" }),
   payment_received: () => ({ text: "Payment received", detail: "The invoice is in Billing.", path: "billing" }),
   payment_due: () => ({ text: "Your subscription is due for renewal", path: "billing" }),
