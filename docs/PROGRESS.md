@@ -10,7 +10,7 @@
 
 **Not built:** a drag-and-drop canvas, branches, approvals inside an automation, webhooks to other systems, and WhatsApp, email or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
 
-**Not yet on the hosted database.** Two migrations wait for the owner's approval: `20270104000100_tasks_and_notifications` and `20270105000100_automations`. Until then the new pages show an error online and the five-minute job reports a failure. Everything else keeps working.
+**On the hosted database** since 30 December 2026. All fifteen migrations match the tested local copy.
 
 ## 29 December 2026: Advanced Analytics (beta)
 
