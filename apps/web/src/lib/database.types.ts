@@ -2181,6 +2181,122 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"whatsapp_chats": {
+                  Row: {
+                    "assigned_to": string | null,"brand_id": string,"contact_id": string | null,"created_at": string,"draft": string,"draft_facts": (string)[],"id": string,"introduced_at": string | null,"last_at": string,"last_in_at": string | null,"last_in_id": number | null,"last_out_at": string | null,"last_text": string,"lead_id": string | null,"mode": string | null,"name": string,"needs_person": boolean,"number_id": string,"opted_out_at": string | null,"phone": string | null,"reason": string,"status": string,"tags": (string)[],"tenant_id": string,"updated_at": string,"waiting": boolean,"window_start": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"brand_id": string,"contact_id"?: string | null,"created_at"?: string,"draft"?: string,"draft_facts"?: (string)[],"id"?: string,"introduced_at"?: string | null,"last_at"?: string,"last_in_at"?: string | null,"last_in_id"?: number | null,"last_out_at"?: string | null,"last_text"?: string,"lead_id"?: string | null,"mode"?: string | null,"name"?: string,"needs_person"?: boolean,"number_id": string,"opted_out_at"?: string | null,"phone"?: string | null,"reason"?: string,"status"?: string,"tags"?: (string)[],"tenant_id": string,"updated_at"?: string,"waiting"?: boolean,"window_start"?: string | null
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"brand_id"?: string,"contact_id"?: string | null,"created_at"?: string,"draft"?: string,"draft_facts"?: (string)[],"id"?: string,"introduced_at"?: string | null,"last_at"?: string,"last_in_at"?: string | null,"last_in_id"?: number | null,"last_out_at"?: string | null,"last_text"?: string,"lead_id"?: string | null,"mode"?: string | null,"name"?: string,"needs_person"?: boolean,"number_id"?: string,"opted_out_at"?: string | null,"phone"?: string | null,"reason"?: string,"status"?: string,"tags"?: (string)[],"tenant_id"?: string,"updated_at"?: string,"waiting"?: boolean,"window_start"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_chats_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_chats_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "whatsapp_chats_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_chats_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "whatsapp_chats_tenant_id_number_id_fkey"
+      columns: ["tenant_id","number_id"]
+isOneToOne: false
+      referencedRelation: "whatsapp_numbers"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"whatsapp_messages": {
+                  Row: {
+                    "attempts": number,"author": string,"body": string,"chat_id": string,"client_key": string | null,"created_at": string,"error": string | null,"fact_ids": (string)[],"id": number,"kind": string,"provider_id": string | null,"send_after": string,"sent_at": string | null,"status": string,"tenant_id": string,"user_id": string | null,"with_ai": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"author": string,"body"?: string,"chat_id": string,"client_key"?: string | null,"created_at"?: string,"error"?: string | null,"fact_ids"?: (string)[],"id"?: never,"kind"?: string,"provider_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status": string,"tenant_id": string,"user_id"?: string | null,"with_ai"?: boolean
+                  }
+                  Update: {
+                    "attempts"?: number,"author"?: string,"body"?: string,"chat_id"?: string,"client_key"?: string | null,"created_at"?: string,"error"?: string | null,"fact_ids"?: (string)[],"id"?: never,"kind"?: string,"provider_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"user_id"?: string | null,"with_ai"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_messages_tenant_id_chat_id_fkey"
+      columns: ["tenant_id","chat_id"]
+isOneToOne: false
+      referencedRelation: "whatsapp_chats"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "whatsapp_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whatsapp_numbers": {
+                  Row: {
+                    "brand_id": string,"created_at": string,"handover": string,"id": string,"intro": string,"kind": string,"make_leads": boolean,"mode": string,"name": string,"phone": string,"phone_number_id": string | null,"status": string,"tenant_id": string,"updated_at": string,"waba_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"created_at"?: string,"handover"?: string,"id"?: string,"intro"?: string,"kind": string,"make_leads"?: boolean,"mode"?: string,"name": string,"phone"?: string,"phone_number_id"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string,"waba_id"?: string | null
+                  }
+                  Update: {
+                    "brand_id"?: string,"created_at"?: string,"handover"?: string,"id"?: string,"intro"?: string,"kind"?: string,"make_leads"?: boolean,"mode"?: string,"name"?: string,"phone"?: string,"phone_number_id"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"waba_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_numbers_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "whatsapp_numbers_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whatsapp_quick_replies": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"tenant_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"tenant_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_quick_replies_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -2189,6 +2305,9 @@ isOneToOne: false
           Functions: {
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
+                           },
+"add_chat_note":
+{ Args: { "p_body": string,"p_chat": string }; Returns: undefined
                            },
 "add_site":
 { Args: { "p_brand": string,"p_confirmed": boolean,"p_tenant": string,"p_url": string }; Returns: string
@@ -2204,6 +2323,9 @@ isOneToOne: false
                            },
 "admin_clear_override":
 { Args: { "p_feature": string,"p_tenant": string }; Returns: undefined
+                           },
+"admin_connect_whatsapp":
+{ Args: { "p_brand": string,"p_name": string,"p_phone": string,"p_phone_number_id": string,"p_tenant": string,"p_waba_id": string }; Returns: string
                            },
 "admin_create_company":
 { Args: { "p_amount": number,"p_company": Json,"p_ends_at": string,"p_interval": string,"p_mode": string,"p_note"?: string,"p_owner_email": string,"p_plan_version": string }; Returns: string
@@ -2267,6 +2389,9 @@ isOneToOne: false
 "archive_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"assign_chat":
+{ Args: { "p_chat": string,"p_user": string }; Returns: undefined
+                           },
 "assign_lead":
 { Args: { "p_lead": string,"p_user": string }; Returns: undefined
                            },
@@ -2300,11 +2425,20 @@ isOneToOne: false
 "claim_ai_job":
 { Args: { "p_lease_seconds": number,"p_worker": string }; Returns: Json
                            },
+"claim_whatsapp_message":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "clear_scheduled_change":
 { Args: { "p_tenant": string }; Returns: undefined
                            },
+"close_chat":
+{ Args: { "p_chat": string,"p_closed": boolean }; Returns: undefined
+                           },
 "comment_on_task":
 { Args: { "p_body": string,"p_task": string }; Returns: undefined
+                           },
+"complete_chat_job":
+{ Args: { "p_action": string,"p_facts": (string)[],"p_job": string,"p_made_with": string,"p_text": string,"p_token": string }; Returns: boolean
                            },
 "complete_command_job":
 { Args: { "p_elsewhere": (string)[],"p_job": string,"p_made_with": string,"p_reply": string,"p_steps": Json,"p_token": string }; Returns: boolean
@@ -2382,6 +2516,9 @@ isOneToOne: false
 "delete_calendar_entry":
 { Args: { "p_entry": string }; Returns: undefined
                            },
+"delete_chat":
+{ Args: { "p_chat": string }; Returns: undefined
+                           },
 "delete_fact":
 { Args: { "p_fact": string }; Returns: undefined
                            },
@@ -2393,6 +2530,9 @@ isOneToOne: false
                            },
 "delete_media_folder":
 { Args: { "p_folder": string }; Returns: undefined
+                           },
+"delete_quick_reply":
+{ Args: { "p_reply": string,"p_tenant": string }; Returns: undefined
                            },
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
@@ -2420,6 +2560,9 @@ isOneToOne: false
                            },
 "finish_asset":
 { Args: { "p_asset": string,"p_hash": string }; Returns: boolean
+                           },
+"finish_whatsapp_message":
+{ Args: { "p_error": string,"p_message": number,"p_provider_id": string,"p_retry": boolean }; Returns: undefined
                            },
 "get_ai_status":
 { Args: { "p_tenant": string }; Returns: Json
@@ -2459,6 +2602,9 @@ isOneToOne: false
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
                            },
+"make_chat_lead":
+{ Args: { "p_chat": string }; Returns: string
+                           },
 "make_site_task":
 { Args: { "p_code": string,"p_details": string,"p_site": string,"p_title": string }; Returns: string
                            },
@@ -2485,6 +2631,9 @@ isOneToOne: false
                            },
 "rate_ticket":
 { Args: { "p_note": string,"p_rating": string,"p_ticket": string }; Returns: undefined
+                           },
+"receive_whatsapp":
+{ Args: { "p_at": string,"p_body": string,"p_contact": string,"p_id": string,"p_kind": string,"p_name": string,"p_phone": string,"p_phone_number_id": string }; Returns: boolean
                            },
 "record_ai_run":
 { Args: { "p_agent": string,"p_error": string,"p_input_tokens": number,"p_job": string,"p_latency_ms": number,"p_model": string,"p_output_tokens": number,"p_provider": string,"p_status": string,"p_task": string,"p_tenant": string }; Returns: undefined
@@ -2570,6 +2719,9 @@ isOneToOne: false
 "save_calendar_entry":
 { Args: { "p_brand": string,"p_entry": string,"p_from": string,"p_kind": string,"p_notes": string,"p_tenant": string,"p_title": string,"p_to": string }; Returns: string
                            },
+"save_chat_tags":
+{ Args: { "p_chat": string,"p_tags": (string)[] }; Returns: undefined
+                           },
 "save_command_step":
 { Args: { "p_details": Json,"p_step": string,"p_title": string,"p_version": number }; Returns: undefined
                            },
@@ -2597,6 +2749,9 @@ isOneToOne: false
 "save_post":
 { Args: { "p_asset": string,"p_captions": Json,"p_design": string,"p_expected": string,"p_post": string,"p_title": string }; Returns: string
                            },
+"save_quick_reply":
+{ Args: { "p_body": string,"p_reply": string,"p_tenant": string,"p_title": string }; Returns: string
+                           },
 "save_role":
 { Args: { "p_name": string,"p_permissions": (string)[],"p_role": string,"p_tenant": string }; Returns: string
                            },
@@ -2605,6 +2760,9 @@ isOneToOne: false
                            },
 "save_task":
 { Args: { "p_assign_to": string,"p_brand": string,"p_details": string,"p_due": string,"p_lead": string,"p_priority": string,"p_repeats": string,"p_task": string,"p_tenant": string,"p_title": string,"p_version": number }; Returns: string
+                           },
+"save_whatsapp_number":
+{ Args: { "p_handover": string,"p_intro": string,"p_make_leads": boolean,"p_mode": string,"p_name": string,"p_number": string,"p_on": boolean }; Returns: undefined
                            },
 "schedule_plan_change":
 { Args: { "p_interval": string,"p_tenant": string,"p_version": string }; Returns: undefined
@@ -2617,11 +2775,17 @@ isOneToOne: false
               "detail": string,"id": string,"kind": string,"title": string
             }[]
                            },
+"send_chat_reply":
+{ Args: { "p_body": string,"p_chat": string,"p_key": string,"p_seen": number,"p_with_ai": boolean }; Returns: number
+                           },
 "set_ai_settings":
 { Args: { "p_allow_external": boolean,"p_tenant": string }; Returns: undefined
                            },
 "set_cancel_at_period_end":
 { Args: { "p_cancel": boolean,"p_tenant": string }; Returns: undefined
+                           },
+"set_chat_mode":
+{ Args: { "p_chat": string,"p_mode": string }; Returns: undefined
                            },
 "set_lead_follow_up":
 { Args: { "p_at": string,"p_lead": string,"p_note": string }; Returns: undefined
@@ -2640,6 +2804,9 @@ isOneToOne: false
                            },
 "start_trial":
 { Args: { "p_company": Json,"p_interval": string,"p_user": string,"p_version": string }; Returns: string
+                           },
+"start_whatsapp_practice":
+{ Args: { "p_brand": string,"p_tenant": string }; Returns: string
                            },
 "submit_design":
 { Args: { "p_design": string,"p_note": string,"p_version": string }; Returns: string
@@ -2673,6 +2840,12 @@ isOneToOne: false
                            },
 "update_member":
 { Args: { "p_brand_ids"?: (string)[],"p_membership": string,"p_role": string,"p_status": string,"p_tenant": string }; Returns: undefined
+                           },
+"whatsapp_delivery":
+{ Args: { "p_error": string,"p_id": string,"p_status": string }; Returns: boolean
+                           },
+"write_as_customer":
+{ Args: { "p_chat": string,"p_name": string,"p_number": string,"p_text": string }; Returns: string
                            }
           }
           Enums: {

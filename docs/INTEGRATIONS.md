@@ -11,7 +11,7 @@
 | Meta Ads | Planned | Business verification and app review |
 | Google Ads | Planned | Developer token |
 | Search Console, Analytics, Business Profile | Planned | OAuth verification |
-| WhatsApp Business Platform | Planned | Business verification, number, approved templates |
+| WhatsApp Business Platform | Written from Meta’s documentation, tested against a stand-in, never run with Meta | [Steps](#whatsapp) |
 | LinkedIn and X publishing | Not built. People post by hand | [Steps](#social-publishing) |
 | YouTube | Planned | App review |
 | Telephony (Exotel, Twilio, Plivo) | Planned | Account and Indian calling compliance |
@@ -39,9 +39,25 @@ Nothing below has been tested. Platforms rename permissions, so check their curr
 
 Working now: enquiry forms, CSV import and adding by hand. Nothing else is connected.
 
-**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **Google lead forms** send leads to a webhook address with a key. **WhatsApp** needs a WhatsApp Business Platform number. Each should end in the same database steps as `submit_lead_form`, so duplicates, turns, the allowance and emails behave the same.
+**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **Google lead forms** send leads to a webhook address with a key. **WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp). The other two should end in the same database steps as `submit_lead_form`, so duplicates, turns, the allowance and emails behave the same.
 
 Until then, use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
+
+## WhatsApp
+
+Practice chats need none of this. For a real number:
+
+1. In Meta Business settings, verify the business. Create an app with WhatsApp added, and a WhatsApp Business account. Add a payment method there, because Meta charges for some messages.
+2. Add and verify the phone number. It can't also be used in the ordinary WhatsApp app unless Meta offers that for it.
+3. Create a system user with `whatsapp_business_messaging` and `whatsapp_business_management`, and a token for it. Set it as `WHATSAPP_TOKEN` for the worker, and restart the worker. On Vercel, the site and worker share their variables.
+4. Set `WHATSAPP_APP_SECRET` (the app's secret) and `WHATSAPP_VERIFY_TOKEN` (any long random text) for the site.
+5. In the Meta app, set the webhook address to `https://ai.vorynto.com/api/whatsapp` with the same verify token, and subscribe to `messages`.
+6. In Super Admin, open the company, open support access, and use **Connect a WhatsApp number** with the two ids from WhatsApp Manager.
+7. Write to the number from your own phone. Check that the chat appears, a reply arrives, STOP works, and delivery shows. Then update the table above, and set `whatsapp_numbers` and `whatsapp_conversations` to beta in Super Admin settings.
+
+The worker calls version 27.0 of Meta's API. Meta retires old versions, so check it once a year. Customers can hide their phone number. They are then known by Meta's own id.
+
+Still to build: templates and their approval, media, and companies connecting their own number (Embedded Signup, which needs Meta's app review).
 
 ## AI providers
 

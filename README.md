@@ -2,7 +2,7 @@
 
 A multi-tenant digital marketing platform by Vorynto Pvt. Ltd. Companies sign up, choose a plan, pay, and get a private workspace. Staff run the business from a Super Admin portal.
 
-The commercial foundation, AI Command Center (beta), AI Poster Design (beta), Social Media (beta, posted by hand) and Lead Management (beta) work. The other marketing modules are not built yet, and the product says so wherever they appear. See [docs/PROGRESS.md](docs/PROGRESS.md).
+The commercial foundation, AI Command Center (beta), WhatsApp practice chats (beta), AI Poster Design (beta), Social Media (beta, posted by hand) and Lead Management (beta) work. The other marketing modules are not built yet, and the product says so wherever they appear. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Run it
 

@@ -34,6 +34,10 @@ export async function createCompany(_: ActionState, data: FormData): Promise<Act
   if (error) return { error: errorMessage(error) };
   after(() => dispatchEmails()); revalidatePath("/admin", "layout"); redirect(`/admin/companies/${id}`);
 }
+export async function connectWhatsApp(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_connect_whatsapp", { p_tenant: str(data, "tenant"), p_brand: str(data, "brand"), p_name: str(data, "name"), p_phone: str(data, "phone"), p_phone_number_id: str(data, "phone_number_id"), p_waba_id: str(data, "waba_id") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Connected. The company can now choose who answers.");
+}
 export async function assignSubscription(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const s = subscriptionInput(data); if ("error" in s) return s;
   const { error } = await db.rpc("admin_assign_subscription", { p_tenant: str(data, "tenant"), p_plan_version: s.value.version, p_interval: s.value.interval, p_mode: s.value.mode, p_amount: s.value.amount as number, p_ends_at: s.value.end, p_note: str(data, "note") });

@@ -36,7 +36,7 @@ describe("facts", () => {
     const id = await fact(s, "x", "y"); expect(await as(writer.id, (q) => q("select title from knowledge_facts where id=$1", [id]))).toHaveLength(1); await expect(as(writer.id, (q) => q("select delete_fact($1)", [id]))).rejects.toThrow(/FORBIDDEN/);
     await expect(fact(s, " ", "y")).rejects.toThrow(/INVALID_FACT/); await sql("update knowledge_facts set checked_at = now() - interval '1 year' where id=$1", [id]);
     await as(s.user, (q) => q("select confirm_fact($1)", [id])); expect(await one("select checked_at > now() - interval '1 minute' from knowledge_facts where id=$1", [id])).toBe(true);
-    await sql("insert into entitlement_overrides (tenant_id, feature_key, is_enabled, reason) values ($1,'module.command_center',false,'test')", [s.tenant]); await expect(fact(s, "z", "y")).rejects.toThrow(/FEATURE_LOCKED/); await expect(request(s)).rejects.toThrow(/FORBIDDEN/);
+    await sql("insert into entitlement_overrides (tenant_id, feature_key, is_enabled, reason) values ($1,'module.command_center',false,'test'), ($1,'module.whatsapp',false,'test')", [s.tenant]); await expect(fact(s, "z", "y")).rejects.toThrow(/FEATURE_LOCKED/); await expect(request(s)).rejects.toThrow(/FORBIDDEN/);
   });
   it("someone limited to one brand can't see or change another brand's facts", async () => {
     const s = await desk(), other = await addBrand(s.user, s.tenant, "Second"); const manager = await addMember(s.tenant, s.user, "marketing_manager", [s.brand]); const id = await fact(s, "Hidden", "y", other);

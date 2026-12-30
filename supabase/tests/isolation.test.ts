@@ -4,7 +4,7 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string, taskB: string, autoB: string, ticketB: string, siteB: string, checkB: string, entryB: string, folderB: string, fileB: string, factB: string, commandB: string, stepB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string, taskB: string, autoB: string, ticketB: string, siteB: string, checkB: string, entryB: string, folderB: string, fileB: string, factB: string, commandB: string, stepB: string, chatB: string, waB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
@@ -43,8 +43,10 @@ describe("tenant isolation", () => {
     commandB = (await as(b.owner.id, (q) => q("select request_command($1,$2,'Private request','iso-command-1') id", [b.tenant, brandB])))[0]!.id;
     await sql("update ai_jobs set status='running', lock_token=$1 where entity_id=$1", [commandB]); await sql("select complete_command_job(id,lock_token,'','[{\"kind\":\"task\",\"title\":\"Private step\",\"details\":{}}]','{}','rules') from ai_jobs where entity_id=$1", [commandB]);
     stepB = await one("select id from command_steps where command_id=$1", [commandB]);
+    waB = (await as(b.owner.id, (q) => q("select start_whatsapp_practice($1,$2) id", [b.tenant, brandB])))[0]!.id; chatB = (await as(b.owner.id, (q) => q("select write_as_customer($1,null,'Private customer','Private words') id", [waB])))[0]!.id;
+    await as(b.owner.id, (q) => q("select save_quick_reply($1,null,'Private','Private')", [b.tenant]));
     // The sweep proves nothing about a table with no rows in it.
-    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders", "knowledge_facts", "commands", "command_steps"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
+    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders", "knowledge_facts", "commands", "command_steps", "whatsapp_numbers", "whatsapp_chats", "whatsapp_messages", "whatsapp_quick_replies"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
   });
 
   it("every public table has RLS enabled", async () => {
@@ -86,7 +88,7 @@ describe("tenant isolation", () => {
     await expect(task(b.tenant, null, null, null, null)).rejects.toThrow(/FORBIDDEN/); await expect(task(a.tenant, taskB, null, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, brandB, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, ownBrand, b.owner.id, null)).rejects.toThrow(/INVALID_TASK_ASSIGNEE/); await expect(task(a.tenant, null, null, null, leadB)).rejects.toThrow(/NOT_FOUND/);
     await as(a.owner.id, (q) => q("select mark_notifications_read($1,null)", [b.tenant])); expect(await one("select count(*) from notifications where tenant_id=$1 and read_at is not null", [b.tenant])).toBe(0); await expect(as(a.owner.id, (q) => q("select save_notification_settings($1,'[]')", [b.tenant]))).rejects.toThrow(/FORBIDDEN/);
     for (const c of ["turn_on_automation($1,1)", "turn_off_automation($1)", "delete_automation($1)", "test_automation($1,null)", "restore_automation($1,$1)"]) await expect(as(a.owner.id, (q) => q(`select ${c}`, [autoB])), c).rejects.toThrow(/NOT_FOUND/);
-    for (const [call, id] of [["confirm_fact($1)", factB], ["delete_fact($1)", factB], ["run_command($1,1)", commandB], ["cancel_command($1)", commandB], ["save_command_step($1,1,'x','{}')", stepB], ["skip_command_step($1,1,true)", stepB]] as const)
+    for (const [call, id] of [["confirm_fact($1)", factB], ["delete_fact($1)", factB], ["run_command($1,1)", commandB], ["cancel_command($1)", commandB], ["save_command_step($1,1,'x','{}')", stepB], ["skip_command_step($1,1,true)", stepB], ["send_chat_reply($1,'x',1,false,'k')", chatB], ["add_chat_note($1,'x')", chatB], ["set_chat_mode($1,'ai')", chatB], ["assign_chat($1,null)", chatB], ["close_chat($1,true)", chatB], ["save_chat_tags($1,'{}')", chatB], ["make_chat_lead($1)", chatB], ["delete_chat($1)", chatB], ["save_whatsapp_number($1,'x',true,'ai','i','h',true)", waB], ["write_as_customer($1,null,'x','x')", waB]] as const)
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [id])), call).rejects.toThrow(/NOT_FOUND/);
     for (const [tenant, fact, brand] of [[b.tenant, null, null], [b.tenant, factB, brandB], [a.tenant, factB, null], [a.tenant, null, brandB]]) await expect(as(a.owner.id, (q) => q("select save_fact($1,$2,$3,'other','x','y','')", [tenant, fact, brand]))).rejects.toThrow(/FORBIDDEN|NOT_FOUND/);
     for (const tenant of [a.tenant, b.tenant]) await expect(as(a.owner.id, (q) => q("select request_command($1,$2,'Take it over','iso-command-2')", [tenant, brandB]))).rejects.toThrow(/FORBIDDEN|BRAND_NOT_ACTIVE/);
@@ -115,7 +117,7 @@ describe("tenant isolation", () => {
   });
 
   it("anonymous visitors see no tables", async () => {
-    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "help_articles", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders", "knowledge_facts", "commands", "command_steps"])
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "help_articles", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders", "knowledge_facts", "commands", "command_steps", "whatsapp_numbers", "whatsapp_chats", "whatsapp_messages", "whatsapp_quick_replies"])
       await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
   });
 

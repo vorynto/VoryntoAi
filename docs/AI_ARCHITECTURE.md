@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster and caption writing, a planner (the Command Center) and saved facts are built. The other agents, document upload and autopilot are planned.
+Poster and caption writing, a planner (the Command Center), the WhatsApp assistant and saved facts are built. The other agents, document upload and autopilot are planned.
 
 ## Posters, as built
 
@@ -36,6 +36,15 @@ Shared code: `apps/worker/src/ask.ts` tries the providers, `packages/poster/src/
 - **What a model can do.** Return a list from five fixed kinds of step, a short answer, and the names of things it can't plan. It has no tools.
 - **What is checked.** Printed details must appear word for word in the request or facts. Sentences with new numbers, links or strong claims are removed. Dates must be real and within a year. Kinds this person can't use become an explanation.
 - **Approval.** `run_command` takes the plan's version, so only what was on the screen runs. Each step goes through `request_poster`, `request_post`, `save_task`, `save_calendar_entry` or `request_site_check`, which repeat every check. Drafts still need their own approval.
+
+## WhatsApp assistant, as built
+
+A customer's message waits three seconds, so several quick ones share a reply. It holds one AI credit and queues a `whatsapp.reply` job, which goes ahead of other work and is given up after ten minutes.
+
+- **What a model sees.** The last 12 text messages, matching facts and the brand guide. Not the customer's name or number, except where they typed it themselves.
+- **What it may return.** Answer, hello, thanks or person, with the numbers of the facts it used and whether it is sure. Hello and thanks use our fixed texts.
+- **What is checked.** An answer needs a fact, and every number, link and strong claim must be in the facts it named. The database checks again that the facts belong to the company and brand.
+- **When it stops.** The reply is dropped if the customer has written again or a person has answered. A failure, a doubt or a missing credit hands the chat to a person.
 
 ## Whole-platform design (planned)
 

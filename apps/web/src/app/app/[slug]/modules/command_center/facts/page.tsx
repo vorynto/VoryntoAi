@@ -22,14 +22,14 @@ function FactForm({ slug, brands, fact }: { slug: string; brands: { id: string; 
   );
 }
 export default async function Facts({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; page?: string }> }) {
-  const { slug } = await params; const w = await getWorkspace(slug); const f = w.feature("module.command_center"); if (!f?.has_access || f.release_status === "in_development") notFound();
+  const { slug } = await params; const w = await getWorkspace(slug); const usable = (k: string) => { const f = w.feature(k); return Boolean(f?.has_access && f.release_status !== "in_development"); }, command = usable("module.command_center"); if (!command && !usable("module.whatsapp")) notFound();
   const s = await searchParams; const q = (s.q ?? "").trim().slice(0, 100), page = Math.min(100, Math.max(1, Number(s.page) || 1)); const base = `/app/${slug}/modules/command_center`, edit = w.can("brands.edit");
   let find = w.db.from("knowledge_facts").select("id, kind, title, body, source, brand_id, checked_at, brands(name)", { count: "exact" }).eq("tenant_id", w.tenant.id); if (q) find = find.textSearch("words", q, { type: "websearch", config: "english" });
   const [{ data, count, error }, brands] = await Promise.all([find.order("title").range((page - 1) * PAGE, page * PAGE - 1), activeBrands(w)]); if (error && error.code !== "PGRST103") throw new Error(error.message);
   const link = (n: number) => `${base}/facts?${new URLSearchParams({ ...(q ? { q } : {}), page: String(n) })}`;
   return (
-    <><p className="mb-3 text-sm"><Link href={base} className="text-link underline">AI Command Center</Link></p>
-      <PageHeader title="Facts about your business" description="Products, prices, policies and answers to common questions. When you ask for work, the ones that match your words are used." />
+    <><p className="mb-3 text-sm"><Link href={command ? base : `/app/${slug}/modules/whatsapp`} className="text-link underline">{command ? "AI Command Center" : "AI WhatsApp Chatbot"}</Link></p>
+      <PageHeader title="Facts about your business" description="Products, prices, policies and answers to common questions. The AI Command Center and the WhatsApp assistant use the ones that match." />
       <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
           <form className="flex gap-2" role="search"><label htmlFor="facts-q" className="sr-only">Find a fact</label><input id="facts-q" type="search" name="q" defaultValue={q} maxLength={100} placeholder="Find a fact" className="field" /><Button type="submit" variant="secondary">Find</Button></form>

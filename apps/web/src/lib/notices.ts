@@ -1,6 +1,6 @@
 import { date } from "./format";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
-export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"] } as const;
+export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;
 type Notice = { text: string; detail?: string; path: string };
@@ -19,6 +19,9 @@ const events: Record<string, (d: Data) => Notice> = {
   automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),
   support_reply: (d) => ({ text: `New reply: ${s(d.subject)}`, detail: "From our support team", path: `support/${s(d.ticket)}` }),
   support_solved: (d) => ({ text: `Solved: ${s(d.subject)}`, detail: "Reply within a week if it isn’t.", path: `support/${s(d.ticket)}` }),
+  chat_new: (d) => ({ text: `${d.practice ? "Practice: " : ""}${s(d.customer)} wrote on WhatsApp`, path: `modules/whatsapp/${s(d.chat)}` }),
+  chat_needs_person: (d) => ({ text: `${d.practice ? "Practice: " : ""}${s(d.customer)} is waiting for a person`, detail: "On WhatsApp", path: `modules/whatsapp/${s(d.chat)}` }),
+  chat_assigned: (d) => ({ text: `The chat with ${s(d.customer)} is now yours`, path: `modules/whatsapp/${s(d.chat)}` }),
   welcome: () => ({ text: "Your workspace is ready", path: "onboarding" }),
   payment_received: () => ({ text: "Payment received", detail: "The invoice is in Billing.", path: "billing" }),
   payment_due: () => ({ text: "Your subscription is due for renewal", path: "billing" }),

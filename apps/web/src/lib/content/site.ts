@@ -9,7 +9,7 @@ export const agents: [string, string, string?][] = [
   ["Google Ads Specialist", "Reviews search terms, copy and bids", "module.google_ads"],
   ["SEO Specialist", "Audits the site and ranks the fixes", "module.seo"],
   ["Lead Manager", "Assigns enquiries and reminds you to follow up", "module.crm"],
-  ["WhatsApp Assistant", "Answers customers from your documents", "module.whatsapp"],
+  ["WhatsApp Assistant", "Answers customers from your saved facts", "module.whatsapp"],
   ["Voice Assistant", "Takes calls and books appointments", "module.voice"],
   ["Email Marketer", "Writes and schedules sequences", "module.email"],
   ["Analyst", "Explains what changed and why", "module.analytics"],

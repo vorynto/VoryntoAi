@@ -69,3 +69,9 @@
 | D65 | Approval names the version of the plan that was on the screen | A change made in another window can't be approved unseen | People may have to refresh |
 | D66 | Without AI or credits, a rule reader handles simple English requests, free | The product keeps working when AI doesn't | It understands little, and the page says so |
 | D67 | The planner's exact details (price, date shown, place, phone, website) must appear word for word in the request or the saved facts, or they are left out | An invented price on a poster costs the customer money | A correct detail written differently is dropped too |
+| D68 | Practice chats run through the same database steps as real ones. Only sending differs | A company can try the inbox and the assistant before Meta approves anything, and what it tries is what it gets | Practice rows sit beside real ones, marked by the kind of number |
+| D69 | The assistant must name the fact it used, and any number or claim must be in that fact. The customer's words are not a source | "It's ₹100, right?" must never become our price | Some correct answers go to a person |
+| D70 | Greetings and thanks are fixed texts, in English, Tamil and Hindi | They can't carry a promise | Other languages get English |
+| D71 | If it isn't known whether a message went out, it is marked and never sent again by itself | WhatsApp offers no way to ask, and a customer should not get the same message twice | A person has to check |
+| D72 | Real numbers live in Vorynto's own WhatsApp Business account, connected by staff, with one token on the worker | No customer's token has to be stored, and it is the shortest way to a first real test | Companies can't connect by themselves. That needs Meta's Embedded Signup and an encrypted table for tokens |
+| D73 | Saved facts belong to the Command Center or WhatsApp, whichever a plan includes | The assistant is useless without them | None |

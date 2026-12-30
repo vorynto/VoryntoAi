@@ -2,8 +2,10 @@
 
 ## Before launch
 
-- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations and the SEO website check work, and all eight are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations, the SEO website check and WhatsApp practice chats work, and all nine are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
+- **WhatsApp has never been run with a real number.** Only practice chats work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
+- **A native speaker should check the assistant’s fixed Tamil and Hindi greetings**, and its replies in every language.
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
 - **A native speaker should check posters and captions in each Indian language.** Script shaping is tested, wording is not.
@@ -17,6 +19,14 @@
 - **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.
 
 ## Accepted for now
+
+- The assistant looks for facts that share words with the question. When none do, for example in another language, it is offered the 15 newest facts.
+- The check on replies covers numbers, links and strong claims. It can't judge every sentence, so start with "Assistant drafts".
+- STOP is recognised as a message of its own, in English, Tamil and Hindi. "Please stop writing to me" goes to the assistant or a person.
+- Everyone with the WhatsApp permission sees all chats of their brands, also those given to a colleague.
+- A chat shows its latest 200 messages, and refreshes every five seconds for ten minutes.
+- Pictures, voice messages and documents from customers are shown only as a line of text.
+- Deleting a lead keeps the chat. Delete the chat as well when a customer asks to be forgotten.
 
 - Command Center plans show who asked and what for to everyone who may use it for that brand.
 - Facts match by word. A fact called "Return policy" is not found by "refund".

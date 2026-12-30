@@ -1,5 +1,21 @@
 # Progress
 
+## 30 December 2026: AI WhatsApp Chatbot (beta, practice chats only)
+
+**Built and tested:**
+- **Shared inbox:** customer chats in one place, with who is waiting, handing a chat to someone, tags, private notes, quick replies, closing and deleting.
+- **Practice chats:** someone on the team writes as the customer. Nothing is sent to WhatsApp. This works today without any outside account.
+- **Three ways to answer:** people only, the assistant drafts and a person sends, or the assistant answers by itself.
+- **The assistant uses saved facts only.** Any number, link or strong claim must be in the fact it names. If not, or if it is unsure, the chat goes to a person, and the customer is told. It says it is automated, and stops when a person replies.
+- **WhatsApp's rules:** STOP ends all messages. Replies are possible for 24 hours after the customer's last message.
+- **For real numbers, written but never run with Meta:** receiving signed messages, sending, delivery news, new customers becoming leads, counting conversations. Staff connect a number in Super Admin. Tried only with a stand-in for Meta on a test machine.
+
+**Not proven yet:** a real WhatsApp number, and replies from a real AI model. See [the steps](INTEGRATIONS.md#whatsapp).
+
+**Not built:** approved message templates, so nobody can be written to after 24 hours. Opening pictures and voice messages, booking appointments, automatic follow-ups, chat reports, and companies connecting their own number.
+
+**Not on the hosted database yet.** It needs the owner's yes. Until then the live site shows the module as in development.
+
 ## 30 December 2026: AI Command Center (beta)
 
 **Built and tested:**

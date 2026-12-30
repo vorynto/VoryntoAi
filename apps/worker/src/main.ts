@@ -10,8 +10,10 @@ import { fetcher } from "./net.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
+import { writeReply, type ChatJob } from "./reply.ts";
 import { runSchedule } from "./schedule.ts";
 import { BOT, checkSite, SiteError, type SiteJob } from "./site.ts";
+import { sendWhatsApp, type Outgoing } from "./whatsapp.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
 const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SECRET_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -30,7 +32,7 @@ async function load(path: string) {
   if (error || !data) throw new Error("asset_unavailable");
   return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -46,6 +48,10 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
   if (job.kind === "command.plan") {
     const p = await planCommand(job, { providers, log: record(job, "orchestrator", "command.plan") });
     return { kept: await rpc("complete_command_job", { ...lock, p_reply: p.reply, p_steps: p.steps, p_elsewhere: p.elsewhere, p_made_with: p.made_with }), made_with: p.made_with };
+  }
+  if (job.kind === "whatsapp.reply") {
+    const r = await writeReply(job, { providers, log: record(job, "whatsapp_assistant", "whatsapp.reply") });
+    return { kept: await rpc("complete_chat_job", { ...lock, p_action: r.action, p_text: r.text, p_facts: r.facts, p_made_with: r.made_with }), made_with: r.made_with };
   }
   if (job.kind !== "poster.generate") throw new Error("unknown job kind"); // the database is newer than this worker
   const options = await makePoster(job, { providers, load, log: record(job, "graphic_designer", "poster.copy") });
@@ -73,6 +79,16 @@ async function slot() {
     await sleep(wait);
   }
 }
+/** Sends queued WhatsApp messages, one at a time. Runs only where Meta's token is set. */
+async function sender(token: string) {
+  while (!stopping) {
+    try {
+      const m = await rpc<Outgoing | null>("claim_whatsapp_message", {}); if (!m) { await sleep(1000); continue; }
+      const r = await sendWhatsApp(m, { token, base: process.env.WHATSAPP_API_URL });
+      await rpc("finish_whatsapp_message", { p_message: m.id, p_provider_id: r.id, p_error: r.error, p_retry: r.retry }); log(r.id ? "whatsapp.sent" : "whatsapp.error", { message: m.id, detail: r.error });
+    } catch (e) { log("whatsapp.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+  }
+}
 const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [...providers.keys()] }).catch(() => log("heartbeat.error"));
 
 for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { if (!stopping) log("worker.stopping"); stopping = true; wake.abort(); });
@@ -85,5 +101,5 @@ if (process.env.WORKER_RUNS_SCHEDULE === "true") {
   void tick(); schedule = setInterval(tick, 300_000);
 }
 log("worker.started", { slots, providers: [...providers.keys()] });
-await Promise.all(Array.from({ length: slots }, slot));
+await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : [])]);
 clearInterval(timer); clearInterval(schedule); log("worker.stopped");

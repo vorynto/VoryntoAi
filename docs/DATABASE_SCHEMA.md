@@ -39,6 +39,7 @@ erDiagram
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
+| WhatsApp | `whatsapp_numbers` (practice or real), `whatsapp_chats`, `whatsapp_messages`, `whatsapp_quick_replies`. Messages marked `queued` are the outbox. Replies are written by `whatsapp.reply` jobs in `ai_jobs` |
 | Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
 | Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` |

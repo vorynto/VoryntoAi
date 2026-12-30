@@ -17,9 +17,13 @@ const schema = z
     // Outside production the site runs without email: messages wait in the outbox.
     SMTP_URL: z.string().min(5).optional(),
     EMAIL_FROM: z.string().min(3).optional(),
+    // Meta's WhatsApp webhook. The address doesn't exist until both are set.
+    WHATSAPP_APP_SECRET: z.string().min(16).optional(),
+    WHATSAPP_VERIFY_TOKEN: z.string().min(16).optional(),
   })
   .superRefine((e, ctx) => {
     if (!e.SMTP_URL !== !e.EMAIL_FROM) ctx.addIssue("Set SMTP_URL and EMAIL_FROM together");
+    if (!e.WHATSAPP_APP_SECRET !== !e.WHATSAPP_VERIFY_TOKEN) ctx.addIssue("Set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN together");
     if (e.APP_ENV === "production" && !e.SMTP_URL) ctx.addIssue("SMTP_URL and EMAIL_FROM are required when APP_ENV=production");
     if (e.PAYMENT_PROVIDER === "sandbox") {
       if (e.APP_ENV === "production") ctx.addIssue("PAYMENT_PROVIDER=sandbox is not allowed when APP_ENV=production");

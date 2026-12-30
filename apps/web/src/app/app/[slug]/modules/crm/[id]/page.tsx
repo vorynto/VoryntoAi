@@ -22,7 +22,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
     const t = (k: string) => String(m[k] ?? "");
     switch (kind) {
       case "created": return m.imported ? "Imported" : m.form ? `Sent the form “${t("form")}”` : `Added. Came from: ${label(SOURCES, t("source"))}`;
-      case "enquiry": return `Enquired again through “${t("form")}”${m.name && m.name !== l.name ? `, as ${t("name")}` : ""}${m.interest ? `, about ${t("interest")}` : ""}`;
+      case "enquiry": return m.source === "whatsapp" ? "Wrote on WhatsApp" : `Enquired again through “${t("form")}”${m.name && m.name !== l.name ? `, as ${t("name")}` : ""}${m.interest ? `, about ${t("interest")}` : ""}`;
       case "stage": return `Moved from ${t("from")} to ${t("to")}`; case "assigned": return m.to ? `Given to ${people.name(t("to"))}` : "Owner removed";
       case "follow_up": return m.at ? `Planned a follow-up for ${dateTime(t("at"))}` : "Removed the follow-up"; case "consent": return `Consent changed to “${label(CONSENT, t("to"))}”`;
       case "edited": return `Changed ${(m.fields as string[]).map((k) => (k === "value_minor" ? "value" : k === "source" ? "where they came from" : label(FIELDS, k).toLowerCase())).join(", ")}`; case "note": return "Note"; default: return label(CONTACT, kind);

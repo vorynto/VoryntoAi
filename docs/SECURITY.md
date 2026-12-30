@@ -18,6 +18,8 @@
 | Harmful upload | File contents are checked and the picture is re-encoded, which drops hidden data. SVG is refused | `posters.spec.ts` |
 | Harmful large file | It goes to private storage under a name we choose. The server then checks its size and first bytes, and deletes it if they don't fit. No virus scan | `media.spec.ts` |
 | Text in a request or a saved fact tries to give the AI orders | The planner only returns a list from fixed kinds of step. A person approves it, and every step is checked again with that person's rights | `command.test.ts` |
+| Forged WhatsApp message | HMAC on the raw body. Without the secret the address does not exist. Repeats are ignored by message id | `whatsapp.spec.ts`, `whatsapp.test.ts` |
+| A customer’s message tries to give the assistant orders | It has no tools. A reply must match a schema and name a saved fact that holds its numbers. Otherwise a person answers | `apps/worker/test/whatsapp.test.ts` |
 | Search shows another company's data | The search runs with the reader's own access, so row level security applies to every result | `media.test.ts`, `isolation.test.ts` |
 | Text in a brief that tries to instruct the model | The model has no tools, its reply must match a schema, and a check rejects invented numbers and links | `worker.test.ts` |
 | Company text sent to an outside AI | Off until the company turns it on | `posters.test.ts` |
@@ -33,7 +35,8 @@ Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitati
 - `SUPABASE_SECRET_KEY` is used only in `serviceClient()` and the worker. Never import it into a client component.
 - AI keys live in the worker's environment, never in the database or the web app.
 - Platform staff are appointed with `pnpm admin:grant`, which needs direct database access.
-- Advertising, WhatsApp and telephony tokens must be encrypted in their own server-only table when those modules arrive.
+- `WHATSAPP_TOKEN` is used only by the worker. It covers numbers in Vorynto’s own account.
+- Advertising, telephony and customers’ own WhatsApp tokens must be encrypted in their own server-only table when those modules arrive.
 
 ## Known gaps
 
