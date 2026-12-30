@@ -1,5 +1,20 @@
 # Progress
 
+## 30 December 2026: AI Command Center (beta)
+
+**Built and tested:**
+- **Ask in plain words:** "Make a Diwali poster and a post for Friday" becomes a plan of up to ten steps. A step can be a poster, a post, a task, a calendar entry or a website check.
+- **Nothing starts without a yes:** each step can be edited or skipped, and the page shows what the plan would use and what is left. After approval, each step runs through the same rules as doing it by hand, with the rights of whoever approved. A step that can't run says why, and the others go ahead.
+- **Facts:** a company saves products, prices, policies and answers. Only the ones that share words with a request are used, and the plan shows them. A fact nobody has checked for six months is marked.
+- **What it can't do, it says:** ads, videos, WhatsApp, calls, email and others are named, with the module to open or a note that it isn't ready.
+- **Without AI:** simple English requests still work and use no credit.
+
+**Not proven yet:** plans from a real AI model. The AI route was run from request to plan with a stand-in model on a test machine. It needs an AI key.
+
+**Not built:** reading PDFs, Word files or websites into facts, search by meaning, talking back and forth about one plan, steps that depend on each other, autopilot, and steps for ads, video, messages, landing pages, leads or reports.
+
+**Not on the hosted database yet.** Until `20270109000100_command_center.sql` is applied there, the live site shows the module as not released.
+
 ## 30 December 2026: Media library and search
 
 **Built and tested:**

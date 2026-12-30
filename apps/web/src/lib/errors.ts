@@ -125,6 +125,12 @@ const messages: Record<string, string> = {
   FOLDER_EXISTS: "This brand already has a folder with that name.",
   TOO_MANY_FOLDERS: "This brand has 100 folders. Remove one first.",
   INVALID_TAGS: "Use up to 15 tags of 40 characters each.",
+  INVALID_REQUEST: "Say what you need in 3 to 2,000 characters.",
+  COMMAND_CLOSED: "This plan can’t be changed any more. Refresh the page to see where it is.",
+  INVALID_STEP: "Something in this step isn’t complete. Edit it and try again.",
+  SITE_REQUIRED: "This brand has no website yet. Add one under SEO, AEO and GEO first.",
+  INVALID_FACT: "Give the fact a title of up to 160 characters, and the details in up to 2,000.",
+  TOO_MANY_FACTS: "This workspace has 1,000 facts. Delete some you no longer need.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };

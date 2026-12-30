@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- **Only posters, social posts, leads, landing pages, analytics, automations and the SEO website check work, and all seven are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations and the SEO website check work, and all eight are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -17,6 +17,12 @@
 - **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.
 
 ## Accepted for now
+
+- Command Center plans show who asked and what for to everyone who may use it for that brand.
+- Facts match by word. A fact called "Return policy" is not found by "refund".
+- Without AI, the Command Center reads simple English only. The page says so.
+- At most five pieces of work run at once for a company. A plan with more posters and posts starts five, and the rest wait for a second press.
+- A plan's posts are checked for time when it is approved. If their time has passed, that step asks for a new one.
 
 - The website check reads what a page sends before its scripts run. Sites built entirely with scripts show few words, and the check says so.
 - Page speed is measured once, from our server. It is not what a visitor in another place sees.

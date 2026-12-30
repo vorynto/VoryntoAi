@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { useFonts } from "@vorynto/poster";
 import type { Run } from "./ask.ts";
+import { planCommand, type CommandJob } from "./command.ts";
 import { fetcher } from "./net.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
@@ -29,7 +30,7 @@ async function load(path: string) {
   if (error || !data) throw new Error("asset_unavailable");
   return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -42,6 +43,10 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
     return { kept: await rpc("complete_post_job", { ...lock, p_captions: p.captions, p_made_with: p.made_with }), made_with: p.made_with };
   }
   if (job.kind === "site.check") return { kept: await rpc("complete_site_check", { ...lock, p_result: await checkSite(job, { fetch: fetchPage, pause: local ? 0 : 300 }) }) };
+  if (job.kind === "command.plan") {
+    const p = await planCommand(job, { providers, log: record(job, "orchestrator", "command.plan") });
+    return { kept: await rpc("complete_command_job", { ...lock, p_reply: p.reply, p_steps: p.steps, p_elsewhere: p.elsewhere, p_made_with: p.made_with }), made_with: p.made_with };
+  }
   if (job.kind !== "poster.generate") throw new Error("unknown job kind"); // the database is newer than this worker
   const options = await makePoster(job, { providers, load, log: record(job, "graphic_designer", "poster.copy") });
   return { kept: await rpc("complete_poster_job", { ...lock, p_versions: options }), made_with: options[0]?.made_with };

@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster and caption writing are built. The orchestrator, the other agents, the tool gateway and the knowledge base are planned.
+Poster and caption writing, a planner (the Command Center) and saved facts are built. The other agents, document upload and autopilot are planned.
 
 ## Posters, as built
 
@@ -28,6 +28,15 @@ flowchart LR
 
 Shared code: `apps/worker/src/ask.ts` tries the providers, `packages/poster/src/post.ts` assembles captions, and `inventedFact` in `copy.ts` is the check.
 
+## Command Center, as built
+
+`request_command` picks up to ten saved facts that share words with the request, holds one AI credit and queues a `command.plan` job. The worker asks a model for a plan, or uses `planByRules` in `packages/poster/src/plan.ts` when no model may be used. `complete_command_job` stores the steps as proposals.
+
+- **What a model sees.** The request, the matching facts, the brand guide, today's date and the kinds of step this person can use. Facts are sent as written, so a phone number in a fact is sent too. As everywhere, an outside provider is used only if the company allowed it.
+- **What a model can do.** Return a list from five fixed kinds of step, a short answer, and the names of things it can't plan. It has no tools.
+- **What is checked.** Printed details must appear word for word in the request or facts. Sentences with new numbers, links or strong claims are removed. Dates must be real and within a year. Kinds this person can't use become an explanation.
+- **Approval.** `run_command` takes the plan's version, so only what was on the screen runs. Each step goes through `request_poster`, `request_post`, `save_task`, `save_calendar_entry` or `request_site_check`, which repeat every check. Drafts still need their own approval.
+
 ## Whole-platform design (planned)
 
 ```mermaid
@@ -48,7 +57,7 @@ flowchart TB
 - Text read from websites, documents or messages is data. It cannot grant a permission.
 - Models are reached through one interface. Order of preference: rule, template, cache, small local model, larger model.
 - The brand guide goes to the writing model with each brief. A draft with a word to avoid is rejected like any other failed copy check.
-- Knowledge is stored per tenant (pgvector). Tenant data never trains a shared model without written consent.
+- Uploaded documents will be stored per tenant (pgvector). Short facts are matched by word today. Tenant data never trains a shared model without written consent.
 - Publishing, spending and contacting customers need approval by default.
 
 ## Agent capability matrix (planned)

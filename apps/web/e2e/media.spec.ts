@@ -42,7 +42,9 @@ test("an upload that never finished gives its space back", async ({ request }) =
 
 test("search opens from anywhere, and shows people only their own company", async ({ page }) => {
   await sql("insert into tasks (tenant_id, brand_id, title, due_day, priority, repeats, made_by) values ($1,$2,'Order sweet boxes','2027-03-10','normal','none','user')", [tenant.id, brand]); await logIn(page, owner); await page.goto(`${home()}/team`);
-  const box = page.getByRole("dialog", { name: "Search this workspace" }), field = box.getByRole("combobox"); await page.keyboard.press("Control+k"); await expect(field).toBeFocused(); await field.fill("sweet"); await expect(box.getByRole("option", { name: /Order sweet boxes/ })).toBeVisible(); await expect(box.getByRole("option", { name: /Sweet box.jpg/ })).toBeVisible();
+  const box = page.getByRole("dialog", { name: "Search this workspace" }), field = box.getByRole("combobox");
+  // The shortcut works once the page's scripts have loaded, which can be just after the page appears.
+  await expect(async () => { await page.keyboard.press("Control+k"); await expect(field).toBeFocused({ timeout: 500 }); }).toPass({ timeout: 10_000 }); await field.fill("sweet"); await expect(box.getByRole("option", { name: /Order sweet boxes/ })).toBeVisible(); await expect(box.getByRole("option", { name: /Sweet box.jpg/ })).toBeVisible();
   await field.press("ArrowDown"); await expect(box.getByRole("option", { name: /Sweet box.jpg/ })).toHaveAttribute("aria-selected", "true"); await field.press("ArrowUp"); await field.press("Enter"); await page.waitForURL(/tasks\/[0-9a-f-]{36}$/); await expect(box).toBeHidden();
   await page.getByRole("button", { name: "Search" }).click(); await field.fill("billing"); await box.getByRole("option", { name: /Subscription and billing/ }).click(); await page.waitForURL(/billing$/);
   await page.keyboard.press("Control+k"); await field.fill("zzzz"); await expect(box.getByText("Nothing found for “zzzz”.")).toBeVisible(); await page.keyboard.press("Escape"); await expect(box).toBeHidden();

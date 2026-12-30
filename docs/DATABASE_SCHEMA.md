@@ -39,6 +39,7 @@ erDiagram
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
+| Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
 | Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
@@ -75,4 +76,4 @@ erDiagram
 
 Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
 
-Tables for ads, knowledge base, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.
+Tables for ads, uploaded documents, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.

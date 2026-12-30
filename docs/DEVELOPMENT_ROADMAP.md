@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Architecture, tenancy, plans, entitlements, Super Admin | Done |
 | 2 | Public site, checkout, provisioning, billing portal | Done, except the CMS and live Razorpay |
-| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs and approvals done. Rest planned |
+| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs, approvals, saved facts and a planner done. Document upload and the other agents planned |
 | 4 | Posters, brand assets, content, video | Posters and brand assets in beta. Rest planned |
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
 | 6 | Leads, pipelines, WhatsApp | Leads in beta. WhatsApp planned |
