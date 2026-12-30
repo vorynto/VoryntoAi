@@ -8,7 +8,7 @@
 
 **Not built:** earlier versions of a file, approving files, moving many files at once, own fonts and templates, small pictures for videos, using library videos in posts. Search does not look inside PDFs or ticket messages.
 
-**Not yet on the hosted database.** Until migration `20270108000100_media_and_search` is applied there, the live library page says "Opening soon" and search finds only menu pages. Everything else works as before.
+**On the hosted database** since 30 December 2026. All eighteen migrations match the tested local copy. Nobody has uploaded a file on the live site yet.
 
 ## 30 December 2026: SEO website check, calendar and brand guide (SEO in beta)
 
