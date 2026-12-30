@@ -12,7 +12,7 @@
 
 **Not built:** Google Search Console, positions in search, Google Analytics, changing WordPress sites, checks on a schedule, competitor research, checks of how AI assistants answer. For the calendar: moving things by dragging, a list of festivals.
 
-**Not yet on the hosted database.** It needs the owner's approval for migration `20270107000100_company_workspace`. Until then the live site hides the brand guide and calendar entries, and SEO shows as in development.
+**On the hosted database** since 30 December 2026. All seventeen migrations match the tested local copy.
 
 ## 30 December 2026: Customer support and help centre (beta)
 
