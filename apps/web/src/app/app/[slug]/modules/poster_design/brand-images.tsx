@@ -5,7 +5,7 @@ import type { Workspace } from "@/lib/session";
 import { deleteAsset, uploadAsset } from "./actions";
 /** Logo and photos on the brand page. */
 export async function BrandImages({ w, brand, active }: { w: Workspace; brand: string; active: boolean }) {
-  const { data } = await w.db.from("brand_assets").select("id, kind, name, width, height").eq("tenant_id", w.tenant.id).eq("brand_id", brand).order("created_at", { ascending: false }).limit(200);
+  const { data } = await w.db.from("brand_assets").select("id, kind, name, width, height").eq("tenant_id", w.tenant.id).eq("brand_id", brand).in("kind", ["logo", "photo"]).order("created_at", { ascending: false }).limit(200);
   const edit = active && (w.can("brands.edit") || w.can("creative.edit")); const logo = data?.find((a) => a.kind === "logo"); const photos = data?.filter((a) => a.kind === "photo") ?? []; const slug = <input type="hidden" name="slug" value={w.tenant.slug} />;
   const upload = (kind: "logo" | "photo", label: string, hint: string) => <ActionForm action={uploadAsset} resetOnOk className="space-y-3">{slug}<input type="hidden" name="brand" value={brand} /><input type="hidden" name="kind" value={kind} /><Field label={label} hint={hint} htmlFor={`${kind}-file`}><ImageInput id={`${kind}-file`} name="file" required aria-describedby={`${kind}-file-hint`} /></Field><Submit size="sm" variant="secondary" pendingLabel="Uploading…">Upload</Submit></ActionForm>;
   return (

@@ -30,7 +30,7 @@ One Vercel project runs both. This replaces steps 3, 5 and 6 above. `apps/web/ve
 - **Variables:** everything in `apps/web/.env.example`, on Production only for secrets. Set `WORKER_RUNS_SCHEDULE=true`: the worker then runs the 5-minute job, so no cron is needed. The site and worker share one set of variables, so AI keys are also present in the site's server, which never reads them.
 - **Before Razorpay is live:** `APP_ENV=staging` with `PAYMENT_PROVIDER=sandbox`. The site hides from search engines and says no real money is charged. Do not add plans for real customers in this state: test payments would activate them.
 - **Before email is connected:** leave `SMTP_URL` and `EMAIL_FROM` unset. Messages wait in the outbox, and Super Admin, Operations says so. They are sent once both are set, so clear old test messages first.
-- **Large files:** Vercel refuses uploads over 4.5 MB, so the browser shrinks bigger pictures first. Downloads are streamed.
+- **Large files:** Vercel refuses uploads over 4.5 MB, so the browser shrinks bigger pictures first. Downloads are streamed. Library videos, sounds and PDFs skip Vercel and go straight to Supabase storage, up to 50 MB each, which is also the most that the free Supabase plan takes. `NEXT_PUBLIC_SUPABASE_URL` must be set when the site is built, because the content security policy allows that address.
 - Daemons run only for production deployments. Previews have no worker.
 
 Watch **Super Admin, AI providers**: it warns when no worker is running and shows the queue.

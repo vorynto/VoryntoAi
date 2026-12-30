@@ -4,7 +4,7 @@ import { addBrand, addMember, as, buy, company, newUser, one, pool, sql, staff }
 afterAll(() => pool.end());
 
 describe("tenant isolation", () => {
-  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string, taskB: string, autoB: string, ticketB: string, siteB: string, checkB: string, entryB: string;
+  let a: Awaited<ReturnType<typeof company>>, b: Awaited<ReturnType<typeof company>>, brandB: string, designB: string, postB: string, leadB: string, formB: string, pageB: string, pageVersionB: string, taskB: string, autoB: string, ticketB: string, siteB: string, checkB: string, entryB: string, folderB: string, fileB: string;
   beforeAll(async () => {
     [a, b] = await Promise.all([company("growth"), company("growth")]);
     brandB = await addBrand(b.owner.id, b.tenant);
@@ -37,8 +37,10 @@ describe("tenant isolation", () => {
     siteB = (await as(b.owner.id, (q) => q("select add_site($1,$2,'https://private.example',true) id", [b.tenant, brandB])))[0]!.id; checkB = (await as(b.owner.id, (q) => q("select request_site_check($1) id", [siteB])))[0]!.id;
     await sql("update ai_jobs set status='running', lock_token=$2 where entity_id=$1", [checkB, checkB]); await sql("select complete_site_check(id,lock_token,$2) from ai_jobs where entity_id=$1", [checkB, JSON.stringify({ pages: [{ url: "https://private.example/", status: 200, title: "Private", words: 1, ms: 1, problems: 1 }], issues: [{ code: "slow", severity: "low", count: 1, items: [] }], answers: [], known: 1, stopped: null })]);
     await as(b.owner.id, (q) => q("select hide_site_issue($1,'slow',true)", [siteB])); entryB = (await as(b.owner.id, (q) => q("select save_calendar_entry($1,null,$2,'campaign','Private launch','',current_date,current_date) id", [b.tenant, brandB])))[0]!.id;
+    folderB = (await as(b.owner.id, (q) => q("select save_media_folder($1,$2,null,'Private folder') id", [b.tenant, brandB])))[0]!.id; fileB = (await sql("select gen_random_uuid() id"))[0]!.id;
+    await as(b.owner.id, (q) => q("insert into brand_assets (id, tenant_id, brand_id, kind, name, mime, bytes, folder_id) values ($1,$2,$3,'video','Private film','video/mp4',1000,$4)", [fileB, b.tenant, brandB, folderB]));
     // The sweep proves nothing about a table with no rows in it.
-    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
+    for (const t of ["lead_stages", "lead_forms", "leads", "lead_activities", "lead_rotation", "landing_pages", "landing_page_versions", "landing_page_days", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders"]) expect(await one(`select count(*) from ${t} where tenant_id=$1`, [b.tenant]), t).toBeGreaterThan(0);
   });
 
   it("every public table has RLS enabled", async () => {
@@ -80,6 +82,9 @@ describe("tenant isolation", () => {
     await expect(task(b.tenant, null, null, null, null)).rejects.toThrow(/FORBIDDEN/); await expect(task(a.tenant, taskB, null, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, brandB, null, null)).rejects.toThrow(/NOT_FOUND/); await expect(task(a.tenant, null, ownBrand, b.owner.id, null)).rejects.toThrow(/INVALID_TASK_ASSIGNEE/); await expect(task(a.tenant, null, null, null, leadB)).rejects.toThrow(/NOT_FOUND/);
     await as(a.owner.id, (q) => q("select mark_notifications_read($1,null)", [b.tenant])); expect(await one("select count(*) from notifications where tenant_id=$1 and read_at is not null", [b.tenant])).toBe(0); await expect(as(a.owner.id, (q) => q("select save_notification_settings($1,'[]')", [b.tenant]))).rejects.toThrow(/FORBIDDEN/);
     for (const c of ["turn_on_automation($1,1)", "turn_off_automation($1)", "delete_automation($1)", "test_automation($1,null)", "restore_automation($1,$1)"]) await expect(as(a.owner.id, (q) => q(`select ${c}`, [autoB])), c).rejects.toThrow(/NOT_FOUND/);
+    await expect(as(a.owner.id, (q) => q("select delete_media_folder($1)", [folderB]))).rejects.toThrow(/NOT_FOUND/); await expect(as(a.owner.id, (q) => q("select save_asset($1,'Mine','','{}',null,'own','',null)", [fileB]))).rejects.toThrow(/NOT_FOUND/);
+    for (const [tenant, brand, folder] of [[b.tenant, brandB, null], [a.tenant, brandB, null], [b.tenant, brandB, folderB]]) await expect(as(a.owner.id, (q) => q("select save_media_folder($1,$2,$3,'x')", [tenant, brand, folder]))).rejects.toThrow(/NOT_FOUND/);
+    expect(await as(a.owner.id, (q) => q("select * from search_workspace($1,'private')", [b.tenant]))).toEqual([]); expect(await as(b.owner.id, (q) => q("select distinct kind from search_workspace($1,'private') order by 1", [b.tenant]))).not.toEqual([]);
     for (const c of ["request_site_check($1)", "save_site_topics($1,'{x}')", "delete_site($1)", "hide_site_issue($1,'slow',false)", "make_site_task($1,'slow','x','')"]) await expect(as(a.owner.id, (q) => q(`select ${c}`, [siteB])), c).rejects.toThrow(/NOT_FOUND/);
     await expect(as(a.owner.id, (q) => q("select cancel_site_check($1)", [checkB]))).rejects.toThrow(/NOT_FOUND/); await expect(as(a.owner.id, (q) => q("select delete_calendar_entry($1)", [entryB]))).rejects.toThrow(/NOT_FOUND/);
     for (const [tenant, brand] of [[b.tenant, brandB], [a.tenant, brandB]]) await expect(as(a.owner.id, (q) => q("select add_site($1,$2,'https://x.example',true)", [tenant, brand]))).rejects.toThrow(/FORBIDDEN|BRAND_NOT_ACTIVE/);
@@ -102,7 +107,7 @@ describe("tenant isolation", () => {
   });
 
   it("anonymous visitors see no tables", async () => {
-    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "help_articles", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries"])
+    for (const t of ["tenants", "brands", "plans", "orders", "website_leads", "leads", "lead_forms", "landing_pages", "landing_page_versions", "landing_page_days", "ad_spend", "tasks", "task_activities", "notifications", "notification_settings", "automations", "automation_versions", "automation_runs", "support_tickets", "support_messages", "support_files", "help_articles", "sites", "site_checks", "site_pages", "site_issues", "site_issue_marks", "calendar_entries", "media_folders"])
       await expect(as(null, (q) => q(`select * from ${t}`)), t).rejects.toThrow(/permission denied/);
   });
 
@@ -112,7 +117,7 @@ describe("tenant isolation", () => {
       `create_order('${a.owner.id}',null,'new','sandbox')`,
       "claim_ai_job('x',60)", `complete_poster_job('${a.order.id}','${a.order.id}','[]')`, `fail_ai_job('${a.order.id}','${a.order.id}','x',false)`, "ai_worker_heartbeat('x','{}')",
       `record_ai_run('${a.tenant}',null,'a','t','local','m','succeeded',null,1,1,1)`,
-      `complete_site_check('${a.order.id}','${a.order.id}','{}')`, `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()", "run_lead_reminders()", "run_task_reminders()", "run_automations()", "run_support()", "get_lead_form('x')", "submit_lead_form('x','{}','','','{}')",
+      `finish_asset('${a.order.id}','x')`, `complete_site_check('${a.order.id}','${a.order.id}','{}')`, `complete_post_job('${a.order.id}','${a.order.id}','{}','rules')`, "run_post_reminders()", "run_lead_reminders()", "run_task_reminders()", "run_automations()", "run_support()", "get_lead_form('x')", "submit_lead_form('x','{}','','','{}')",
       "get_landing_page('x')", "landing_page_asset('x',null)", "count_landing_event('x','view')", "submit_landing_page('x','x','{}','','','{}')"];
     for (const c of calls) await expect(as(a.owner.id, (q) => q(`select ${c}`)), c).rejects.toThrow(/permission denied/);
     for (const s of ["update subscriptions set amount_minor = 0", "update usage_counters set consumed = 0", "insert into platform_staff values (auth.uid(),'super_admin')",

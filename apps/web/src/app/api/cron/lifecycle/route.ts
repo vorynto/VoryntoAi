@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { env } from "@/lib/env";
+import { clearStaleUploads } from "@/lib/media-store";
 import { serviceClient } from "@/lib/supabase/server";
 const digest = (s: string) => createHash("sha256").update(s).digest();
 /** Call every 5 minutes. Safe to run twice at once. */
@@ -14,6 +15,7 @@ export async function POST(req: Request) {
   const automations = await serviceClient().rpc("run_automations"); if (automations.error) console.error("Automations failed", automations.error);
   const tasks = await serviceClient().rpc("run_task_reminders"); if (tasks.error) console.error("Task reminders failed", tasks.error);
   const support = await serviceClient().rpc("run_support"); if (support.error) console.error("Support run failed", support.error);
+  const uploads = await clearStaleUploads().catch((e: Error) => { console.error("Unfinished uploads not cleared", e.message); return "failed"; });
   const email = await dispatchEmails(100);
-  return NextResponse.json({ lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || due.error || leads.error || tasks.error || automations.error || support.error ? 500 : 200 });
+  return NextResponse.json({ uploads, lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || due.error || leads.error || tasks.error || automations.error || support.error ? 500 : 200 });
 }

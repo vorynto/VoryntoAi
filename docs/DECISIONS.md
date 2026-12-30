@@ -61,3 +61,6 @@
 | D57 | Customers type their topics. We show no search volumes | We have no source for real volumes, and invented ones mislead | Needs Search Console or a paid source |
 | D58 | At most one website check for each running worker | A slow website must not hold up posters and captions | Checks can queue |
 | D59 | Calendar entries use the tasks permission | They are the same kind of planning, done by the same people | None yet |
+| D60 | The media library extends `brand_assets` instead of adding a second files table | Posters, posts and landing pages already use those rows, and one table means one storage count and one set of rules | Pictures and other files share a table but not a storage bucket |
+| D61 | Large files go from the browser straight to private storage, with a signed address for each file | Vercel refuses bodies over 4.5 MB | The browser now reaches Supabase storage. The row is created first, as the user, so permission and space are settled before the upload, and the server checks the stored file before anyone sees it |
+| D62 | Search is a plain text match that runs with the reader's own access | Row level security then decides what can be found, and there is no second index to keep in step | Slows as a company grows. Add text indexes when it passes about a second |

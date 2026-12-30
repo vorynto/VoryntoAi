@@ -35,7 +35,7 @@ export default async function Poster({ params }: { params: Promise<{ slug: strin
   const batch = versions.find((v) => v.batch_id)?.batch_id; const options = versions.filter((v) => v.batch_id === batch).reverse(); const pending = approvals?.find((a) => a.status === "pending"); const rejected = approvals?.find((a) => a.status === "rejected");
   return (
     <>{header}{failure && <div className="mb-5">{failure}</div>}
-      <Studio slug={slug} design={{ id, status: d.status, current: d.current_version_id, approved: d.approved_version_id }} document={doc.data} photos={photos ?? []} words={makers[options[0]?.made_with ?? ""] ?? ""}
+      <Studio slug={slug} design={{ id, status: d.status, current: d.current_version_id, approved: d.approved_version_id }} document={doc.data} photos={(photos ?? []).map((a) => ({ ...a, width: a.width!, height: a.height! }))} words={makers[options[0]?.made_with ?? ""] ?? ""}
         options={options.map((v) => ({ id: v.id, label: v.name, detail: "" }))}
         history={versions.map((v) => ({ id: v.id, label: `${v.batch_id ? v.name : "Edited"}${v.id === d.approved_version_id ? " (approved)" : ""}`, detail: `Version ${v.number}, ${v.batch_id ? "" : `${v.profiles?.full_name || "a teammate"}, `}${dateTime(v.created_at)}` }))}
         postHref={d.approved_version_id && w.can("social.edit") && w.feature("module.social")?.has_access ? `/app/${slug}/modules/social/new?poster=${id}` : null} canEdit={edit} canDecide={w.can("approvals.decide")} approval={pending ? { id: pending.id, note: pending.note, by: pending.requester?.full_name || "a teammate", when: dateTime(pending.requested_at) } : null} feedback={rejected ? { note: rejected.decision_note, by: rejected.decider?.full_name || "Your approver" } : null} />

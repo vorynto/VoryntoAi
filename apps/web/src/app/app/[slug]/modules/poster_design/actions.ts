@@ -1,11 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { briefSchema, format } from "@vorynto/poster/model";
 import { clip } from "@vorynto/poster/copy";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
 import { errorMessage } from "@/lib/errors";
+import { isRights } from "@/lib/media";
 import { getWorkspace } from "@/lib/session";
 import { BUCKET, parseDocument, prepareImage, UploadError } from "@/lib/studio";
 import { serviceClient } from "@/lib/supabase/server";
@@ -61,9 +62,11 @@ export async function uploadAsset(_: ActionState, data: FormData): Promise<Actio
   const w = await ws(data); const brand = id(data, "brand"); const file = data.get("file"); const kind = data.get("kind") === "logo" ? "logo" : "photo";
   if (!brand || !(file instanceof File) || !file.size) return { error: "Choose a file first." };
   let img; try { img = await prepareImage(file, kind); } catch (e) { if (e instanceof UploadError) return { error: e.message }; throw e; }
-  const row = { id: randomUUID(), tenant_id: w.tenant.id, brand_id: brand };
+  const row = { id: randomUUID(), tenant_id: w.tenant.id, brand_id: brand }, hash = createHash("sha256").update(img.data).digest("hex"), rights = str(data, "rights"), folder = id(data, "folder");
+  const same = kind === "photo" ? await w.db.from("brand_assets").select("name").eq("brand_id", brand).eq("kind", kind).eq("hash", hash).limit(1) : null;
+  if (same?.data?.length) return { error: `You already have this picture. It’s called “${same.data[0]!.name}”.` };
   // The row comes first: it runs as the user, so permission and storage limits are settled before any file is stored.
-  const { error } = await w.db.from("brand_assets").insert({ ...row, kind, name: (file.name || kind).slice(0, 160), mime: img.mime, bytes: img.data.length, width: img.width, height: img.height });
+  const { error } = await w.db.from("brand_assets").insert({ ...row, kind, name: (file.name || kind).slice(0, 160), mime: img.mime, bytes: img.data.length, width: img.width, height: img.height, ...(same && !same.error ? { hash } : {}), ...(isRights(rights) ? { rights } : {}), ...(folder ? { folder_id: folder } : {}) });
   if (error) return { error: errorMessage(error) };
   const up = await serviceClient().storage.from(BUCKET).upload(`${row.tenant_id}/${row.brand_id}/${row.id}`, img.data, { contentType: img.mime });
   if (up.error) { console.error("Asset upload failed", up.error.message); await w.db.from("brand_assets").delete().eq("id", row.id); return { error: "The upload didn’t finish. Try again." }; }

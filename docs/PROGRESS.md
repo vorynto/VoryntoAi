@@ -1,5 +1,15 @@
 # Progress
 
+## 30 December 2026: Media library and search
+
+**Built and tested:**
+- **Media library:** each company's photos, logos, videos, sounds and PDFs in one place, with folders, tags, descriptions, filters and search. Several files can be added at once. Each upload asks what gives the company the right to use the files, and a file can carry an end date for that right. The library refuses a file the brand already has, checks that a file is what its name says, shows where a picture is used, and shows how much storage is left.
+- **Search:** one box on every workspace page, also opened with Ctrl K. It finds leads, tasks, posts, posters, landing pages, files, calendar entries, brands, projects, websites, support tickets and menu pages. People find only what they are allowed to open. With 20,000 leads it takes about a third of a second.
+
+**Not built:** earlier versions of a file, approving files, moving many files at once, own fonts and templates, small pictures for videos, using library videos in posts. Search does not look inside PDFs or ticket messages.
+
+**Not yet on the hosted database.** Until migration `20270108000100_media_and_search` is applied there, the live library page says "Opening soon" and search finds only menu pages. Everything else works as before.
+
 ## 30 December 2026: SEO website check, calendar and brand guide (SEO in beta)
 
 **Built and tested:**

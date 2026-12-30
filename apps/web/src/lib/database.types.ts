@@ -307,14 +307,14 @@ isOneToOne: false
                   ]
                 },"brand_assets": {
                   Row: {
-                    "brand_id": string,"bytes": number,"created_at": string,"created_by": string | null,"height": number,"id": string,"kind": string,"mime": string,"name": string,"storage_path": string,"tenant_id": string,"width": number
+                    "about": string,"brand_id": string,"bytes": number,"created_at": string,"created_by": string | null,"folder_id": string | null,"hash": string | null,"height": number | null,"id": string,"kind": string,"mime": string,"name": string,"rights": string,"rights_note": string,"rights_until": string | null,"status": string,"storage_path": string,"tags": (string)[],"tenant_id": string,"width": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id": string,"bytes": number,"created_at"?: string,"created_by"?: string | null,"height": number,"id"?: string,"kind": string,"mime": string,"name": string,"storage_path"?: never,"tenant_id": string,"width": number
+                    "about"?: string,"brand_id": string,"bytes": number,"created_at"?: string,"created_by"?: string | null,"folder_id"?: string | null,"hash"?: string | null,"height"?: number | null,"id"?: string,"kind": string,"mime": string,"name": string,"rights"?: string,"rights_note"?: string,"rights_until"?: string | null,"status"?: string,"storage_path"?: never,"tags"?: (string)[],"tenant_id": string,"width"?: number | null
                   }
                   Update: {
-                    "brand_id"?: string,"bytes"?: number,"created_at"?: string,"created_by"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"mime"?: string,"name"?: string,"storage_path"?: never,"tenant_id"?: string,"width"?: number
+                    "about"?: string,"brand_id"?: string,"bytes"?: number,"created_at"?: string,"created_by"?: string | null,"folder_id"?: string | null,"hash"?: string | null,"height"?: number | null,"id"?: string,"kind"?: string,"mime"?: string,"name"?: string,"rights"?: string,"rights_note"?: string,"rights_until"?: string | null,"status"?: string,"storage_path"?: never,"tags"?: (string)[],"tenant_id"?: string,"width"?: number | null
                   }
                   Relationships: [
                     {
@@ -329,6 +329,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "brands"
       referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "brand_assets_tenant_id_brand_id_folder_id_fkey"
+      columns: ["tenant_id","brand_id","folder_id"]
+isOneToOne: false
+      referencedRelation: "media_folders"
+      referencedColumns: ["tenant_id","brand_id","id"]
     },{
       foreignKeyName: "brand_assets_tenant_id_fkey"
       columns: ["tenant_id"]
@@ -917,6 +923,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "lead_stages"
       referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"media_folders": {
+                  Row: {
+                    "brand_id": string,"created_at": string,"created_by": string | null,"id": string,"name": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"tenant_id": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_folders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_folders_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "media_folders_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"membership_brand_access": {
@@ -2239,6 +2277,9 @@ isOneToOne: false
 "delete_lead":
 { Args: { "p_lead": string }; Returns: undefined
                            },
+"delete_media_folder":
+{ Args: { "p_folder": string }; Returns: undefined
+                           },
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2262,6 +2303,9 @@ isOneToOne: false
                            },
 "fail_ai_job":
 { Args: { "p_error": string,"p_job": string,"p_retry": boolean,"p_token": string }; Returns: string
+                           },
+"finish_asset":
+{ Args: { "p_asset": string,"p_hash": string }; Returns: boolean
                            },
 "get_ai_status":
 { Args: { "p_tenant": string }; Returns: Json
@@ -2397,6 +2441,9 @@ isOneToOne: false
 "save_ad_spend":
 { Args: { "p_amount_minor": number,"p_brand": string,"p_campaign": string,"p_from": string,"p_source": string,"p_spend": string,"p_tenant": string,"p_to": string }; Returns: string
                            },
+"save_asset":
+{ Args: { "p_about": string,"p_asset": string,"p_folder": string,"p_name": string,"p_rights": string,"p_rights_note": string,"p_rights_until": string,"p_tags": (string)[] }; Returns: undefined
+                           },
 "save_automation":
 { Args: { "p_automation": string,"p_brand": string,"p_config": Json,"p_name": string,"p_steps": Json,"p_tenant": string,"p_trigger": string,"p_version": number }; Returns: string
                            },
@@ -2414,6 +2461,9 @@ isOneToOne: false
                            },
 "save_lead_stages":
 { Args: { "p_stages": Json,"p_tenant": string }; Returns: undefined
+                           },
+"save_media_folder":
+{ Args: { "p_brand": string,"p_folder": string,"p_name": string,"p_tenant": string }; Returns: string
                            },
 "save_notification_settings":
 { Args: { "p_settings": Json,"p_tenant": string }; Returns: undefined
@@ -2435,6 +2485,11 @@ isOneToOne: false
                            },
 "schedule_post":
 { Args: { "p_at": string,"p_post": string }; Returns: undefined
+                           },
+"search_workspace":
+{ Args: { "p_query": string,"p_tenant": string }; Returns: {
+              "detail": string,"id": string,"kind": string,"title": string
+            }[]
                            },
 "set_ai_settings":
 { Args: { "p_allow_external": boolean,"p_tenant": string }; Returns: undefined

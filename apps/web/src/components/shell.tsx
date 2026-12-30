@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { SearchBox } from "./search-box";
 import { cx } from "./ui";
 export type NavItem = { href: string; label: string; locked?: boolean; count?: number };
 export type NavGroup = { title?: string; items: NavItem[] };
-export function Shell({ groups, brand, footer, children }: { groups: NavGroup[]; brand: ReactNode; footer: ReactNode; children: ReactNode }) {
+export function Shell({ groups, brand, footer, search, children }: { groups: NavGroup[]; search?: string; brand: ReactNode; footer: ReactNode; children: ReactNode }) {
   const path = usePathname();
   const all = groups.flatMap((g) => g.items);
   const current = all.filter((i) => path === i.href || path.startsWith(`${i.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
@@ -17,8 +18,8 @@ export function Shell({ groups, brand, footer, children }: { groups: NavGroup[];
   );
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[16rem_1fr] print:block">
-      <aside className="hidden border-r bg-surface lg:block print:hidden"><div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto p-4"><div className="px-3 pt-1">{brand}</div><div className="flex-1">{nav}</div>{footer}</div></aside>
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-surface px-5 py-3 lg:hidden print:hidden">{brand}<details key={path}><summary className="list-none rounded-lg border px-3 py-2 text-sm font-semibold">Menu</summary><div className="absolute inset-x-0 top-full max-h-[80dvh] space-y-6 overflow-y-auto border-b bg-surface p-4 shadow-xl">{nav}{footer}</div></details></header>
+      <aside className="hidden border-r bg-surface lg:block print:hidden"><div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto p-4"><div className="px-3 pt-1">{brand}</div>{search && <SearchBox slug={search} pages={all} shortcut />}<div className="flex-1">{nav}</div>{footer}</div></aside>
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-surface px-5 py-3 lg:hidden print:hidden">{brand}<div className="flex shrink-0 items-center gap-2">{search && <SearchBox slug={search} pages={all} />}<details key={path}><summary className="list-none rounded-lg border px-3 py-2 text-sm font-semibold">Menu</summary><div className="absolute inset-x-0 top-full max-h-[80dvh] space-y-6 overflow-y-auto border-b bg-surface p-4 shadow-xl">{nav}{footer}</div></details></div></header>
       <main className="min-w-0 px-5 py-8 sm:px-8 lg:px-10 print:p-0"><div className="mx-auto max-w-5xl has-[[data-wide]]:max-w-[90rem]">{children}</div></main>
     </div>
   );

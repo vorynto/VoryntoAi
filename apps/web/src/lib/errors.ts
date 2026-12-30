@@ -119,6 +119,12 @@ const messages: Record<string, string> = {
   SITE_CHECKS_TODAY: "You’ve reached today’s limit for website checks. Try again tomorrow.",
   TOO_MANY_SITES: "This workspace has 50 websites. Remove one first.",
   INVALID_TOPICS: "Keep up to 30 topics of 80 characters each, one on each line.",
+  ASSET_EXISTS: "This brand already has the same file.",
+  FILE_NAME_REQUIRED: "Give the file a name.",
+  FOLDER_NAME_REQUIRED: "Give the folder a name of up to 60 characters.",
+  FOLDER_EXISTS: "This brand already has a folder with that name.",
+  TOO_MANY_FOLDERS: "This brand has 100 folders. Remove one first.",
+  INVALID_TAGS: "Use up to 15 tags of 40 characters each.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };

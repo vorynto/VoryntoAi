@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
+// Large files go between the browser and private storage, with a signed address for each one. Nothing else in Supabase is reached from the browser.
+const files = process.env.NEXT_PUBLIC_SUPABASE_URL ? ` ${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin}/storage/v1/` : "";
 const csp = [
   "default-src 'self'",
   // Next.js inlines its bootstrap script. Moving to nonces is tracked in docs/KNOWN_ISSUES.md.
@@ -9,8 +11,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  // The browser never talks to Supabase directly, so it is not listed.
-  `connect-src 'self' https://*.razorpay.com${dev ? " ws:" : ""}`,
+  `connect-src 'self' https://*.razorpay.com${files}${dev ? " ws:" : ""}`,
+  `media-src 'self'${files}`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",

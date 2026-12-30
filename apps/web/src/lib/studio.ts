@@ -8,7 +8,7 @@ setFontFolder(path.join(process.cwd(), "../../packages/poster/fonts"));
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export type Db = Awaited<ReturnType<typeof import("./supabase/server").userClient>>;
-export const BUCKET = "brand-assets";
+export const BUCKET = "brand-assets"; // pictures. Larger files are in media-store.ts
 
 /** Files are stored privately. Call this only with a row the signed-in user was allowed to read. */
 export async function download(storagePath: string) {

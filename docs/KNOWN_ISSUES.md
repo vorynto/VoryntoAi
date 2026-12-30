@@ -40,6 +40,10 @@
 - Lead reports count leads by the day they arrived, so a lead won today counts in the month it came in. Analytics counts the sale on the day it was won, so the two pages can show different numbers of sales.
 - Analytics uses the day a lead last changed stage as the day it was won. Moving a won lead out and back in moves the sale to the new day.
 - Spend and leads are matched by campaign name. A different spelling makes two rows.
+- Library files are not scanned for viruses. Only the company's own team can open them.
+- The link that plays or downloads a library video, sound or PDF works for up to an hour, also for someone it is passed on to.
+- Photos added before the media library have no fingerprint, so adding the same one again is not noticed.
+- An end date on the right to use a file shows a warning. It does not take the file out of posters or pages.
 - An export holds the newest 20,000 leads.
 - Waits and timed automations can run up to 5 minutes late. A timed automation missed for more than two hours is skipped that day.
 - An automation acts with the rights of whoever turned it on. If they leave or lose access, its runs fail and someone else has to turn it on again.

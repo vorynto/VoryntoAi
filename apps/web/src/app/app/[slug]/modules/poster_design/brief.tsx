@@ -10,7 +10,7 @@ export async function Brief({ w, initial }: { w: Workspace; initial?: React.Comp
   const slug = w.tenant.slug; const quota = w.feature("poster_generations");
   const [{ data: brands }, { data: assets }, ai] = await Promise.all([
     w.db.from("brands").select("id, name").eq("tenant_id", w.tenant.id).eq("status", "active").order("name"),
-    w.db.from("brand_assets").select("id, brand_id, kind, name").eq("tenant_id", w.tenant.id).order("created_at", { ascending: false }).limit(500), aiStatus(w),
+    w.db.from("brand_assets").select("id, brand_id, kind, name").eq("tenant_id", w.tenant.id).in("kind", ["logo", "photo"]).order("created_at", { ascending: false }).limit(500), aiStatus(w),
   ]);
   const list = (brands ?? []).filter((b) => !initial || b.id === initial.brand).map((b) => ({ ...b, hasLogo: Boolean(assets?.some((a) => a.brand_id === b.id && a.kind === "logo")), photos: (assets ?? []).filter((a) => a.brand_id === b.id && a.kind === "photo").map(({ id, name }) => ({ id, name })) }));
   if (!list.length) return <Panel><Empty title={initial ? "This brand is archived" : "Add a brand first"}>{initial ? "Restore it to make new designs." : "Posters use a brand’s name, colours and logo."}<div className="mt-4"><ButtonLink size="sm" href={`/app/${slug}/brands`}>Open brands</ButtonLink></div></Empty></Panel>;

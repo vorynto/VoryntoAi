@@ -17,7 +17,7 @@ export default async function EditPage({ params, searchParams }: { params: Promi
   const { slug, id } = await params; const { restored } = await searchParams; if (!UUID.test(id)) notFound(); const w = await builder(slug);
   const { data: p, error } = await w.db.from("landing_pages").select("*, brands(name, primary_color, status)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (error) throw new Error(error.message); if (!p) notFound();
   const [assets, forms, versions, totals] = await Promise.all([
-    w.db.from("brand_assets").select("id, name, kind").eq("tenant_id", w.tenant.id).eq("brand_id", p.brand_id).order("created_at", { ascending: false }).limit(200),
+    w.db.from("brand_assets").select("id, name, kind").eq("tenant_id", w.tenant.id).eq("brand_id", p.brand_id).in("kind", ["logo", "photo"]).order("created_at", { ascending: false }).limit(200),
     w.db.from("lead_forms").select("id, title, is_open").eq("tenant_id", w.tenant.id).eq("brand_id", p.brand_id).order("created_at", { ascending: false }),
     w.db.from("landing_page_versions").select("id, number, created_at").eq("page_id", id).order("number", { ascending: false }).limit(20), getTotals(w, id)]);
   const bad = [assets, forms, versions].find((r) => r.error); if (bad) throw new Error(bad.error!.message);

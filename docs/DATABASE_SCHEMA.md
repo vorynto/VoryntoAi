@@ -39,6 +39,7 @@ erDiagram
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
+| Media library | `media_folders`, and the files in `brand_assets` |
 | Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
@@ -66,7 +67,9 @@ erDiagram
 - `landing_pages.draft` is rebuilt field by field on every save. Visitors read `landing_page_versions` only, through the server. `landing_page_days` holds totals, never visitors.
 - `lead_activities` has no way to be edited, and goes only when its lead is deleted. Each company has exactly one won and one lost stage.
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
-- Files are in the private `brand-assets` storage bucket and count against the storage limit.
+- Pictures are in the private `brand-assets` storage bucket, videos, sounds and PDFs in `brand-media`. All count against the storage limit from the moment an upload starts.
+- A video, sound or PDF stays `uploading` until the server has checked it. Unfinished ones are removed after a day.
+- Posters and landing pages can use only photos and logos.
 
 ## Changing it
 

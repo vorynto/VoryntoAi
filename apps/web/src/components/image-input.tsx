@@ -17,6 +17,8 @@ async function shrink(file: File) {
   } finally { picture.close(); }
   return null;
 }
+/** The picture itself, or a smaller copy that can be sent. Null when it can't be made small enough. */
+export const smallEnough = async (file: File) => (file.size <= MAX_BYTES ? file : shrink(file));
 async function prepare(e: ChangeEvent<HTMLInputElement>) {
   const input = e.currentTarget; const file = input.files?.[0]; input.setCustomValidity("");
   if (!file || file.size <= MAX_BYTES) return;

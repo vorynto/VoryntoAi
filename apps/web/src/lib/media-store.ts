@@ -1,0 +1,31 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { looksLike } from "./media";
+import { BUCKET } from "./studio";
+import { serviceClient } from "./supabase/server";
+/* Call these only with a row the signed-in user was allowed to read or delete. */
+export const MEDIA_BUCKET = "brand-media";
+const bucketOf = (kind: string) => (kind === "photo" || kind === "logo" ? BUCKET : MEDIA_BUCKET);
+/** An address that works for an hour, for playing or downloading a file straight from storage. */
+export async function linkTo(a: { kind: string; storage_path: string }, download?: string) {
+  const { data, error } = await serviceClient().storage.from(bucketOf(a.kind)).createSignedUrl(a.storage_path, 3600, download ? { download } : undefined); if (error) throw new Error("asset_unavailable"); return data.signedUrl;
+}
+export async function removeFiles(rows: { kind: string; storage_path: string }[]) {
+  for (const bucket of [BUCKET, MEDIA_BUCKET]) { const paths = rows.filter((r) => bucketOf(r.kind) === bucket).map((r) => r.storage_path); if (!paths.length) continue; const { error } = await serviceClient().storage.from(bucket).remove(paths); if (error) { console.error("Files not removed", error.message); return false; } }
+  return true;
+}
+/** Reads a stored file once, a piece at a time, to check its size and type and take its fingerprint. */
+export async function inspect(a: { kind: string; mime: string; bytes: number; storage_path: string }): Promise<{ hash: string } | { error: string }> {
+  const lost = { error: "The upload didn’t finish. Try again." }; let r: Response; try { r = await fetch(await linkTo(a), { cache: "no-store" }); } catch { return lost; } if (!r.ok || !r.body) return lost;
+  const hash = createHash("sha256"); let size = 0; let head = new Uint8Array(0); const reader = r.body.getReader();
+  try {
+    for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > a.bytes) { await reader.cancel(); return lost; } if (head.length < 16) { const both = new Uint8Array(Math.min(16, head.length + value.length)); both.set(head); both.set(value.subarray(0, both.length - head.length), head.length); head = both; } hash.update(value); }
+  } catch { return lost; }
+  if (size !== a.bytes) return lost; if (!looksLike(a.mime, head)) return { error: "That file isn’t what its name says. Check that it opens on your computer." };
+  return { hash: hash.digest("hex") };
+}
+/** Uploads that were started and never finished. Their space is given back after a day. */
+export async function clearStaleUploads() {
+  const db = serviceClient(); const { data, error } = await db.from("brand_assets").select("id, kind, storage_path").eq("status", "uploading").lt("created_at", new Date(Date.now() - 86_400_000).toISOString()).limit(200); if (error) throw new Error(error.message); if (!data.length) return 0;
+  if (!(await removeFiles(data))) throw new Error("files not removed"); const gone = await db.from("brand_assets").delete().in("id", data.map((a) => a.id)); if (gone.error) throw new Error(gone.error.message); return data.length;
+}
