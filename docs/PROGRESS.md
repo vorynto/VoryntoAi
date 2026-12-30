@@ -13,7 +13,7 @@
 
 **Not built:** reading PDFs, Word files or websites into facts, search by meaning, talking back and forth about one plan, steps that depend on each other, autopilot, and steps for ads, video, messages, landing pages, leads or reports.
 
-**Not on the hosted database yet.** Until `20270109000100_command_center.sql` is applied there, the live site shows the module as not released.
+**On the hosted database** since 30 December 2026. All nineteen migrations match the tested local copy. No company has used it on the live site yet.
 
 ## 30 December 2026: Media library and search
 
