@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useFonts } from "@vorynto/poster";
 import { writeAds, type AdsJob } from "./ads.ts";
 import type { Run } from "./ask.ts";
+import { takeTurn, type CallJob } from "./call.ts";
 import { planCommand, type CommandJob } from "./command.ts";
 import { fetcher } from "./net.ts";
 import { writePost, type PostJob } from "./post.ts";
@@ -53,7 +54,7 @@ async function makeVideo(job: RenderJob & { save_to: string }) {
     return { p_bytes: m.bytes + m.cover.length, p_hash: m.hash, p_seconds: m.seconds, p_notes: m.notes };
   } finally { await m.clean(); }
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (CallJob & { kind: "call.turn" }) | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -73,6 +74,10 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
   if (job.kind === "whatsapp.reply") {
     const r = await writeReply(job, { providers, log: record(job, "whatsapp_assistant", "whatsapp.reply") });
     return { kept: await rpc("complete_chat_job", { ...lock, p_action: r.action, p_text: r.text, p_facts: r.facts, p_made_with: r.made_with }), made_with: r.made_with };
+  }
+  if (job.kind === "call.turn") {
+    const c = await takeTurn(job, { providers, log: record(job, "voice_assistant", "call.turn") });
+    return { kept: await rpc("complete_call_turn", { ...lock, p_wants: c.wants, p_answered: c.answered, p_asked: c.asked, p_reply: c.reply, p_facts: c.facts, p_made_with: c.made_with }), made_with: c.made_with };
   }
   if (job.kind === "ads.write") {
     const a = await writeAds(job, { providers, log: record(job, "ads_specialist", "ads.copy") });

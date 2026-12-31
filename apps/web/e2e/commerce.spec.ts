@@ -47,8 +47,8 @@ test("locked modules stay locked by URL, and the plan’s brand limit holds", as
   await logIn(page, owner);
   await page.goto(`/app/${slug}/modules/voice`);
   await expect(page.getByText("Not in your plan")).toBeVisible();
-  await expect(page.getByText("On sale when released")).toBeVisible();
-  await page.goto(`/checkout?workspace=${slug}&kind=addon&addon=voice_module`);
+  await expect(page.getByRole("link", { name: "Buy add-on" })).toBeVisible();
+  await page.goto(`/checkout?workspace=${slug}&kind=addon&addon=voice_minutes_100`); // Calling minutes aren’t released, so they can’t be bought.
   await expect(page.getByRole("heading", { name: "Choose a plan first" })).toBeVisible();
   await page.goto(`/app/${slug}/brands`);
   await page.getByLabel("Brand name").fill("Kaveri Coffee");

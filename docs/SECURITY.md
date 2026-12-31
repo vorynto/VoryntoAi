@@ -20,6 +20,7 @@
 | Text in a request or a saved fact tries to give the AI orders | The planner only returns a list from fixed kinds of step. A person approves it, and every step is checked again with that person's rights | `command.test.ts` |
 | Forged WhatsApp message | HMAC on the raw body. Without the secret the address does not exist. Repeats are ignored by message id | `whatsapp.spec.ts`, `whatsapp.test.ts` |
 | A customer’s message tries to give the assistant orders | It has no tools. A reply must match a schema and name a saved fact that holds its numbers. Otherwise a person answers | `apps/worker/test/whatsapp.test.ts` |
+| A caller’s words try to give the phone assistant orders, or someone is called who shouldn’t be | It has no tools and can’t change its script. `app.call_blockers` checks consent, hours, the do-not-call list and the stop | `voice.test.ts`, `apps/worker/test/call.test.ts` |
 | Search shows another company's data | The search runs with the reader's own access, so row level security applies to every result | `media.test.ts`, `isolation.test.ts` |
 | Text in a brief that tries to instruct the model | The model has no tools, its reply must match a schema, and a check rejects invented numbers and links | `worker.test.ts` |
 | Company text sent to an outside AI | Off until the company turns it on | `posters.test.ts` |

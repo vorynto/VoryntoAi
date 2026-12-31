@@ -54,6 +54,7 @@ erDiagram
 | Notifications | `notifications`, `notification_settings` |
 | Automation | `automations`, `automation_versions`, `automation_runs` |
 | Advertising | `ad_plans`. Results are in `ad_spend` |
+| Phone calls | `voice_assistants`, `voice_calls`, `voice_lines`, `voice_blocks`, `voice_stops` |
 | Analytics | `ad_spend` |
 | Website checks | `sites`, `site_checks`, `site_pages`, `site_issues`, `site_issue_marks` |
 | Calendar | `calendar_entries` |
@@ -80,4 +81,4 @@ erDiagram
 
 Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
 
-Tables for ad accounts, uploaded documents, agents and voice arrive with those modules. Empty tables would only suggest features that do not exist.
+Tables for ad accounts, uploaded documents, agents and phone numbers arrive with those modules. Empty tables would only suggest features that do not exist.

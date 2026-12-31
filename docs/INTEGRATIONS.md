@@ -14,7 +14,7 @@
 | WhatsApp Business Platform | Written from Meta’s documentation, tested against a stand-in, never run with Meta | [Steps](#whatsapp) |
 | LinkedIn and X publishing | Not built. People post by hand | [Steps](#social-publishing) |
 | YouTube | Planned | App review |
-| Telephony (Exotel, Twilio, Plivo) | Planned | Account and Indian calling compliance |
+| Telephony (Exotel, Twilio, Plivo) | Planned. Practice calls only | Account and Indian calling compliance |
 | Self-hosted AI (OpenAI-compatible) | Built, run with a real small model on llama.cpp | [Steps](#ai-providers) |
 | Anthropic Claude | Adapter written, tested against a stand-in, never run with a key | [Steps](#ai-providers) |
 | OpenAI | Adapter written, tested against a stand-in, never run with a key | [Steps](#ai-providers) |
@@ -70,6 +70,17 @@ Practice chats need none of this. For a real number:
 The worker calls version 27.0 of Meta's API. Meta retires old versions, so check it once a year. Customers can hide their phone number. They are then known by Meta's own id.
 
 Still to build: templates and their approval, media, and companies connecting their own number (Embedded Signup, which needs Meta's app review).
+
+## Phone calls
+
+Practice calls need none of this. No code for a phone company exists yet, because the right shape depends on which one is chosen. For real calls:
+
+1. Choose a provider that is licensed for the calls you want in India (Exotel, Twilio and Plivo are candidates). Ask each about streaming call audio, recording, transfers, Indian numbers and price per minute.
+2. Ask the provider, and a lawyer, what registration, number series, consent, do-not-disturb checks and recording notices apply to automated calls. Get this in writing before calling anyone.
+3. Choose speech recognition and a computer voice, and listen to both in Tamil, Hindi and Indian English.
+4. Build the adapter in `apps/worker`. It must ask `app.call_blockers` before every outgoing call, add "don't call again" to `voice_blocks`, stop when `voice_stops` has a row, and reserve and use `calling_minutes`. Audio needs a connection that stays open, which the worker on Vercel doesn't have, so it needs its own server.
+5. Keep provider tokens encrypted in their own server-only table. Check the signature of every webhook.
+6. Call your own phones first. Then update the table above, and set `calling_minutes` to beta.
 
 ## AI providers
 

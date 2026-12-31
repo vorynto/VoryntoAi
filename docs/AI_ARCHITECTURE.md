@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster and caption writing, a planner (the Command Center), the WhatsApp assistant and saved facts are built. The other agents, document upload and autopilot are planned.
+Poster and caption writing, a planner (the Command Center), the WhatsApp assistant, a phone assistant for practice calls and saved facts are built. The other agents, document upload and autopilot are planned.
 
 ## Posters, as built
 
@@ -45,6 +45,15 @@ A customer's message waits three seconds, so several quick ones share a reply. I
 - **What it may return.** Answer, hello, thanks or person, with the numbers of the facts it used and whether it is sure. Hello and thanks use our fixed texts.
 - **What is checked.** An answer needs a fact, and every number, link and strong claim must be in the facts it named. The database checks again that the facts belong to the company and brand.
 - **When it stops.** The reply is dropped if the customer has written again or a person has answered. A failure, a doubt or a missing credit hands the chat to a person.
+
+## Phone assistant, as built (practice calls)
+
+The database holds the script and decides what is said next. Each thing the caller says queues a `call.turn` job, ahead of all other work. The first one that succeeds uses the call's single credit.
+
+- **What a model returns.** What the caller wants (carry on, a person, stop, goodbye), whether they answered or asked something, and a reply with the facts behind it.
+- **What is checked.** The same as for WhatsApp. A reply that fails is dropped, the question is noted for the team, and the call goes on.
+- **What it can't do.** Change the script, supply the caller's answer, or skip the words that say it is automated. "Stop" and "a person" in plain words are caught by rules before any model is asked.
+- **When it is slow or fails.** The script carries on by rules. After 30 seconds the caller can speak again without waiting.
 
 ## Whole-platform design (planned)
 

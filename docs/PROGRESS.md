@@ -1,5 +1,15 @@
 # Progress
 
+## 31 December 2026: AI Voice Calling, practice calls only (beta)
+
+**Built and tested:**
+- **A phone assistant for each brand:** greeting, up to eight questions, closing words, English, Tamil or Hindi, call length, days and hours. It always says that it is automated.
+- **Practice calls, typed in the browser:** someone calls the business, or the assistant calls a lead. The device's own voice can read the assistant's words aloud.
+- **Works without AI.** The script then runs by rules, and questions are noted for the team. With AI, it answers from saved facts only, for one credit a call. It was run with a stand-in model, never a real one.
+- **Calling rules in the database:** consent, the do-not-call list, 10 am to 9 pm in India, and a stop for all calls. A practice call to a lead says whether a real one would have been allowed.
+
+**Not built:** real calls of any kind. No phone company is connected. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [INTEGRATIONS.md](INTEGRATIONS.md#phone-calls).
+
 ## 31 December 2026: works where supabase.co is blocked
 
 Some Indian internet providers have blocked supabase.co. Browsers no longer need it: uploads (in 6 MB pieces that survive a dropped connection), playback and downloads go through `/files` on our own domain, and a sign-up, sign-in or reset link that won't open can be pasted into the page instead. Browser tests run these with Supabase's address blocked. The emails themselves still link to supabase.co until SMTP and our templates are set up.

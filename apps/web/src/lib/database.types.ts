@@ -2287,6 +2287,148 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"voice_assistants": {
+                  Row: {
+                    "brand_id": string,"closing": string,"created_at": string,"days": (number)[],"from_hour": number,"greeting": string,"id": string,"language": string,"max_minutes": number,"questions": (string)[],"status": string,"tenant_id": string,"to_hour": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"closing": string,"created_at"?: string,"days"?: (number)[],"from_hour"?: number,"greeting": string,"id"?: string,"language"?: string,"max_minutes"?: number,"questions"?: (string)[],"status"?: string,"tenant_id": string,"to_hour"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string,"closing"?: string,"created_at"?: string,"days"?: (number)[],"from_hour"?: number,"greeting"?: string,"id"?: string,"language"?: string,"max_minutes"?: number,"questions"?: (string)[],"status"?: string,"tenant_id"?: string,"to_hour"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "voice_assistants_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: true
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "voice_assistants_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"voice_blocks": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"note": string,"phone": string,"phone_key": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string,"phone": string,"phone_key": string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string,"phone"?: string,"phone_key"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "voice_blocks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "voice_blocks_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"voice_calls": {
+                  Row: {
+                    "answers": NonNullable<Json>,"assistant_id": string,"blocked_by": (string)[],"brand_id": string,"charged": boolean,"closing": string,"created_at": string,"created_by": string | null,"direction": string,"ended_at": string | null,"id": string,"kind": string,"language": string,"last_line": number | null,"lead_id": string | null,"max_minutes": number,"outcome": string | null,"questions": (string)[],"seconds": number,"status": string,"step": number,"tenant_id": string,"to_follow_up": (string)[],"waiting": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"assistant_id": string,"blocked_by"?: (string)[],"brand_id": string,"charged"?: boolean,"closing": string,"created_at"?: string,"created_by"?: string | null,"direction": string,"ended_at"?: string | null,"id"?: string,"kind"?: string,"language": string,"last_line"?: number | null,"lead_id"?: string | null,"max_minutes": number,"outcome"?: string | null,"questions": (string)[],"seconds"?: number,"status"?: string,"step"?: number,"tenant_id": string,"to_follow_up"?: (string)[],"waiting"?: boolean
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"assistant_id"?: string,"blocked_by"?: (string)[],"brand_id"?: string,"charged"?: boolean,"closing"?: string,"created_at"?: string,"created_by"?: string | null,"direction"?: string,"ended_at"?: string | null,"id"?: string,"kind"?: string,"language"?: string,"last_line"?: number | null,"lead_id"?: string | null,"max_minutes"?: number,"outcome"?: string | null,"questions"?: (string)[],"seconds"?: number,"status"?: string,"step"?: number,"tenant_id"?: string,"to_follow_up"?: (string)[],"waiting"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "voice_calls_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "voice_calls_tenant_id_assistant_id_fkey"
+      columns: ["tenant_id","assistant_id"]
+isOneToOne: false
+      referencedRelation: "voice_assistants"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "voice_calls_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "voice_calls_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "voice_calls_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"voice_lines": {
+                  Row: {
+                    "body": string,"call_id": string,"created_at": string,"fact_ids": (string)[],"id": number,"tenant_id": string,"who": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"call_id": string,"created_at"?: string,"fact_ids"?: (string)[],"id"?: never,"tenant_id": string,"who": string
+                  }
+                  Update: {
+                    "body"?: string,"call_id"?: string,"created_at"?: string,"fact_ids"?: (string)[],"id"?: never,"tenant_id"?: string,"who"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "voice_lines_tenant_id_call_id_fkey"
+      columns: ["tenant_id","call_id"]
+isOneToOne: false
+      referencedRelation: "voice_calls"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"voice_stops": {
+                  Row: {
+                    "created_at": string,"stopped_by": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"stopped_by"?: string | null,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"stopped_by"?: string | null,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "voice_stops_stopped_by_fkey"
+      columns: ["stopped_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "voice_stops_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"website_leads": {
                   Row: {
                     "company": string | null,"created_at": string,"email": string,"id": string,"kind": string,"message": string,"name": string,"phone": string | null,"preferred_time": string | null,"status": string
@@ -2530,6 +2672,9 @@ isOneToOne: false
 "authorize_action":
 { Args: { "p_brand"?: string,"p_permission": string,"p_tenant": string }; Returns: Json
                            },
+"block_number":
+{ Args: { "p_note": string,"p_phone": string,"p_tenant": string }; Returns: undefined
+                           },
 "cancel_ad_writing":
 { Args: { "p_plan": string }; Returns: undefined
                            },
@@ -2574,6 +2719,9 @@ isOneToOne: false
                            },
 "complete_ads_job":
 { Args: { "p_content": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
+                           },
+"complete_call_turn":
+{ Args: { "p_answered": boolean,"p_asked": boolean,"p_facts": (string)[],"p_job": string,"p_made_with": string,"p_reply": string,"p_token": string,"p_wants": string }; Returns: boolean
                            },
 "complete_chat_job":
 { Args: { "p_action": string,"p_facts": (string)[],"p_job": string,"p_made_with": string,"p_text": string,"p_token": string }; Returns: boolean
@@ -2678,6 +2826,9 @@ isOneToOne: false
 "delete_media_folder":
 { Args: { "p_folder": string }; Returns: undefined
                            },
+"delete_practice_call":
+{ Args: { "p_call": string }; Returns: undefined
+                           },
 "delete_quick_reply":
 { Args: { "p_reply": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2733,6 +2884,9 @@ isOneToOne: false
                            },
 "get_public_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"hang_up":
+{ Args: { "p_call": string }; Returns: undefined
                            },
 "hide_site_issue":
 { Args: { "p_code": string,"p_hidden": boolean,"p_site": string }; Returns: undefined
@@ -2926,6 +3080,9 @@ isOneToOne: false
 "save_video":
 { Args: { "p_brand": string,"p_brief": Json,"p_document": Json,"p_expected": string,"p_idempotency_key": string,"p_name": string,"p_shape": string,"p_tenant": string,"p_video": string,"p_write": boolean }; Returns: string
                            },
+"save_voice_assistant":
+{ Args: { "p_brand": string,"p_closing": string,"p_days": (number)[],"p_from": number,"p_greeting": string,"p_language": string,"p_max_minutes": number,"p_on": boolean,"p_questions": (string)[],"p_tenant": string,"p_to": number }; Returns: string
+                           },
 "save_whatsapp_number":
 { Args: { "p_handover": string,"p_intro": string,"p_make_leads": boolean,"p_mode": string,"p_name": string,"p_number": string,"p_on": boolean }; Returns: undefined
                            },
@@ -2967,11 +3124,20 @@ isOneToOne: false
 "solve_ticket":
 { Args: { "p_ticket": string }; Returns: undefined
                            },
+"speak_as_caller":
+{ Args: { "p_call": string,"p_seen": number,"p_text": string }; Returns: undefined
+                           },
+"start_practice_call":
+{ Args: { "p_assistant": string,"p_direction": string,"p_lead": string }; Returns: string
+                           },
 "start_trial":
 { Args: { "p_company": Json,"p_interval": string,"p_user": string,"p_version": string }; Returns: string
                            },
 "start_whatsapp_practice":
 { Args: { "p_brand": string,"p_tenant": string }; Returns: string
+                           },
+"stop_all_calls":
+{ Args: { "p_stop": boolean,"p_tenant": string }; Returns: undefined
                            },
 "submit_ad_plan":
 { Args: { "p_note": string,"p_plan": string,"p_revision": string }; Returns: string
@@ -2999,6 +3165,9 @@ isOneToOne: false
                            },
 "turn_on_automation":
 { Args: { "p_automation": string,"p_version": number }; Returns: undefined
+                           },
+"unblock_number":
+{ Args: { "p_block": string,"p_tenant": string }; Returns: undefined
                            },
 "unpublish_landing_page":
 { Args: { "p_page": string }; Returns: undefined
