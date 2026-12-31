@@ -50,6 +50,7 @@ erDiagram
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
 | Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
+| Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |
 | Tasks | `tasks`, `task_activities` |
 | Notifications | `notifications`, `notification_settings` |
 | Automation | `automations`, `automation_versions`, `automation_runs` |

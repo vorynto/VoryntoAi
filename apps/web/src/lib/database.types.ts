@@ -731,6 +731,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"help_questions": {
+                  Row: {
+                    "answer": string,"articles": (string)[],"asked_by": string,"created_at": string,"follows": string | null,"helpful": boolean | null,"id": string,"made_with": string | null,"question": string,"status": string,"tenant_id": string,"ticket_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string,"articles"?: (string)[],"asked_by": string,"created_at"?: string,"follows"?: string | null,"helpful"?: boolean | null,"id"?: string,"made_with"?: string | null,"question": string,"status"?: string,"tenant_id": string,"ticket_id"?: string | null
+                  }
+                  Update: {
+                    "answer"?: string,"articles"?: (string)[],"asked_by"?: string,"created_at"?: string,"follows"?: string | null,"helpful"?: boolean | null,"id"?: string,"made_with"?: string | null,"question"?: string,"status"?: string,"tenant_id"?: string,"ticket_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_questions_asked_by_fkey"
+      columns: ["asked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_questions_follows_fkey"
+      columns: ["follows"]
+isOneToOne: false
+      referencedRelation: "help_questions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_questions_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_questions_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "support_tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invitations": {
                   Row: {
                     "brand_ids": (string)[] | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"is_owner": boolean,"role_id": string | null,"status": string,"tenant_id": string,"token_hash": string
@@ -2607,6 +2645,11 @@ isOneToOne: false
 "admin_grant_support_access":
 { Args: { "p_minutes"?: number,"p_reason": string,"p_tenant": string }; Returns: string
                            },
+"admin_help_gaps":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "asked_at": string,"question": string,"status": string
+            }[]
+                           },
 "admin_reply_ticket":
 { Args: { "p_body": string,"p_then": string,"p_ticket": string }; Returns: string
                            },
@@ -2659,6 +2702,9 @@ isOneToOne: false
                            },
 "archive_video":
 { Args: { "p_video": string }; Returns: undefined
+                           },
+"ask_help":
+{ Args: { "p_follows": string,"p_question": string,"p_tenant": string }; Returns: string
                            },
 "assign_chat":
 { Args: { "p_chat": string,"p_user": string }; Returns: undefined
@@ -2731,6 +2777,9 @@ isOneToOne: false
                            },
 "complete_free_order":
 { Args: { "p_order": string }; Returns: undefined
+                           },
+"complete_help_answer":
+{ Args: { "p_answer": string,"p_articles": (string)[],"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
                            },
 "complete_post_job":
 { Args: { "p_captions": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
@@ -2903,6 +2952,9 @@ isOneToOne: false
 "lead_report":
 { Args: { "p_brand": string,"p_from": string,"p_tenant": string }; Returns: Json
                            },
+"link_help_ticket":
+{ Args: { "p_question": string,"p_ticket": string }; Returns: undefined
+                           },
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
                            },
@@ -2935,6 +2987,9 @@ isOneToOne: false
                            },
 "quote_order":
 { Args: { "p_addon"?: string,"p_country"?: string,"p_coupon"?: string,"p_currency"?: string,"p_interval"?: string,"p_kind": string,"p_quantity"?: number,"p_state"?: string,"p_tenant": string,"p_user": string,"p_version"?: string }; Returns: Json
+                           },
+"rate_help":
+{ Args: { "p_helpful": boolean,"p_question": string }; Returns: undefined
                            },
 "rate_ticket":
 { Args: { "p_note": string,"p_rating": string,"p_ticket": string }; Returns: undefined

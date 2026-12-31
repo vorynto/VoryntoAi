@@ -143,6 +143,8 @@ const messages: Record<string, string> = {
   AUTOMATION_OWNER: "Whoever turned this on no longer has the access this step needs. Someone with access can turn it on again.",
   AUTOMATION_STAGE: "The stage this step uses was removed. Choose another.",
   TOO_MANY_AUTOMATIONS: "A workspace can have 50 automations. Delete one you no longer use.",
+  INVALID_HELP_QUESTION: "Write a question of 3 to 500 characters.", HELP_THINKING: "The assistant is still answering your last question.", HELP_MOVED_ON: "You’ve already asked something after that. Reload the page.",
+  TOO_MANY_HELP_QUESTIONS: "You’ve asked a lot of questions in the last hour. Try again later, or ask our team.",
   SUPPORT_SUBJECT_REQUIRED: "Give it a short title, up to 160 characters.",
   SUPPORT_MESSAGE_REQUIRED: "Write the message first.",
   SUPPORT_MESSAGE_LONG: "That message is too long. Keep it under 8,000 characters.",

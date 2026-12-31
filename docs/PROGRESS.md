@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026: AI support assistant
+
+Anyone in a workspace can ask a question in Help and support, also while it is unpaid. The assistant answers from the published help articles, shows which ones, and never sees the workspace. Without AI, or when it isn't sure, it lists articles that match and offers our team, and the question goes into the ticket. It uses no customer credits. Each person gets 20 AI answers a day and each company 60 (`help_assistant` in platform settings). Super Admin, Help articles, lists what the articles didn't answer, without saying who asked. It was run with a stand-in model, never a real one.
+
 ## 31 December 2026: AI Voice Calling, practice calls only (beta)
 
 **Built and tested:**

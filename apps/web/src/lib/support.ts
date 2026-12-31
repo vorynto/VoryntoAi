@@ -9,6 +9,16 @@ export const STATUS: Record<string, { customer: string; staff: string; tone: Ton
 export const SECTIONS = { start: "Getting started", guides: "Guides", billing: "Plans and billing", account: "Your account and team" } as const;
 export type Article = { slug: string; section: keyof typeof SECTIONS; title: string; summary: string; body: string; updated_at: string };
 
+type Asked = { id: string; follows: string | null; created_at: string };
+/** The whole conversation a question belongs to, oldest first. */
+export function conversation<T extends Asked>(all: T[], id: string): T[] {
+  let first = all.find((q) => q.id === id); if (!first) return [];
+  for (let b; (b = all.find((q) => q.id === first!.follows)); ) first = b;
+  const out = [first]; for (let n; (n = all.find((q) => q.follows === out.at(-1)!.id)); ) out.push(n); return out;
+}
+/** The database lets people carry on after this long too. */
+export const tooSlow = (at: string, now = Date.now()) => now - Date.parse(at) > 45_000;
+
 /** How long until a reply is late, or how late it is. */
 export function replyDue(at: string | null, now = Date.now()): { text: string; late: boolean } | null {
   if (!at) return null; const min = Math.round((Date.parse(at) - now) / 60_000), n = Math.abs(min);

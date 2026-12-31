@@ -43,7 +43,6 @@
 
 **Later**
 1. Website CMS and blog
-1. AI support chatbot, answering only from the help articles
 2. Automatic renewals
 3. WhatsApp
 4. Meta and Google lead forms straight into leads

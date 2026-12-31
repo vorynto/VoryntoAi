@@ -8,6 +8,7 @@
 - **AI Voice Calling makes no real calls.** There is no phone company, speech recognition, recording, transfer to a person, retry, call budget or minute counting yet. Calling minutes stay unreleased, so nobody can buy them. The module's add-on can be bought once you price it, so price it as practice only or keep it off sale.
 - **"Don't call again" in a practice call changes nothing outside it.** A real call must add the number to the do-not-call list. That comes with the phone connection.
 - **A Tamil and a Hindi speaker should check the phone assistant's fixed phrases**, and the words that end a call or ask for a person.
+- **The support assistant is only as good as the help articles,** and nobody has reviewed all of those yet. It has never run with a real model. Without AI, only questions in English find articles.
 - **The time a video takes on Vercel hasn't been measured.** The worker has 1 GB of memory there and a one-minute video was made within that in a test. If videos fail or are slow, give the worker more memory in `apps/web/vercel.json`.
 - **Videos have no computer voice.** Customers record the script themselves. Subtitles show for the whole scene and aren't matched to the recording.
 - **Sign-up, sign-in and reset emails link to supabase.co, which some Indian providers block.** Supabase doesn't let a new free project change its emails until it has its own SMTP. Until then people paste the link. The fix is SMTP plus the templates in `supabase/templates`.

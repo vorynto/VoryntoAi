@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster and caption writing, a planner (the Command Center), the WhatsApp assistant, a phone assistant for practice calls and saved facts are built. The other agents, document upload and autopilot are planned.
+Poster and caption writing, a planner (the Command Center), the WhatsApp assistant, a phone assistant for practice calls, a support assistant and saved facts are built. The other agents, document upload and autopilot are planned.
 
 ## Posters, as built
 
@@ -54,6 +54,13 @@ The database holds the script and decides what is said next. Each thing the call
 - **What is checked.** The same as for WhatsApp. A reply that fails is dropped, the question is noted for the team, and the call goes on.
 - **What it can't do.** Change the script, supply the caller's answer, or skip the words that say it is automated. "Stop" and "a person" in plain words are caught by rules before any model is asked.
 - **When it is slow or fails.** The script carries on by rules. After 30 seconds the caller can speak again without waiting.
+
+## Support assistant, as built
+
+- **What a model sees.** The question, the one before it with its answer, and up to six matching published articles, or every article that fits when none match. Nothing about the company or the person.
+- **What is checked.** An answer needs an article, and every number and strong claim must be in it. The database checks again that the article was one it was given and is still published.
+- **When it can't answer.** Matching articles are listed and our team is offered. Questions about someone's own account always go that way.
+- **Cost.** Ours, not the customer's. It is limited per person and company each day, and by the provider's daily budget. A company that hasn't allowed outside AI gets articles only.
 
 ## Whole-platform design (planned)
 
