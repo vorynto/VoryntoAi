@@ -93,7 +93,7 @@ test("an invited teammate gets only their role’s access", async ({ page, brows
 test("a trial needs no payment, and a second one is refused", async ({ page }) => {
   await page.goto("/pricing");
   await page.getByTestId("plan-growth").getByRole("link", { name: /trial/ }).click();
-  await signUp(page, `${id}-t@example.test`);
+  await signUp(page, `${id}-t@example.test`, "Asha Raman", true); // with the link pasted, as for a network that blocks it
   await fillCompany(page, `Trial ${id}`);
   await page.getByLabel("State").selectOption("Kerala");
   await page.getByRole("button", { name: "Start trial" }).click();

@@ -86,3 +86,4 @@
 | D82 | An approval names one finished file, and only that file can be downloaded | An approver must have watched exactly what goes out | Every change means making it again |
 | D83 | The first finished making counts as one video. Every making uses its length in minutes, rounded up | Corrections shouldn't use up a customer's videos | A short video still uses a whole minute |
 | D84 | One video at a time on each worker | It takes most of a machine, and posters and captions must not wait behind it | Videos queue when many are asked for |
+| D85 | Browsers reach storage through `/files` on our domain, and people can paste an email link that won't open | Indian internet providers have blocked supabase.co, which stopped a real sign-up. A Supabase custom domain costs extra | Large files use the site's bandwidth, and one transfer must start answering within Vercel's two-minute limit |

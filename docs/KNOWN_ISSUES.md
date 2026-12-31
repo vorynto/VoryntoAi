@@ -7,6 +7,8 @@
 - **WhatsApp has never been run with a real number.** Only practice chats work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
 - **The time a video takes on Vercel hasn't been measured.** The worker has 1 GB of memory there and a one-minute video was made within that in a test. If videos fail or are slow, give the worker more memory in `apps/web/vercel.json`.
 - **Videos have no computer voice.** Customers record the script themselves. Subtitles show for the whole scene and aren't matched to the recording.
+- **Sign-up, sign-in and reset emails link to supabase.co, which some Indian providers block.** Supabase doesn't let a new free project change its emails until it has its own SMTP. Until then people paste the link. The fix is SMTP plus the templates in `supabase/templates`.
+- **Google sign-in would also pass through supabase.co.** It is off. Turning it on needs a Supabase custom domain first.
 - **No advertising account is connected.** Ads are planned here and run by hand. The Google Ads Editor file has never been imported. Follow [INTEGRATIONS.md](INTEGRATIONS.md#advertising).
 - **A native speaker should check the assistant’s fixed Tamil and Hindi greetings**, and its replies in every language.
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).

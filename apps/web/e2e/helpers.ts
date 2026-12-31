@@ -27,14 +27,25 @@ export async function mailLink(to: string, subject: RegExp): Promise<string> {
   }, { timeout: 20_000, message: `email to ${to}` }).not.toBe("");
   return href;
 }
-export async function signUp(page: Page, email: string, name = "Asha Raman") {
+/** Some Indian internet providers block supabase.co. Everything must work with the browser unable to reach it. */
+export const blockSupabase = (page: Page) => page.context().route((u) => u.origin === new URL(envValue("NEXT_PUBLIC_SUPABASE_URL")).origin, (r) => r.abort("connectionclosed"));
+export async function signUp(page: Page, email: string, name = "Asha Raman", paste = false) {
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await page.goto(await mailLink(email, /confirm/i));
+  const link = await mailLink(email, /confirm/i);
+  if (paste) {
+    // The address in Supabase's own default email.
+    const q = new URL(link).searchParams; const back = new URL(link); back.searchParams.delete("token_hash"); back.searchParams.delete("type");
+    await page.getByText("The link in the email doesn’t open?").click();
+    await page.getByLabel("Link from the email").fill(`https://ref.supabase.co/auth/v1/verify?token=${q.get("token_hash")}&type=signup&redirect_to=${encodeURIComponent(back.href)}`);
+    await page.getByRole("button", { name: "Continue" }).click();
+    return;
+  }
+  await page.goto(link);
   await page.getByRole("button", { name: "Confirm and continue" }).click();
 }
 export async function logIn(page: Page, email: string) {

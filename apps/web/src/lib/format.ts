@@ -12,6 +12,13 @@ export type Interval = keyof typeof INTERVALS;
 export const isInterval = (v: unknown): v is Interval => typeof v === "string" && v in INTERVALS;
 export const intervalMonths = { monthly: 1, quarterly: 3, annual: 12 } as const;
 export const intervalUnit = { monthly: "month", quarterly: "quarter", annual: "year" } as const;
+/** What an email link says, whether it points at this site or at Supabase. Some internet providers in India block supabase.co, so people can paste a link that won't open. */
+export function readEmailLink(text: string): { token_hash: string; type: string; next: string } | null {
+  const raw = text.trim(); if (raw.length > 4000 || !URL.canParse(raw)) return null;
+  const q = new URL(raw).searchParams; const back = q.get("redirect_to") ?? "";
+  const token = q.get("token_hash") ?? q.get("token"); const type = q.get("type");
+  return token && type ? { token_hash: token, type, next: safeNext(q.get("next") ?? (URL.canParse(back) ? new URL(back).searchParams.get("next") : null)) } : null;
+}
 /** Only same-site paths: blocks open redirects such as //evil.com or /\evil.com. */
 export const safeNext = (v: unknown, fallback = "/app") =>
   typeof v === "string" && /^\/(?![/\\])/.test(v) && !/[\\\u0000-\u001f]/.test(v) ? v : fallback;

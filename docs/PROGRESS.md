@@ -1,5 +1,9 @@
 # Progress
 
+## 31 December 2026: works where supabase.co is blocked
+
+Some Indian internet providers have blocked supabase.co. Browsers no longer need it: uploads, playback and downloads go through `/files` on our own domain, and a sign-up, sign-in or reset link that won't open can be pasted into the page instead. Browser tests run these with Supabase's address blocked. The emails themselves still link to supabase.co until SMTP and our templates are set up.
+
 ## 31 December 2026: AI Video Studio (beta)
 
 **Built and tested:**

@@ -6,7 +6,7 @@ import { id, refresh, str, ws } from "@/lib/action";
 import { isDay } from "@/lib/calendar";
 import { errorMessage } from "@/lib/errors";
 import { isRights, MAX_FILE, typeOf } from "@/lib/media";
-import { inspect, MEDIA_BUCKET, removeFiles } from "@/lib/media-store";
+import { inspect, MEDIA_BUCKET, onOurDomain, removeFiles } from "@/lib/media-store";
 import { getWorkspace } from "@/lib/session";
 import { UUID } from "@/lib/studio";
 import { serviceClient } from "@/lib/supabase/server";
@@ -20,7 +20,7 @@ export async function startUpload(slug: string, f: { brand: string; folder: stri
   if (error) return { error: errorMessage(error) };
   const up = await serviceClient().storage.from(MEDIA_BUCKET).createSignedUploadUrl(`${w.tenant.id}/${f.brand}/${asset}`);
   if (up.error) { console.error("No upload address", up.error.message); await w.db.from("brand_assets").delete().eq("id", asset); return { error: "The upload couldn’t start. Try again." }; }
-  return { asset, url: up.data.signedUrl, mime: t.mime };
+  return { asset, url: onOurDomain(up.data.signedUrl), mime: t.mime };
 }
 /** Reads what arrived. A file that isn't what was promised is removed. */
 export async function finishUpload(slug: string, asset: string): Promise<{ error: string } | { ok: true }> {

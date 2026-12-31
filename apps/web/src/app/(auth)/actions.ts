@@ -5,7 +5,7 @@ import type { ActionState } from "@/components/form";
 import { legalVersion } from "@/lib/content/site";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
-import { safeNext } from "@/lib/format";
+import { readEmailLink, safeNext } from "@/lib/format";
 import { clientInfo, withinRate } from "@/lib/request";
 import { serviceClient, userClient } from "@/lib/supabase/server";
 
@@ -85,6 +85,12 @@ export async function confirmLink(_: ActionState, data: FormData): Promise<Actio
   const { error } = await (await userClient()).auth.verifyOtp(r.data);
   if (error) return { error: "This link has expired or was already used. Ask for a new one." };
   redirect(safeNext(data.get("next")));
+}
+/** For a link that won't open because the reader's network blocks its address. The same one-time token, checked the same way. */
+export async function usePastedLink(state: ActionState, data: FormData): Promise<ActionState> {
+  const found = readEmailLink(String(data.get("link") ?? "")); if (!found) return { error: "That isn’t the link from our email. Copy the whole address and paste it again." };
+  if (!(await withinRate("paste-link", 20, 600))) return slow;
+  const form = new FormData(); for (const [k, v] of Object.entries(found)) form.set(k, v); return confirmLink(state, form);
 }
 export async function acceptInvite(_: ActionState, data: FormData): Promise<ActionState> {
   const { data: slug, error } = await (await userClient()).rpc("accept_invitation", { p_token: String(data.get("token")) });

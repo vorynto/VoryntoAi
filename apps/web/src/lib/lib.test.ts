@@ -5,7 +5,7 @@ import { services } from "./content/services";
 import { renderEmail } from "./email/templates";
 import { parseEnv } from "./env";
 import { errorMessage } from "./errors";
-import { money, safeNext, toCode } from "./format";
+import { money, readEmailLink, safeNext, toCode } from "./format";
 
 const base = { NEXT_PUBLIC_SITE_URL: "https://x.test", NEXT_PUBLIC_SUPABASE_URL: "https://s.test", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "p".repeat(12), SUPABASE_SECRET_KEY: "s".repeat(12), PAYMENT_PROVIDER: "sandbox", SANDBOX_WEBHOOK_SECRET: "w".repeat(32), CRON_SECRET: "c".repeat(16), SMTP_URL: "smtp://localhost", EMAIL_FROM: "a@b.test" };
 describe("environment", () => {
@@ -54,3 +54,15 @@ describe("calendar in India time", () => {
   it("suggests ten in the morning, or the next hour once that has passed", () => { const now = new Date("2026-12-28T06:40:00Z"); expect(suggestTime("2026-12-29", now)).toBe("2026-12-29T10:00"); expect(suggestTime("2026-12-28", now)).toBe("2026-12-28T13:00"); });
 });
 it("names the channel in a posting error", () => { expect(errorMessage({ message: "MEDIA_REQUIRED:Instagram" })).toMatch(/^Instagram needs a picture/); });
+describe("a link pasted from an email", () => {
+  it("reads Supabase's own link and ours the same way", () => {
+    const back = encodeURIComponent("https://ai.test/auth/confirm?next=" + encodeURIComponent("/checkout?plan=a&interval=monthly"));
+    const want = { token_hash: "pkce_abcdef123456", type: "signup", next: "/checkout?plan=a&interval=monthly" };
+    expect(readEmailLink(` https://ref.supabase.co/auth/v1/verify?token=pkce_abcdef123456&type=signup&redirect_to=${back}\n`)).toEqual(want);
+    expect(readEmailLink(`https://ai.test/auth/confirm?next=${encodeURIComponent(want.next)}&token_hash=pkce_abcdef123456&type=signup`)).toEqual(want);
+  });
+  it("refuses other text, and never sends anyone to another site", () => {
+    for (const bad of ["", "hello", "https://ai.test/", "https://ai.test/?token=abc"]) expect(readEmailLink(bad), bad).toBeNull();
+    expect(readEmailLink("https://x.test/?token=abc&type=signup&next=//evil.test")!.next).toBe("/app");
+  });
+});

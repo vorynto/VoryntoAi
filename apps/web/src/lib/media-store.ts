@@ -1,13 +1,17 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { env } from "./env";
 import { looksLike } from "./media";
 import { BUCKET } from "./studio";
 import { serviceClient } from "./supabase/server";
 /* Call these only with a row the signed-in user was allowed to read or delete. */
 export const MEDIA_BUCKET = "brand-media";
 const bucketOf = (kind: string) => (kind === "photo" || kind === "logo" ? BUCKET : MEDIA_BUCKET);
-/** An address that works for an hour, for playing or downloading a file straight from storage. */
-export async function linkTo(a: { kind: string; storage_path: string }, download?: string) {
+/** The same signed address on our own domain (next.config.ts passes it on). Some internet providers in India block supabase.co, so browsers never go there. */
+export const onOurDomain = (signed: string) => { const e = env(); const from = `${new URL(e.NEXT_PUBLIC_SUPABASE_URL).origin}/storage/v1/object/`; if (!signed.startsWith(from)) throw new Error("unexpected storage address"); return `${e.NEXT_PUBLIC_SITE_URL}/files/${signed.slice(from.length)}`; };
+/** An address that works for an hour, for playing or downloading a file from the browser. */
+export const linkTo = async (a: { kind: string; storage_path: string }, download?: string) => onOurDomain(await storageLink(a, download));
+async function storageLink(a: { kind: string; storage_path: string }, download?: string) {
   const { data, error } = await serviceClient().storage.from(bucketOf(a.kind)).createSignedUrl(a.storage_path, 3600, download ? { download } : undefined); if (error) throw new Error("asset_unavailable"); return data.signedUrl;
 }
 export async function removeFiles(rows: { kind: string; storage_path: string }[]) {
@@ -16,7 +20,7 @@ export async function removeFiles(rows: { kind: string; storage_path: string }[]
 }
 /** Reads a stored file once, a piece at a time, to check its size and type and take its fingerprint. */
 export async function inspect(a: { kind: string; mime: string; bytes: number; storage_path: string }): Promise<{ hash: string } | { error: string }> {
-  const lost = { error: "The upload didn’t finish. Try again." }; let r: Response; try { r = await fetch(await linkTo(a), { cache: "no-store" }); } catch { return lost; } if (!r.ok || !r.body) return lost;
+  const lost = { error: "The upload didn’t finish. Try again." }; let r: Response; try { r = await fetch(await storageLink(a), { cache: "no-store" }); } catch { return lost; } if (!r.ok || !r.body) return lost;
   const hash = createHash("sha256"); let size = 0; let head = new Uint8Array(0); const reader = r.body.getReader();
   try {
     for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > a.bytes) { await reader.cancel(); return lost; } if (head.length < 16) { const both = new Uint8Array(Math.min(16, head.length + value.length)); both.set(head); both.set(value.subarray(0, both.length - head.length), head.length); head = both; } hash.update(value); }

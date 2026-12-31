@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { account, envValue, join, logIn, sql, unique, workspace } from "./helpers";
+import { account, blockSupabase, envValue, join, logIn, sql, unique, workspace } from "./helpers";
 /* The media library, with files really going to storage, and the search box. */
 test.describe.configure({ mode: "serial" });
 const id = unique("media"), owner = `${id}@example.test`, viewer = `${id}-v@example.test`, outsider = `${id}-x@example.test`; let tenant: { id: string; slug: string }, brand = ""; const home = () => `/app/${tenant.slug}`;
@@ -12,7 +12,7 @@ test.beforeAll(async () => {
 });
 
 test("files are added together, checked, played, tagged, found and deleted", async ({ page }) => {
-  const refused: string[] = []; page.on("console", (m) => { if (/Content Security Policy/.test(m.text())) refused.push(m.text()); });
+  await blockSupabase(page); const refused: string[] = []; page.on("console", (m) => { if (/Content Security Policy/.test(m.text())) refused.push(m.text()); });
   await logIn(page, owner); await page.goto(`${home()}/media`); await page.getByLabel("New folder").fill("Diwali"); await page.getByRole("button", { name: "Add folder" }).click(); await page.waitForURL(/folder=/); await expect(page.getByRole("combobox", { name: "Folder" })).not.toHaveValue("");
   const photo = await sharp({ create: { width: 900, height: 600, channels: 3, background: "#c98" } }).jpeg().toBuffer();
   await page.locator("#files").setInputFiles([{ name: "Sweet box.jpg", mimeType: "image/jpeg", buffer: photo }, { name: "Jingle.wav", mimeType: "audio/x-wav", buffer: wav() }, { name: "Price list.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF") }, { name: "Fake.mp4", mimeType: "video/mp4", buffer: Buffer.from("<script>alert(1)</script>") }, { name: "page.html", mimeType: "text/html", buffer: Buffer.from("<b>") }]);

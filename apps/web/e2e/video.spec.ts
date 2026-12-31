@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join as path } from "node:path";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { account, envValue, join, logIn, sql, unique, workspace } from "./helpers";
+import { account, blockSupabase, envValue, join, logIn, sql, unique, workspace } from "./helpers";
 /* The worker really makes the file here, with ffmpeg, and storage really serves it. No model is connected, so the words are the customer's own. */
 test.describe.configure({ mode: "serial" });
 const id = unique("video"), owner = `${id}@test.local`, viewer = `${id}-v@test.local`, outsider = `${id}-x@test.local`; let shop: { id: string; slug: string }; const dir = mkdtempSync(path(tmpdir(), "e2e-video-"));
@@ -12,7 +12,7 @@ const wav = (seconds: number) => { const f = path(dir, `s${seconds}.wav`); execF
 test.beforeAll(async () => { shop = await workspace(await account(owner, "Kavya Owner"), "growth", `Kaveri ${id}`); await join(shop.id, await account(viewer, "Vani Viewer"), "viewer"); await workspace(await account(outsider, "Omar Outside"), "growth", `Other ${id}`); await sql("insert into brands (tenant_id, name) values ($1,'Kaveri')", [shop.id]); });
 
 test("a video is written, given a picture and a clip, made, approved and downloaded", async ({ page }) => {
-  test.setTimeout(150_000); const refused: string[] = []; page.on("console", (m) => { if (/Content Security Policy/.test(m.text())) refused.push(m.text()); });
+  test.setTimeout(150_000); await blockSupabase(page); const refused: string[] = []; page.on("console", (m) => { if (/Content Security Policy/.test(m.text())) refused.push(m.text()); });
   await logIn(page, owner); await page.goto(`/app/${shop.slug}/modules/video_studio`); await expect(page.getByText("No videos yet")).toBeVisible(); await page.getByRole("link", { name: "New video" }).click();
   await page.getByLabel("Describe it").fill("Fresh filter coffee. Roasted this week."); await page.getByLabel("Size").selectOption("square"); await page.getByLabel("Offer or price").fill("₹50 off till Sunday"); await page.getByLabel("Phone or WhatsApp").fill("98400 12345"); await page.getByRole("button", { name: "Create the video" }).click();
   await expect(page.getByRole("heading", { name: "Fresh filter coffee", level: 1 })).toBeVisible(); await expect(page.getByLabel("Heading")).toHaveValue("Fresh filter coffee"); await expect(page.getByRole("img", { name: "Scene preview" }).locator("svg")).toBeVisible();
