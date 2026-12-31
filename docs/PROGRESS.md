@@ -14,7 +14,7 @@
 
 **Not built:** approved message templates, so nobody can be written to after 24 hours. Opening pictures and voice messages, booking appointments, automatic follow-ups, chat reports, and companies connecting their own number.
 
-**Not on the hosted database yet.** It needs the owner's yes. Until then the live site shows the module as in development.
+**On the hosted database** since 31 December 2026. All twenty migrations match the tested local copy. No company has used it on the live site yet.
 
 ## 30 December 2026: AI Command Center (beta)
 
