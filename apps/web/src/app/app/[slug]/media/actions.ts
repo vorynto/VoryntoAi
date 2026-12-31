@@ -6,12 +6,12 @@ import { id, refresh, str, ws } from "@/lib/action";
 import { isDay } from "@/lib/calendar";
 import { errorMessage } from "@/lib/errors";
 import { isRights, MAX_FILE, typeOf } from "@/lib/media";
-import { inspect, MEDIA_BUCKET, onOurDomain, removeFiles } from "@/lib/media-store";
+import { inspect, MEDIA_BUCKET, removeFiles } from "@/lib/media-store";
 import { getWorkspace } from "@/lib/session";
 import { UUID } from "@/lib/studio";
 import { serviceClient } from "@/lib/supabase/server";
-/* Large files go from the browser straight to storage. The row is made first, as the user, so permission and storage space are settled before any file moves. */
-type Start = { error: string } | { asset: string; url: string; mime: string };
+/* Large files go from the browser to storage in pieces, through our own domain. The row is made first, as the user, so permission and storage space are settled before any file moves. */
+type Start = { error: string } | { asset: string; to: { token: string; bucket: string; path: string; mime: string } };
 export async function startUpload(slug: string, f: { brand: string; folder: string; rights: string; name: string; bytes: number }): Promise<Start> {
   const w = await getWorkspace(slug); const t = typeOf(f.name); if (!t || t.kind === "photo") return { error: "Choose an MP4, WebM, MOV, MP3, M4A, WAV or PDF file." };
   if (!UUID.test(f.brand)) return { error: "Choose a brand." }; if (!isRights(f.rights)) return { error: "Say what gives you the right to use this file." };
@@ -20,7 +20,7 @@ export async function startUpload(slug: string, f: { brand: string; folder: stri
   if (error) return { error: errorMessage(error) };
   const up = await serviceClient().storage.from(MEDIA_BUCKET).createSignedUploadUrl(`${w.tenant.id}/${f.brand}/${asset}`);
   if (up.error) { console.error("No upload address", up.error.message); await w.db.from("brand_assets").delete().eq("id", asset); return { error: "The upload couldn’t start. Try again." }; }
-  return { asset, url: onOurDomain(up.data.signedUrl), mime: t.mime };
+  return { asset, to: { token: up.data.token, bucket: MEDIA_BUCKET, path: up.data.path, mime: t.mime } };
 }
 /** Reads what arrived. A file that isn't what was promised is removed. */
 export async function finishUpload(slug: string, asset: string): Promise<{ error: string } | { ok: true }> {

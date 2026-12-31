@@ -13,7 +13,7 @@
 | `GET /api/designs/{id}/status` | Someone with access to the brand | Whether the designs are ready |
 | `GET /api/designs/{id}/file/{png,jpeg,webp,svg,pdf}` | Someone with access to the brand | The approved version at full size, 403 if none is approved |
 | `GET /api/leads/export?workspace={slug}&brand={id}` | Someone who may export leads | CSV of the leads they can see. Recorded in the activity log |
-| `/files/sign/…`, `/files/upload/sign/…` | Anyone with the signed address | Passed on to private storage. Supabase checks the signature |
+| `/files/sign/…`, `/files/upload` | Anyone with the signed address | Passed on to private storage, uploads in pieces of 6 MB. Supabase checks the signature |
 | `GET /api/videos/{id}/status` | Someone who may view that video | Whether it is being written or made |
 | `POST /api/videos/scene` | Someone who may view that video | One scene as SVG, for the editor. Nothing is saved |
 | `GET /api/videos/{id}/file/{render}` | Someone who may view that video | Sends the browser to the finished file. `?cover=1` gives its picture |

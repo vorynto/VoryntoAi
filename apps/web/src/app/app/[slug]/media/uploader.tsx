@@ -4,12 +4,11 @@ import { useRef, useState } from "react";
 import { smallEnough } from "@/components/image-input";
 import { Button, Field, SelectField } from "@/components/ui";
 import { ACCEPT, MAX_FILE, RIGHTS, typeOf } from "@/lib/media";
+import { sendFile } from "@/lib/send-file";
 import { uploadAsset } from "../modules/poster_design/actions";
 import { cancelUpload, finishUpload, startUpload } from "./actions";
 type Row = { name: string; state: "waiting" | "sending" | "checking" | "done" | "failed"; part: number; note?: string };
 const words = { waiting: "Waiting", sending: "Uploading", checking: "Checking", done: "Added", failed: "Not added" };
-/** Sends a file to storage with its progress. fetch can't report how much has been sent. */
-const send = (url: string, file: File, mime: string, progress: (part: number) => void) => new Promise<boolean>((done) => { const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("content-type", mime); x.upload.onprogress = (e) => { if (e.lengthComputable) progress(e.loaded / e.total); }; x.onload = () => done(x.status < 300); x.onerror = x.onabort = () => done(false); x.send(file); });
 export function Uploader({ slug, brands, folders, brand, folder }: { slug: string; brands: { id: string; name: string }[]; folders: { id: string; name: string; brand_id: string }[]; brand: string; folder: string }) {
   const router = useRouter(); const input = useRef<HTMLInputElement>(null); const [to, setTo] = useState(brand || brands[0]!.id); const [inside, setInside] = useState(folder); const [rights, setRights] = useState(""); const [rows, setRows] = useState<Row[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const own = folders.filter((f) => f.brand_id === to);
   async function one(file: File, tell: (r: Partial<Row>) => void): Promise<string | null> {
@@ -19,7 +18,7 @@ export function Uploader({ slug, brands, folders, brand, folder }: { slug: strin
       const d = new FormData(); for (const [k, v] of Object.entries({ slug, brand: to, kind: "photo", folder: inside, rights })) d.set(k, v); d.set("file", ready); return (await uploadAsset(undefined, d))?.error ?? null;
     }
     if (file.size > MAX_FILE) return "Choose a file under 50 MB."; const s = await startUpload(slug, { brand: to, folder: inside, rights, name: file.name, bytes: file.size }); if ("error" in s) return s.error;
-    tell({ state: "sending" }); if (!(await send(s.url, file, s.mime, (part) => tell({ part })))) { await cancelUpload(slug, s.asset); return "The upload stopped. Check your connection and try again."; }
+    tell({ state: "sending" }); if (!(await sendFile(file, s.to, (part) => tell({ part })))) { await cancelUpload(slug, s.asset); return "The upload stopped. Check your connection and try again."; }
     tell({ state: "checking", part: 1 }); const f = await finishUpload(slug, s.asset); return "error" in f ? f.error : null;
   }
   async function start() {

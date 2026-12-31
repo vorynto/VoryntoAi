@@ -5,7 +5,7 @@ import { account, blockSupabase, envValue, join, logIn, sql, unique, workspace }
 /* The media library, with files really going to storage, and the search box. */
 test.describe.configure({ mode: "serial" });
 const id = unique("media"), owner = `${id}@example.test`, viewer = `${id}-v@example.test`, outsider = `${id}-x@example.test`; let tenant: { id: string; slug: string }, brand = ""; const home = () => `/app/${tenant.slug}`;
-const wav = () => { const n = 16_000, b = Buffer.alloc(44 + n); b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40); b.fill(128, 44); return b; };
+const wav = (n = 16_000) => { const b = Buffer.alloc(44 + n); b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40); b.fill(128, 44); return b; };
 test.beforeAll(async () => {
   tenant = await workspace(await account(owner), "professional", `Annam ${id}`); await join(tenant.id, await account(viewer, "Vani Viewer"), "viewer"); await workspace(await account(outsider, "Omar Outside"), "growth", `Other ${id}`);
   brand = String((await sql("insert into brands (tenant_id, name) values ($1, 'Annam Bakery') returning id", [tenant.id]))[0]!.id);
@@ -28,6 +28,13 @@ test("files are added together, checked, played, tagged, found and deleted", asy
   const left = await sql("select name from storage.objects where bucket_id='brand-media' and name like $1", [`${tenant.id}/%`]); expect(left).toHaveLength(1); expect(refused).toEqual([]);
 });
 
+test("a large file goes in pieces, and carries on after the connection drops", async ({ page }) => {
+  await blockSupabase(page); let pieces = 0; await page.route("**/files/upload/*", (r) => (r.request().method() === "PATCH" && ++pieces === 2 ? r.abort("connectionclosed") : r.continue()));
+  await logIn(page, owner); await page.goto(`${home()}/media`); const big = wav(14_000_000); await page.locator("#files").setInputFiles([{ name: "Long talk.wav", mimeType: "audio/wav", buffer: big }]); await page.getByLabel("Right to use").selectOption("own"); await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Uploads" }).getByText("Added", { exact: true })).toBeVisible({ timeout: 30_000 }); expect(pieces).toBe(4);
+  await page.getByRole("list", { name: "Files" }).getByRole("link", { name: /Long talk/ }).click(); const [got] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download" }).click()]); expect(readFileSync((await got.path())!).equals(big)).toBe(true);
+  page.once("dialog", (d) => void d.accept()); await page.getByRole("button", { name: "Delete file" }).click(); await page.waitForURL(/\/media$/);
+});
 test("a picture in use can’t be deleted, and says where it is", async ({ page }) => {
   const photo = String((await sql("select id from brand_assets where tenant_id=$1 and kind='photo'", [tenant.id]))[0]!.id); await sql("insert into landing_pages (tenant_id, brand_id, name, slug, draft, asset_ids) values ($1,$2,'Festival page',$3,'{\"sections\":[]}',$4)", [tenant.id, brand, id, [photo]]);
   const design = (await sql("insert into designs (tenant_id, brand_id, name, brief, format, status) values ($1,$2,'Festival poster','{}','instagram_post','draft') returning id", [tenant.id, brand]))[0]!.id; await sql("insert into design_versions (tenant_id, design_id, number, document, asset_ids) values ($1,$2,1,'{}',$3)", [tenant.id, design, [photo]]);

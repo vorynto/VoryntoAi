@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
 // Large files pass through this site to private storage, with a signed address for each one. The browser never talks to Supabase itself.
-const storage = process.env.NEXT_PUBLIC_SUPABASE_URL && `${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin}/storage/v1/object`;
+const storage = process.env.NEXT_PUBLIC_SUPABASE_URL && `${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin}/storage/v1`;
 const csp = [
   "default-src 'self'",
   // Next.js inlines its bootstrap script. Moving to nonces is tracked in docs/KNOWN_ISSUES.md.
@@ -31,7 +31,11 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "9mb" } },
   output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   // Signed addresses only: nothing else in Supabase can be reached this way.
-  rewrites: async () => storage ? ["sign", "upload/sign"].map((p) => ({ source: `/files/${p}/:path*`, destination: `${storage}/${p}/:path*` })) : [],
+  rewrites: async () => storage ? [
+    { source: "/files/sign/:path*", destination: `${storage}/object/sign/:path*` },
+    { source: "/files/upload", destination: `${storage}/upload/resumable/sign` },
+    { source: "/files/upload/:id", destination: `${storage}/upload/resumable/sign/:id` },
+  ] : [],
   headers: async () => [
     {
       source: "/:path*",
@@ -43,6 +47,8 @@ const config: NextConfig = {
         { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       ],
     },
+    // Private files: Vercel must not keep copies of what it passes on.
+    { source: "/files/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "0" }] },
     { source: "/auth/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     { source: "/invite/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
   ],
