@@ -1,4 +1,4 @@
-/** Supabase takes a large file in pieces of exactly this size. Our host refuses much bigger requests, so a whole file can't go at once. */
+/** Supabase takes a large file in pieces of exactly this size. A dropped connection then costs one piece, not the whole file. While a release is going out, Vercel briefly refuses large requests, and the retries below cover that too. */
 const PIECE = 6 * 1024 * 1024;
 const ask = (method: string, url: string, headers: Record<string, string>, body: Blob | null, sent?: (bytes: number) => void) => new Promise<XMLHttpRequest | null>((done) => {
   const x = new XMLHttpRequest(); x.open(method, url); for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
