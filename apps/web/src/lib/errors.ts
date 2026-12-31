@@ -143,6 +143,8 @@ const messages: Record<string, string> = {
   AUTOMATION_OWNER: "Whoever turned this on no longer has the access this step needs. Someone with access can turn it on again.",
   AUTOMATION_STAGE: "The stage this step uses was removed. Choose another.",
   TOO_MANY_AUTOMATIONS: "A workspace can have 50 automations. Delete one you no longer use.",
+  SITE_TITLE_REQUIRED: "Give it a title of up to 160 characters.", SITE_BODY_REQUIRED: "Write the text before you publish.", SITE_ALT_REQUIRED: "Describe the picture in a few words, for people who can’t see it.", INVALID_SITE_TEXT: "We couldn’t save that. Shorten the text and try again.",
+  INVALID_SITE_ADDRESS: "Use 2 to 80 small letters, numbers and dashes for the web address.", SITE_ADDRESS_TAKEN: "That web address is already used on the website. Choose another.", INVALID_REDIRECT: "Start the old address with / and the new one with / or https://.", REDIRECT_LOOP: "Those addresses would send people round in a circle.",
   INVALID_HELP_QUESTION: "Write a question of 3 to 500 characters.", HELP_THINKING: "The assistant is still answering your last question.", HELP_MOVED_ON: "You’ve already asked something after that. Reload the page.",
   TOO_MANY_HELP_QUESTIONS: "You’ve asked a lot of questions in the last hour. Try again later, or ask our team.",
   SUPPORT_SUBJECT_REQUIRED: "Give it a short title, up to 160 characters.",

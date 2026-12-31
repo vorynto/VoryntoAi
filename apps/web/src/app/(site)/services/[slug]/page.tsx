@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CallToAction, Faqs, JsonLd, Section, faqSchema } from "@/components/site/bits";
 import { ButtonLink, Notice, ReleaseBadge } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
+import { serviceWords } from "@/lib/content/words";
+import { getWords, moved } from "@/lib/site";
 import { serviceBySlug, services } from "@/lib/content/services";
 
 type P = { params: Promise<{ slug: string }> };
+const find = async (slug: string) => { const s = serviceBySlug(slug); return s ? serviceWords(s, await getWords(`service-${slug}`)) : undefined; };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const s = serviceBySlug((await params).slug);
+  const { slug } = await params, s = await find(slug);
   return s ? { title: s.title, description: `${s.headline}. ${s.problem}`.slice(0, 155), alternates: { canonical: `/services/${s.slug}` } } : {};
 }
 export default async function ServicePage({ params }: P) {
-  const s = serviceBySlug((await params).slug);
-  if (!s) notFound();
+  const { slug } = await params, s = await find(slug);
+  if (!s) return moved(`/services/${slug}`);
   const { features, plans } = await getCatalog();
   const f = features.find((x) => x.key === s.feature);
   const inPlans = plans.filter((p) => p.entitlements[s.feature]);
-  const i = services.indexOf(s);
+  const i = services.findIndex((x) => x.slug === s.slug);
   return (
     <>
       <div className="wrap grid gap-10 pt-14 pb-6 sm:pt-20 lg:grid-cols-[1.5fr_1fr]">

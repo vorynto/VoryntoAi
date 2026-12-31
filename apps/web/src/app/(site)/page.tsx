@@ -6,32 +6,35 @@ import { ButtonLink, ReleaseBadge } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
 import { industries } from "@/lib/content/industries";
 import { services } from "@/lib/content/services";
-import { faqs, levels } from "@/lib/content/site";
+import { levels } from "@/lib/content/site";
+import { getSite, getWords } from "@/lib/site";
+import { toPairs, wordsFor } from "@/lib/content/words";
 
 export const metadata = { alternates: { canonical: "/" } };
 export default async function Home() {
   const { plans, features, settings } = await getCatalog();
+  const [t, faq, site] = await Promise.all([getWords("home"), getWords("faq"), getSite()]); const faqs = toPairs(faq.items!), headline = (slug: string) => wordsFor(`service-${slug}`, site.words[`service-${slug}`]?.text).headline;
   const status = new Map(features.map((f) => [f.key, f.release_status]));
   return (
     <>
       <section className="wrap grid items-center gap-12 pt-12 pb-16 sm:pt-20 lg:grid-cols-[1fr_1.15fr]">
         <div>
-          <h1 className="text-4xl leading-[1.08] sm:text-6xl">Your marketing team, planned by AI and approved by you</h1>
-          <p className="mt-6 max-w-xl text-lg text-muted">Tell {settings.branding.product_name} your goal and budget. Specialised agents plan the posters, posts, ads and follow-ups. Nothing is published or spent without your say.</p>
+          <h1 className="text-4xl leading-[1.08] sm:text-6xl">{t.headline}</h1>
+          <p className="mt-6 max-w-xl text-lg text-muted">{t.intro}</p>
           <div className="mt-8 flex flex-wrap gap-3"><ButtonLink href="/pricing" size="lg">Get started</ButtonLink><ButtonLink href="/demo" size="lg" variant="secondary">Book a demo</ButtonLink></div>
         </div>
         <PlanRun />
       </section>
 
-      <Section title="Everything a marketing department does, in one workspace" intro="Buy the whole set or only the parts you need. We release modules one at a time, and each shows where it stands today." className="border-t bg-surface">
+      <Section title={t.services_title} intro={t.services_intro} className="border-t bg-surface">
         <ul className="grid gap-x-10 sm:grid-cols-2">
           {services.map((s) => (
-            <li key={s.slug} className="border-t"><Link href={`/services/${s.slug}`} className="group block py-5"><span className="flex items-center justify-between gap-3"><span className="text-lg font-semibold group-hover:text-link">{s.title}</span><ReleaseBadge status={status.get(s.feature) ?? "in_development"} /></span><span className="mt-1 block text-muted">{s.headline}</span></Link></li>
+            <li key={s.slug} className="border-t"><Link href={`/services/${s.slug}`} className="group block py-5"><span className="flex items-center justify-between gap-3"><span className="text-lg font-semibold group-hover:text-link">{s.title}</span><ReleaseBadge status={status.get(s.feature) ?? "in_development"} /></span><span className="mt-1 block text-muted">{headline(s.slug)}</span></Link></li>
           ))}
         </ul>
       </Section>
 
-      <Section title="You choose how much it does alone" intro="Start with suggestions. Give it more room when it has earned it. Spending caps and permissions are enforced by the platform at every level.">
+      <Section title={t.levels_title} intro={t.levels_intro}>
         <ol className="grid gap-px overflow-hidden rounded-xl border bg-line md:grid-cols-5">
           {levels.map(([t, d], i) => <li key={t} className="bg-surface p-5"><span className="block h-1.5 rounded-full bg-sunken"><span className="block h-full rounded-full bg-brand" style={{ width: `${4 + i * 24}%` }} /></span><h3 className="mt-4">{t}</h3><p className="mt-1.5 text-sm text-muted">{d}</p></li>)}
         </ol>

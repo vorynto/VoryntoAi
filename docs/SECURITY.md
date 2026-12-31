@@ -77,11 +77,11 @@ No ads role can change budgets by default (`ad_budgets.manage`). An ad plan can'
 
 ## Platform permission matrix
 
-| Role | Companies | Support access | Plans | Finance | Operations | Leads | Audit | Settings |
-|---|---|---|---|---|---|---|---|---|
-| Super Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes |
-| Platform Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes |
-| Finance Admin | View | No | Manage | Yes | Yes | No | No | No |
-| Content Admin | No | No | No | No | No | Yes | No | Yes |
-| Support Executive | View | Yes | No | No | No | Yes | No | No |
-| AI Infrastructure Admin | No | No | No | No | No | No | Yes | No |
+| Role | Companies | Support access | Plans | Finance | Operations | Leads | Audit | Settings | Website |
+|---|---|---|---|---|---|---|---|---|---|
+| Super Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes | Publish |
+| Platform Admin | Manage | Yes | Manage | Yes | Yes | Yes | Yes | Yes | Publish |
+| Finance Admin | View | No | Manage | Yes | Yes | No | No | No | No |
+| Content Admin | No | No | No | No | No | Yes | No | Yes | Publish |
+| Support Executive | View | Yes | No | No | No | Yes | No | No | No |
+| AI Infrastructure Admin | No | No | No | No | No | No | Yes | No | No |

@@ -1,5 +1,16 @@
 # Progress
 
+## 31 December 2026: website manager and blog
+
+**Built and tested:**
+- **Blog:** posts with a category, author, picture and search text. Draft, preview, publish, archive. "Blog" appears in the menu with the first published post. None have been written.
+- **Extra pages**, with a link in the menu, the footer or nowhere.
+- **The words on built-in pages:** Home, About, Contact, 13 services, 15 industries, questions, footer with social links, and six legal pages.
+- **Every save is a version.** Visitors see only what was published, and any of the last 20 versions can be brought back.
+- **Moved addresses:** old addresses lead to new ones, by themselves when a published address changes.
+
+**Not built:** dragging sections around, publishing at a set time, pictures inside the text, and editing the Features, AI agents and Pricing pages. See [WEBSITE_CMS.md](WEBSITE_CMS.md).
+
 ## 31 December 2026: AI support assistant
 
 Anyone in a workspace can ask a question in Help and support, also while it is unpaid. The assistant answers from the published help articles, shows which ones, and never sees the workspace. Without AI, or when it isn't sure, it lists articles that match and offers our team, and the question goes into the ticket. It uses no customer credits. Each person gets 20 AI answers a day and each company 60 (`help_assistant` in platform settings). Super Admin, Help articles, lists what the articles didn't answer, without saying who asked. It was run with a stand-in model, never a real one.
@@ -210,4 +221,4 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 - Super Admin: overview, companies, assigned subscriptions, overrides, support access, plans, add-ons, coupons, finance, operations, leads, audit log, settings
 - Continuous integration file and container image
 
-**Not built:** every AI and marketing module except posters, social posts, leads and landing pages, the CMS, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).
+**Not built:** every AI and marketing module except posters, social posts, leads and landing pages, the mobile app. **Not verified:** Razorpay, Google sign-in, deploying the site and worker, the CI workflow itself (it first runs on a pull request or on `main`).

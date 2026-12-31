@@ -1601,6 +1601,72 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"site_doc_versions": {
+                  Row: {
+                    "content": NonNullable<Json>,"created_at": string,"doc_id": string,"saved_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"created_at"?: string,"doc_id": string,"saved_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"created_at"?: string,"doc_id"?: string,"saved_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_doc_versions_doc_id_fkey"
+      columns: ["doc_id"]
+isOneToOne: false
+      referencedRelation: "site_docs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_doc_versions_saved_by_fkey"
+      columns: ["saved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_docs": {
+                  Row: {
+                    "archived": boolean,"created_at": string,"id": string,"kind": string,"live_at": string | null,"live_version": number | null,"published_at": string | null,"slug": string,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"created_at"?: string,"id"?: string,"kind": string,"live_at"?: string | null,"live_version"?: number | null,"published_at"?: string | null,"slug": string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "archived"?: boolean,"created_at"?: string,"id"?: string,"kind"?: string,"live_at"?: string | null,"live_version"?: number | null,"published_at"?: string | null,"slug"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_docs_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_files": {
+                  Row: {
+                    "bytes": number,"created_at": string,"created_by": string | null,"height": number,"id": string,"name": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes": number,"created_at"?: string,"created_by"?: string | null,"height": number,"id": string,"name": string,"width": number
+                  }
+                  Update: {
+                    "bytes"?: number,"created_at"?: string,"created_by"?: string | null,"height"?: number,"id"?: string,"name"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_files_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"site_issue_marks": {
                   Row: {
                     "code": string,"hidden": boolean,"site_id": string,"task_id": string | null,"tenant_id": string
@@ -1666,6 +1732,20 @@ isOneToOne: false
       referencedRelation: "site_checks"
       referencedColumns: ["tenant_id","id"]
     }
+                  ]
+                },"site_redirects": {
+                  Row: {
+                    "created_at": string,"from_path": string,"to_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_path": string,"to_path": string
+                  }
+                  Update: {
+                    "created_at"?: string,"from_path"?: string,"to_path"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"sites": {
                   Row: {
@@ -2618,6 +2698,9 @@ isOneToOne: false
 "add_support_file":
 { Args: { "p_bytes": number,"p_id": string,"p_message": string,"p_mime": string,"p_name": string }; Returns: undefined
                            },
+"admin_add_site_file":
+{ Args: { "p_bytes": number,"p_height": number,"p_id": string,"p_name": string,"p_width": number }; Returns: undefined
+                           },
 "admin_ai_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2639,6 +2722,9 @@ isOneToOne: false
 "admin_delete_article":
 { Args: { "p_article": string }; Returns: undefined
                            },
+"admin_delete_redirect":
+{ Args: { "p_from": string }; Returns: undefined
+                           },
 "admin_end_support_access":
 { Args: { "p_tenant": string }; Returns: undefined
                            },
@@ -2650,8 +2736,14 @@ isOneToOne: false
               "asked_at": string,"question": string,"status": string
             }[]
                            },
+"admin_publish_site_doc":
+{ Args: { "p_doc": string,"p_version": number }; Returns: undefined
+                           },
 "admin_reply_ticket":
 { Args: { "p_body": string,"p_then": string,"p_ticket": string }; Returns: string
+                           },
+"admin_restore_site_doc":
+{ Args: { "p_doc": string,"p_from": number,"p_version": number }; Returns: undefined
                            },
 "admin_retry_provisioning":
 { Args: { "p_order": string }; Returns: Json
@@ -2665,8 +2757,14 @@ isOneToOne: false
 "admin_save_plan":
 { Args: { "p_entitlements": Json,"p_meta": Json,"p_plan": string,"p_prices": Json }; Returns: string
                            },
+"admin_save_redirect":
+{ Args: { "p_from": string,"p_to": string }; Returns: undefined
+                           },
 "admin_save_setting":
 { Args: { "p_key": string,"p_value": Json }; Returns: undefined
+                           },
+"admin_save_site_doc":
+{ Args: { "p_content": Json,"p_doc": string,"p_kind": string,"p_slug": string,"p_version": number }; Returns: string
                            },
 "admin_set_company_status":
 { Args: { "p_reason": string,"p_status": string,"p_tenant": string }; Returns: undefined
@@ -2684,6 +2782,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"name": string
             }[]
+                           },
+"admin_unpublish_site_doc":
+{ Args: { "p_archive": boolean,"p_doc": string,"p_version": number }; Returns: undefined
                            },
 "admin_update_ticket":
 { Args: { "p_assigned_to": string,"p_category": string,"p_priority": string,"p_status": string,"p_ticket": string }; Returns: undefined
@@ -2933,6 +3034,12 @@ isOneToOne: false
                            },
 "get_public_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_site":
+{ Args: { "p_draft": boolean }; Returns: Json
+                           },
+"get_site_doc":
+{ Args: { "p_draft": boolean,"p_kind": string,"p_slug": string }; Returns: Json
                            },
 "hang_up":
 { Args: { "p_call": string }; Returns: undefined

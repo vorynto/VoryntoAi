@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import type { ActionState } from "@/components/form";
 import { CATEGORIES, GSTIN, STATES } from "@/lib/content/places";
-import { legalVersion } from "@/lib/content/site";
+import { getLegalVersion } from "@/lib/site";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
@@ -53,7 +53,7 @@ export async function placeOrder(_: ActionState, data: FormData): Promise<Action
   }
   if (!(await withinRate("order", 20, 3600, user.id))) return { error: "Too many attempts. Try again later." };
   const { ip, userAgent } = await clientInfo();
-  await serviceClient().rpc("record_consent", { p_document: "refund_policy", p_version: legalVersion, p_ip: ip ?? undefined, p_user_agent: userAgent, p_user: user.id });
+  await serviceClient().rpc("record_consent", { p_document: "refund_policy", p_version: await getLegalVersion("refunds"), p_ip: ip ?? undefined, p_user_agent: userAgent, p_user: user.id });
   const r = await openOrder({
     p_user: user.id, p_tenant: p.data.tenant ?? null, p_kind: p.data.kind, p_version: p.data.version, p_interval: p.data.interval, p_addon: p.data.addon, p_quantity: p.data.quantity,
     p_coupon: String(data.get("coupon") ?? "").trim() || undefined, p_company: co,

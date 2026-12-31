@@ -2,7 +2,8 @@ import { CallToAction, Faqs, JsonLd, PageIntro, Section } from "@/components/sit
 import { PricingPlans } from "@/components/site/pricing";
 import { ReleaseBadge, cx } from "@/components/ui";
 import { getCatalog, onSale, limitLabel, price } from "@/lib/catalog";
-import { faqs } from "@/lib/content/site";
+import { toPairs } from "@/lib/content/words";
+import { getWords } from "@/lib/site";
 import { money } from "@/lib/format";
 export const metadata = { title: "Pricing", description: "Compare plans, limits and add-ons. Upgrade any time and pay only the difference.", alternates: { canonical: "/pricing" } };
 export default async function Pricing() {
@@ -26,7 +27,7 @@ export default async function Pricing() {
         </div>
       </Section>}
       {addons.length > 0 && <Section title="Add-ons" intro="Buy these from Billing once your workspace is set up."><ul className="grid gap-x-10 sm:grid-cols-2">{addons.map((a) => <li key={a.id} className="flex justify-between gap-4 border-t py-4"><span><span className="font-semibold">{a.name}</span><span className="block text-sm text-muted">{a.description}{!onSale(a, features) && " On sale when the module is released."}</span></span><span className="text-right whitespace-nowrap tabular-nums">{money(a.amount_minor, a.currency)}<span className="block text-sm text-muted">{a.billing === "recurring" ? "a month" : "one time"}</span></span></li>)}</ul></Section>}
-      <Section title="Pricing questions" className="pt-0!"><Faqs items={faqs} /></Section>
+      <Section title="Pricing questions" className="pt-0!"><Faqs items={toPairs((await getWords("faq")).items!)} /></Section>
       <CallToAction />
       {offers.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: settings.branding.product_name, offers }} />}
     </>

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CallToAction, PageIntro, Section } from "@/components/site/bits";
 import { Notice, ReleaseBadge } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
+import { industryWords } from "@/lib/content/words";
+import { getWords, moved } from "@/lib/site";
 import { industryBySlug } from "@/lib/content/industries";
 import { serviceBySlug } from "@/lib/content/services";
 type P = { params: Promise<{ slug: string }> };
+const find = async (slug: string) => { const i = industryBySlug(slug); return i ? industryWords(i, await getWords(`industry-${slug}`)) : undefined; };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const i = industryBySlug((await params).slug);
+  const { slug } = await params, i = await find(slug);
   return i ? { title: `${i.name} marketing`, description: `${i.headline}. ${i.intro}`.slice(0, 155), alternates: { canonical: `/industries/${i.slug}` } } : {};
 }
 export default async function IndustryPage({ params }: P) {
-  const i = industryBySlug((await params).slug);
-  if (!i) notFound();
+  const { slug } = await params, i = await find(slug);
+  if (!i) return moved(`/industries/${slug}`);
   const { features } = await getCatalog();
   return (
     <>

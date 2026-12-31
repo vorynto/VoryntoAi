@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { sql, unique } from "./helpers";
 
+/** Made by website.spec.ts, which publishes and removes pages at the same time. */
+const other = (p: string) => /\bweb-[a-z0-9]{8,}/.test(p);
+
 test("every page in the sitemap loads, has one h1 and a unique title, and links nowhere broken", async ({ page, request }) => {
   test.setTimeout(120_000);
   const xml = await (await request.get("/sitemap.xml")).text();
-  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname).filter((p) => !other(p));
   expect(paths.length).toBeGreaterThan(20);
   const titles = new Set<string>(), links = new Set<string>();
   for (const p of paths) {
@@ -14,7 +17,7 @@ test("every page in the sitemap loads, has one h1 and a unique title, and links 
     for (const h of await page.locator("a[href^='/']").evaluateAll((a) => a.map((x) => x.getAttribute("href")!))) links.add(h.split("#")[0]!);
   }
   expect(titles.size).toBe(paths.length);
-  for (const l of links) if (l) expect((await request.get(l)).status(), l).toBeLessThan(400);
+  for (const l of links) if (l && !other(l)) expect((await request.get(l)).status(), l).toBeLessThan(400);
 });
 test("no page scrolls sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });

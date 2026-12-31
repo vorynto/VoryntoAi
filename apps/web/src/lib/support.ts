@@ -39,6 +39,12 @@ export function blocks(body: string): Block[] {
   }
   return out;
 }
+/** Splits out [words](address). Only pages of ours and https addresses become links. Anything else stays as it was typed. */
+export function links(text: string): { text: string; href?: string }[] {
+  const out: { text: string; href?: string }[] = []; let at = 0;
+  for (const m of text.matchAll(/\[([^\][\n]+)\]\((\/(?![/\\])[^\s()\\]*|https:\/\/[^\s()\\]+)\)/g)) { if (m.index > at) out.push({ text: text.slice(at, m.index) }); out.push({ text: m[1]!, href: m[2]! }); at = m.index + m[0].length; }
+  if (at < text.length) out.push({ text: text.slice(at) }); return out;
+}
 /** Articles with every word that was searched for, best matches first. */
 export function findArticles(all: Article[], query: string): Article[] {
   const words = query.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1).slice(0, 12); if (!words.length) return [];

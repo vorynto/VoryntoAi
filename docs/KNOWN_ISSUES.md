@@ -49,6 +49,8 @@
 - Some websites turn away automatic visitors. The check then says so and gives no result.
 - The calendar shows up to 1,000 items of each kind for a month, and says when there are more.
 
+- Published website changes can take up to five minutes to reach visitors if the server's cache isn't cleared. Normally they show at once.
+- Website pictures that are no longer used stay in storage.
 - Support reply targets count every hour, including nights and holidays.
 - A ticket shows its first 500 messages. Staff lists show 100 tickets for each view.
 - PDFs attached to tickets are not scanned for viruses. They always download, and never open inside the site.

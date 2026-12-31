@@ -3,14 +3,20 @@ import { JsonLd } from "@/components/site/bits";
 import { ButtonLink, Logo } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
 import { services } from "@/lib/content/services";
+import { socialLinks } from "@/lib/content/words";
+import { getSite, getWords } from "@/lib/site";
+import { leavePreview } from "../admin/website/actions";
 
-const nav = [["/features", "Features"], ["/agents", "AI agents"], ["/industries", "Industries"], ["/pricing", "Pricing"]] as const;
+const builtIn = [["/features", "Features"], ["/agents", "AI agents"], ["/industries", "Industries"], ["/pricing", "Pricing"]] as const;
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { branding } = (await getCatalog()).settings;
+  const [content, footer] = await Promise.all([getSite(), getWords("footer")]), pages = (menu: string) => content.pages.filter((p) => p.menu === menu).map((p): [string, string] => [`/${p.slug}`, p.title]);
+  const nav: (readonly [string, string])[] = [...builtIn, ...(content.posts.length ? [["/blog", "Blog"] as const] : []), ...pages("header")], social = socialLinks(footer.social!);
   const site = process.env.NEXT_PUBLIC_SITE_URL;
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-3">Skip to content</a>
+      {content.preview && <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-tint px-5 py-2 text-sm"><p><strong>Preview.</strong> You see saved drafts. Visitors don’t.</p><form action={leavePreview}><button type="submit" className="font-semibold text-link underline">Leave preview</button></form></div>}
       {branding.announcement && <p className="bg-deep px-5 py-2 text-center text-sm text-white">{branding.announcement}</p>}
       <header className="sticky top-0 z-40 border-b bg-bg/95 backdrop-blur">
         <div className="wrap flex h-16 items-center justify-between gap-4">
@@ -26,9 +32,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       <footer className="border-t bg-sunken">
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_2fr_1fr_1fr]">
-          <div><Logo name={branding.product_name} /><p className="mt-3 max-w-xs text-sm text-muted">An AI marketing workspace by Vorynto Pvt. Ltd.</p>{branding.support_email && <a className="mt-3 block text-sm text-link" href={`mailto:${branding.support_email}`}>{branding.support_email}</a>}</div>
+          <div><Logo name={branding.product_name} /><p className="mt-3 max-w-xs text-sm text-muted">{footer.line}</p>{branding.support_email && <a className="mt-3 block text-sm text-link" href={`mailto:${branding.support_email}`}>{branding.support_email}</a>}{social.length > 0 && <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">{social.map(([name, url]) => <li key={url}><a href={url} rel="noreferrer" className="text-link">{name}</a></li>)}</ul>}</div>
           <FooterList title="Services" columns links={services.map((s) => [`/services/${s.slug}`, s.title])} />
-          <FooterList title="Company" links={[["/about", "About"], ["/industries", "Industries"], ["/demo", "Book a demo"], ["/contact", "Contact"], ["/help", "Help centre"], ["/faq", "FAQs"], ["/status", "System status"]]} />
+          <FooterList title="Company" links={[["/about", "About"], ["/industries", "Industries"], ["/demo", "Book a demo"], ["/contact", "Contact"], ["/help", "Help centre"], ["/faq", "FAQs"], ["/status", "System status"], ...(content.posts.length ? [["/blog", "Blog"] as [string, string]] : []), ...pages("footer")]} />
           <FooterList title="Legal" links={[["/legal/privacy", "Privacy"], ["/legal/terms", "Terms"], ["/legal/refunds", "Refunds"], ["/legal/cookies", "Cookies"], ["/legal/acceptable-use", "Acceptable use"], ["/legal/security", "Security"]]} />
         </div>
       </footer>

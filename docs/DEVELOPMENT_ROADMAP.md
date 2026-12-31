@@ -3,7 +3,7 @@
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Architecture, tenancy, plans, entitlements, Super Admin | Done |
-| 2 | Public site, checkout, provisioning, billing portal | Done, except the CMS and live Razorpay |
+| 2 | Public site, checkout, provisioning, billing portal | Done, except live Razorpay |
 | 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs, approvals, saved facts and a planner done. Document upload and the other agents planned |
 | 4 | Posters, brand assets, content, video | Posters, brand assets and videos in beta. Computer voice planned |
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
@@ -42,9 +42,8 @@
 4. WhatsApp Business Platform
 
 **Later**
-1. Website CMS and blog
-2. Automatic renewals
-3. WhatsApp
-4. Meta and Google lead forms straight into leads
-5. Automatic social publishing
-6. AI month planning
+1. Automatic renewals
+2. WhatsApp
+3. Meta and Google lead forms straight into leads
+4. Automatic social publishing
+5. AI month planning

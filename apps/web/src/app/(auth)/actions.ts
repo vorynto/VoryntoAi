@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/components/form";
-import { legalVersion } from "@/lib/content/site";
+import { getLegalVersion } from "@/lib/site";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { readEmailLink, safeNext } from "@/lib/format";
@@ -31,7 +31,7 @@ export async function signUp(_: ActionState, data: FormData): Promise<ActionStat
   if (res.user?.identities?.length) {
     const { ip, userAgent } = await clientInfo();
     const admin = serviceClient();
-    for (const doc of ["terms", "privacy"]) await admin.rpc("record_consent", { p_document: doc, p_version: legalVersion, p_ip: ip ?? undefined, p_user_agent: userAgent, p_user: res.user.id });
+    for (const doc of ["terms", "privacy"]) await admin.rpc("record_consent", { p_document: doc, p_version: await getLegalVersion(doc), p_ip: ip ?? undefined, p_user_agent: userAgent, p_user: res.user.id });
   }
   redirect(`/verify-email?email=${encodeURIComponent(r.data.email)}&next=${encodeURIComponent(next)}`);
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getWords } from "@/lib/site";
 import { ButtonLink } from "../ui";
 
 export const Section = ({ title, intro, children, className = "" }: { title?: string; intro?: ReactNode; children: ReactNode; className?: string }) => (
@@ -18,12 +19,12 @@ export const Faqs = ({ items }: { items: [string, string][] }) => (
     ))}
   </div>
 );
-export const CallToAction = ({ title = "Set up your workspace in a few minutes" }: { title?: string }) => (
+export async function CallToAction({ title }: { title?: string }) { const t = await getWords("call-to-action"); return (
   <section className="wrap pb-20"><div className="rounded-2xl bg-deep px-6 py-12 text-white sm:px-12">
-    <h2 className="max-w-xl text-3xl sm:text-4xl">{title}</h2>
-    <p className="mt-3 max-w-xl text-white/75">Pick a plan, confirm your email and your workspace is created straight away.</p>
+    <h2 className="max-w-xl text-3xl sm:text-4xl">{title ?? t.title}</h2>
+    <p className="mt-3 max-w-xl text-white/75">{t.text}</p>
     <div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/pricing" size="lg" className="bg-white! text-deep!">See plans</ButtonLink><ButtonLink href="/demo" size="lg" variant="ghost" className="border border-white/40 text-white! hover:bg-white/10!">Book a demo</ButtonLink></div>
   </div></section>
-);
+); }
 export const JsonLd = ({ data }: { data: object }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 export const faqSchema = (items: [string, string][]) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
