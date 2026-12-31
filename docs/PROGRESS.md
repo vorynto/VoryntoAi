@@ -13,7 +13,7 @@
 
 **Not built:** connecting to Meta or Google. So no launching, pausing, reading results or changing budgets from here. Also Display, Video, Shopping and Performance Max plans, and comparing two versions of an ad. See [the steps](INTEGRATIONS.md#advertising).
 
-**Not yet on the hosted database.** Until it is, the live pages say the modules aren't ready.
+**On the hosted database** since 31 December 2026. All twenty-one migrations match the tested local copy. No company has used it on the live site yet.
 
 ## 30 December 2026: AI WhatsApp Chatbot (beta, practice chats only)
 
