@@ -13,6 +13,8 @@
 
 **Not built:** a computer voice, subtitles made from speech, AI-generated footage, changing the font or colours of one scene, video templates, and posting to social accounts.
 
+**On the hosted database** since 31 December 2026, added by hand in the SQL Editor. All twenty-two migrations match the tested local copy, apart from Windows line endings in this one, which change nothing. No company has used it on the live site yet.
+
 ## 31 December 2026: Meta Ads and Google Ads Planning (beta, no ad account connected)
 
 **Built and tested:**
