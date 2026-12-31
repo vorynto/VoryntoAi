@@ -14,4 +14,4 @@ it("makes a paused campaign for Google Ads Editor", () => {
   expect(["Campaign status", "Campaign daily budget", "Start date", "End date"].map((h) => at(campaign!, h))).toEqual(["Paused", "500.50", "2027-01-10", "2027-01-31"]); expect(rest.map((r) => [at(r, "Keyword"), at(r, "Criterion type")])).toEqual([["one", "Exact"], ["two words", "Phrase"], ["jobs", "Campaign negative"], ["", ""]]);
   expect([at(rest[3]!, "Ad type"), at(rest[3]!, "Headline 3"), at(rest[3]!, "Description 2"), at(rest[3]!, "Final URL")]).toEqual(["Responsive search ad", "C", "E", "https://x.example"]);
 });
-it("sends each approval to its own module", () => { expect(["design", "post", "meta_ad", "google_ad"].map(approvalModule)).toEqual(["poster_design", "social", "meta_ads", "google_ads"]); });
+it("sends each approval to its own module", () => { expect(["design", "post", "meta_ad", "google_ad", "video"].map(approvalModule)).toEqual(["poster_design", "social", "meta_ads", "google_ads", "video_studio"]); });

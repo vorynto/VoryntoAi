@@ -70,6 +70,8 @@ Landing page contents are plain text. The database keeps only known fields, allo
 
 The website check opens addresses that customers type. It resolves the name itself, refuses private, local and reserved addresses, connects to the address it checked, follows no redirect to another site, and limits time and size. What it reads is treated as data.
 
+A finished video is served only after row level security has shown the person its row. ffmpeg reads customers' files with one fixed format each, no network, no secrets in its environment and a time limit.
+
 No ads role can change budgets by default (`ad_budgets.manage`). An ad plan can't be approved without that right, and any change to its money, dates or words needs a new approval. No advertising token is stored, because no account is connected.
 
 ## Platform permission matrix

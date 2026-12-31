@@ -12,7 +12,7 @@ A Supabase project in an Indian region, a host for two containers (Coolify works
 2. **Auth settings.** `supabase config push` does not suit production as is, so set these in the dashboard: site URL, redirect URLs (`https://<domain>/**`), email confirmation on, SMTP, and the three templates from `supabase/templates`.
 3. **Containers.** Build the `Dockerfile` in the repository root twice:
    - `--target web`: the site. Port 3000, health check `/api/health`.
-   - `--target worker`: makes posters and AI captions. No port. Run at least one, or they wait forever. Give it `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` and any AI keys. Allow 512 MB each and at least 60 seconds to stop.
+   - `--target worker`: makes posters, videos and AI captions. The image includes ffmpeg. No port. Run at least one, or they wait forever. Give it `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` and any AI keys. Allow 1 GB each and at least 60 seconds to stop.
 4. **Environment.** Set everything in `apps/web/.env.example`. Use `APP_ENV=production` and fresh random secrets. Values are read when the container starts. Docker's `--env-file` keeps quote marks, so write `EMAIL_FROM` without them or no email will send. AI keys go to the worker only.
 5. **Proxy.** The host must overwrite `X-Forwarded-For`, because rate limits use its first address.
 6. **Scheduler.** Every 5 minutes: `curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/lifecycle`. Alert when it fails: trials, renewals, post reminders and email retries depend on it.

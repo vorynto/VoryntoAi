@@ -1,6 +1,9 @@
 /** Background worker. Runs beside the web app, takes jobs from the database queue, and can be scaled by starting more copies. */
 import { randomUUID } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
 import { hostname } from "node:os";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { useFonts } from "@vorynto/poster";
@@ -12,8 +15,10 @@ import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
 import { writeReply, type ChatJob } from "./reply.ts";
+import { MediaError, renderVideo, type RenderJob } from "./render-video.ts";
 import { runSchedule } from "./schedule.ts";
 import { BOT, checkSite, SiteError, type SiteJob } from "./site.ts";
+import { writeScript, type ScriptJob } from "./video.ts";
 import { sendWhatsApp, type Outgoing } from "./whatsapp.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
@@ -33,7 +38,22 @@ async function load(path: string) {
   if (error || !data) throw new Error("asset_unavailable");
   return `data:${data.type};base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (AdsJob & { kind: "ads.write" });
+const LARGE = "brand-media";
+/** Sounds and videos go straight to disk, a piece at a time. */
+async function save(path: string, to: string) {
+  const { data, error } = await db.storage.from(LARGE).createSignedUrl(path, 600); if (error || !data) throw new Error("asset_unavailable");
+  const r = await fetch(data.signedUrl); if (!r.ok || !r.body) throw new Error("asset_unavailable"); await pipeline(Readable.fromWeb(r.body as Parameters<typeof Readable.fromWeb>[0]), createWriteStream(to));
+}
+/** Makes the file and stores it. A retry writes over what an earlier try left. */
+async function makeVideo(job: RenderJob & { save_to: string }) {
+  const m = await renderVideo(job, { picture: load, save, signal: AbortSignal.timeout((LEASE - 60) * 1000) });
+  try {
+    const up = await db.storage.from(LARGE).upload(job.save_to, createReadStream(m.file), { contentType: "video/mp4", upsert: true, duplex: "half" }); if (up.error) throw new Error(`upload: ${up.error.message}`);
+    const pic = await db.storage.from("brand-assets").upload(job.save_to, m.cover, { contentType: "image/jpeg", upsert: true }); if (pic.error) throw new Error(`upload: ${pic.error.message}`);
+    return { p_bytes: m.bytes + m.cover.length, p_hash: m.hash, p_seconds: m.seconds, p_notes: m.notes };
+  } finally { await m.clean(); }
+}
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -58,6 +78,11 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
     const a = await writeAds(job, { providers, log: record(job, "ads_specialist", "ads.copy") });
     return { kept: await rpc("complete_ads_job", { ...lock, p_content: a.content ?? {}, p_made_with: a.made_with }), made_with: a.made_with };
   }
+  if (job.kind === "video.write") {
+    const v = await writeScript(job, { providers, log: record(job, "video_producer", "video.script") });
+    return { kept: await rpc("complete_video_script", { ...lock, p_document: v.document ?? {}, p_made_with: v.made_with }), made_with: v.made_with };
+  }
+  if (job.kind === "video.render") return { kept: await rpc("complete_video_render", { ...lock, ...(await makeVideo(job)) }) };
   if (job.kind !== "poster.generate") throw new Error("unknown job kind"); // the database is newer than this worker
   const options = await makePoster(job, { providers, load, log: record(job, "graphic_designer", "poster.copy") });
   return { kept: await rpc("complete_poster_job", { ...lock, p_versions: options }), made_with: options[0]?.made_with };
@@ -69,7 +94,7 @@ async function handle(job: Job) {
     log(kept ? "job.done" : "job.dropped", { job: job.id, kind: job.kind, ms: Date.now() - started, made_with });
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
-    const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: e instanceof SiteError || detail === "asset_unavailable" ? detail : "internal", p_retry: !(e instanceof SiteError) || e.retry });
+    const outcome = await rpc<string>("fail_ai_job", { p_job: job.id, p_token: job.token, p_error: e instanceof SiteError || e instanceof MediaError || detail === "asset_unavailable" ? detail : "internal", p_retry: !(e instanceof MediaError) && (!(e instanceof SiteError) || e.retry) });
     log("job.error", { job: job.id, kind: job.kind, attempt: job.attempt, outcome, detail: detail.slice(0, 300) });
   }
 }

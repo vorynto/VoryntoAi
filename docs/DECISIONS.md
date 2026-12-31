@@ -80,3 +80,9 @@
 | D76 | Ad results are rows in `ad_spend`, with the plan's name as campaign | One place for spend, so Analytics needs no second source | Entering the same days in both places is refused only for the same plan |
 | D77 | Advice on results comes from fixed rules in Postgres, not AI. It leaves out the last three days and allows for chance | The same numbers always give the same answer, and it can be explained | It says little about small campaigns |
 | D78 | AI text may not use a rupee amount as a percentage, or the other way round | "50% off" for "₹50 off" passed the number check | A few correct rewordings are dropped |
+| D79 | Videos are drawn by the poster engine and put together with ffmpeg. Remotion is not used, although the brief names it | Remotion needs a paid licence for larger companies and a browser for every video. The poster engine already shapes nine languages | Fewer ready-made animations |
+| D80 | No generated footage. Videos use the customer's photos, clips and brand colours | It costs far more per second, needs a GPU, and could show a product that doesn't exist | Videos depend on the customer's own pictures |
+| D81 | Each scene is made on its own, then joined without encoding again | Memory stays the same however long the video is, about 440 MB, so it fits a 1 GB worker | The half second between scenes is drawn twice |
+| D82 | An approval names one finished file, and only that file can be downloaded | An approver must have watched exactly what goes out | Every change means making it again |
+| D83 | The first finished making counts as one video. Every making uses its length in minutes, rounded up | Corrections shouldn't use up a customer's videos | A short video still uses a whole minute |
+| D84 | One video at a time on each worker | It takes most of a machine, and posters and captions must not wait behind it | Videos queue when many are asked for |

@@ -2,9 +2,11 @@
 
 ## Before launch
 
-- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations, the SEO website check, WhatsApp practice chats and ad planning work, and all are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only the Command Center, posters, videos, social posts, leads, landing pages, analytics, automations, the SEO website check, WhatsApp practice chats and ad planning work, and all are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **WhatsApp has never been run with a real number.** Only practice chats work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
+- **The time a video takes on Vercel hasn't been measured.** The worker has 1 GB of memory there and a one-minute video was made within that in a test. If videos fail or are slow, give the worker more memory in `apps/web/vercel.json`.
+- **Videos have no computer voice.** Customers record the script themselves. Subtitles show for the whole scene and aren't matched to the recording.
 - **No advertising account is connected.** Ads are planned here and run by hand. The Google Ads Editor file has never been imported. Follow [INTEGRATIONS.md](INTEGRATIONS.md#advertising).
 - **A native speaker should check the assistant’s fixed Tamil and Hindi greetings**, and its replies in every language.
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
@@ -61,6 +63,7 @@
 - Ad results are what people type. Nothing checks them against Meta or Google.
 - Spend and leads are matched by campaign name. A different spelling makes two rows.
 - Library files are not scanned for viruses. Only the company's own team can open them.
+- Someone who may view videos can save an unapproved one from the player in their browser. The download button gives the approved file only.
 - The link that plays or downloads a library video, sound or PDF works for up to an hour, also for someone it is passed on to.
 - Photos added before the media library have no fingerprint, so adding the same one again is not noticed.
 - An end date on the right to use a file shows a warning. It does not take the file out of posters or pages.

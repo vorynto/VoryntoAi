@@ -1,7 +1,7 @@
 import { date } from "./format";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
 /** Where the thing an approval is about lives. */
-export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads" })[type] ?? "social";
+export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads", video: "video_studio" })[type] ?? "social";
 export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;

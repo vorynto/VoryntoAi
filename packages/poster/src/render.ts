@@ -29,7 +29,7 @@ function drawImage(l: ImageLayer, href: string | undefined, id: string) {
 }
 
 /** `idPrefix` keeps gradient and clip ids apart when several posters share one page. */
-export function renderSvg(d: PosterDocument, image: ImageSource, o: { idPrefix?: string; /** Wraps each layer in a tagged group, so the editor can move it before the next render arrives. */ tag?: boolean; only?: (l: PosterDocument["layers"][number]) => boolean } = {}): string {
+export function renderSvg(d: PosterDocument, image: ImageSource, o: { idPrefix?: string; /** Wraps each layer in a tagged group, so the editor can move it before the next render arrives. */ tag?: boolean; /** Leaves out the background, so the picture can lie over a video. */ clear?: boolean; only?: (l: PosterDocument["layers"][number]) => boolean } = {}): string {
   const p = o.idPrefix ?? "p";
   const draw = (l: PosterDocument["layers"][number], i: number) => {
     if (l.type === "text") return drawText(l, resolve(l.color, d.palette));
@@ -37,7 +37,7 @@ export function renderSvg(d: PosterDocument, image: ImageSource, o: { idPrefix?:
     return drawImage(l, image(l.assetId), `${p}-${i}`);
   };
   const body = d.layers.map((l, i) => (l.hidden || (o.only && !o.only(l)) ? "" : o.tag ? `<g data-layer="${l.id}">${draw(l, i)}</g>` : draw(l, i))).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${d.width}" height="${d.height}" viewBox="0 0 ${d.width} ${d.height}"><rect width="${d.width}" height="${d.height}" fill="${resolve(d.background, d.palette)}"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${d.width}" height="${d.height}" viewBox="0 0 ${d.width} ${d.height}">${o.clear ? "" : `<rect width="${d.width}" height="${d.height}" fill="${resolve(d.background, d.palette)}"/>`}${body}</svg>`;
 }
 
 export const FILE_TYPES = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml", pdf: "application/pdf" } as const;

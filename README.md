@@ -6,7 +6,7 @@ The commercial foundation, AI Command Center (beta), WhatsApp practice chats (be
 
 ## Run it
 
-You need Node 22, pnpm and Docker.
+You need Node 22, pnpm, Docker and ffmpeg (the worker makes videos with it).
 
 ```bash
 pnpm install

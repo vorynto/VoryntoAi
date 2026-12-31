@@ -2211,6 +2211,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"video_renders": {
+                  Row: {
+                    "brand_id": string,"bytes": number,"created_at": string,"created_by": string | null,"document": NonNullable<Json>,"failure": string | null,"file_gone": boolean,"finished_at": string | null,"hash": string | null,"id": string,"notes": (string)[],"revision": string,"seconds": number,"shape": string,"status": string,"storage_path": string,"tenant_id": string,"video_id": string,"video_reservation_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"bytes"?: number,"created_at"?: string,"created_by"?: string | null,"document": NonNullable<Json>,"failure"?: string | null,"file_gone"?: boolean,"finished_at"?: string | null,"hash"?: string | null,"id"?: string,"notes"?: (string)[],"revision": string,"seconds": number,"shape": string,"status"?: string,"storage_path"?: never,"tenant_id": string,"video_id": string,"video_reservation_id"?: string | null
+                  }
+                  Update: {
+                    "brand_id"?: string,"bytes"?: number,"created_at"?: string,"created_by"?: string | null,"document"?: NonNullable<Json>,"failure"?: string | null,"file_gone"?: boolean,"finished_at"?: string | null,"hash"?: string | null,"id"?: string,"notes"?: (string)[],"revision"?: string,"seconds"?: number,"shape"?: string,"status"?: string,"storage_path"?: never,"tenant_id"?: string,"video_id"?: string,"video_reservation_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_renders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_renders_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_renders_tenant_id_video_id_fkey"
+      columns: ["tenant_id","video_id"]
+isOneToOne: false
+      referencedRelation: "videos"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "video_renders_video_reservation_id_fkey"
+      columns: ["video_reservation_id"]
+isOneToOne: false
+      referencedRelation: "usage_reservations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"videos": {
+                  Row: {
+                    "approved_render_id": string | null,"asset_ids": (string)[],"brand_id": string,"brief": NonNullable<Json>,"counted": boolean,"created_at": string,"created_by": string | null,"document": NonNullable<Json>,"failure": string | null,"id": string,"idempotency_key": string,"made_with": string,"name": string,"revision": string,"shape": string,"status": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_render_id"?: string | null,"asset_ids"?: (string)[],"brand_id": string,"brief"?: NonNullable<Json>,"counted"?: boolean,"created_at"?: string,"created_by"?: string | null,"document": NonNullable<Json>,"failure"?: string | null,"id"?: string,"idempotency_key": string,"made_with"?: string,"name": string,"revision"?: string,"shape": string,"status"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "approved_render_id"?: string | null,"asset_ids"?: (string)[],"brand_id"?: string,"brief"?: NonNullable<Json>,"counted"?: boolean,"created_at"?: string,"created_by"?: string | null,"document"?: NonNullable<Json>,"failure"?: string | null,"id"?: string,"idempotency_key"?: string,"made_with"?: string,"name"?: string,"revision"?: string,"shape"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "videos_approved_render_fkey"
+      columns: ["approved_render_id"]
+isOneToOne: false
+      referencedRelation: "video_renders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "videos_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"website_leads": {
                   Row: {
                     "company": string | null,"created_at": string,"email": string,"id": string,"kind": string,"message": string,"name": string,"phone": string | null,"preferred_time": string | null,"status": string
@@ -2439,6 +2515,9 @@ isOneToOne: false
 "archive_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"archive_video":
+{ Args: { "p_video": string }; Returns: undefined
+                           },
 "assign_chat":
 { Args: { "p_chat": string,"p_user": string }; Returns: undefined
                            },
@@ -2468,6 +2547,9 @@ isOneToOne: false
                            },
 "cancel_site_check":
 { Args: { "p_check": string }; Returns: undefined
+                           },
+"cancel_video_work":
+{ Args: { "p_video": string }; Returns: undefined
                            },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
@@ -2510,6 +2592,12 @@ isOneToOne: false
                            },
 "complete_site_check":
 { Args: { "p_job": string,"p_result": Json,"p_token": string }; Returns: boolean
+                           },
+"complete_video_render":
+{ Args: { "p_bytes": number,"p_hash": string,"p_job": string,"p_notes": (string)[],"p_seconds": number,"p_token": string }; Returns: boolean
+                           },
+"complete_video_script":
+{ Args: { "p_document": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
                            },
 "confirm_fact":
 { Args: { "p_fact": string }; Returns: undefined
@@ -2614,6 +2702,9 @@ isOneToOne: false
 "export_post_picture":
 { Args: { "p_post": string }; Returns: Json
                            },
+"export_video":
+{ Args: { "p_video": string,"p_what": string }; Returns: Json
+                           },
 "fail_ai_job":
 { Args: { "p_error": string,"p_job": string,"p_retry": boolean,"p_token": string }; Returns: string
                            },
@@ -2666,6 +2757,9 @@ isOneToOne: false
                            },
 "make_site_task":
 { Args: { "p_code": string,"p_details": string,"p_site": string,"p_title": string }; Returns: string
+                           },
+"make_video":
+{ Args: { "p_revision": string,"p_video": string }; Returns: string
                            },
 "mark_notifications_read":
 { Args: { "p_notification": number,"p_tenant": string }; Returns: undefined
@@ -2829,6 +2923,9 @@ isOneToOne: false
 "save_task":
 { Args: { "p_assign_to": string,"p_brand": string,"p_details": string,"p_due": string,"p_lead": string,"p_priority": string,"p_repeats": string,"p_task": string,"p_tenant": string,"p_title": string,"p_version": number }; Returns: string
                            },
+"save_video":
+{ Args: { "p_brand": string,"p_brief": Json,"p_document": Json,"p_expected": string,"p_idempotency_key": string,"p_name": string,"p_shape": string,"p_tenant": string,"p_video": string,"p_write": boolean }; Returns: string
+                           },
 "save_whatsapp_number":
 { Args: { "p_handover": string,"p_intro": string,"p_make_leads": boolean,"p_mode": string,"p_name": string,"p_number": string,"p_on": boolean }; Returns: undefined
                            },
@@ -2890,6 +2987,9 @@ isOneToOne: false
                            },
 "submit_post":
 { Args: { "p_note": string,"p_post": string,"p_version": string }; Returns: string
+                           },
+"submit_video":
+{ Args: { "p_note": string,"p_render": string,"p_video": string }; Returns: string
                            },
 "test_automation":
 { Args: { "p_automation": string,"p_lead": string }; Returns: Json

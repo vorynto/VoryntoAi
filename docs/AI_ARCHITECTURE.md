@@ -77,7 +77,7 @@ flowchart TB
 | Marketing Strategist | Business profile, results | Plans, budgets | Budgets |
 | Creative Director | Brand rules, drafts | Direction, reviews | None |
 | Graphic Designer | Brand assets | Designs | Publishing |
-| Video Producer | Brand assets | Scripts, videos | Publishing |
+| Video Producer (writes scripts today) | Brief, brand rules | Scenes: heading, small words, spoken line | Every finished video |
 | Content Writer | Brand voice, documents | Copy | Publishing |
 | Social Media Manager | Calendar, results | Schedules | Publishing |
 | Meta Ads, Google Ads (writes words today, reads no results) | Brief, brand rules | Headlines, texts, keywords | Every plan and its budget |

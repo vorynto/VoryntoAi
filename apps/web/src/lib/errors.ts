@@ -32,8 +32,9 @@ const messages: Record<string, string> = {
   MODULE_NOT_RELEASED: "This module hasn’t been released yet.",
   BRAND_NOT_ACTIVE: "That brand is archived. Restore it first, or choose another.",
   INVALID_BRIEF: "Describe the poster in 5 to 600 characters.",
+  NOT_FOUND: "We couldn’t find that, or you don’t have access to it.",
   ASSET_NOT_FOUND: "One of the images no longer exists. Choose another.",
-  ASSET_IN_USE: "This image is used in a poster, post or landing page, so it can’t be deleted.",
+  ASSET_IN_USE: "This file is used in a poster, video, post or landing page, so it can’t be deleted.",
   TOO_MANY_JOBS: "Five pieces of work are already in progress. Wait for one to finish.",
   DESIGN_BUSY: "This poster can’t be changed right now. Refresh the page to see where it is.",
   EDIT_CONFLICT: "Someone else changed this after you opened it. Refresh the page to see the latest version.",
@@ -108,6 +109,14 @@ const messages: Record<string, string> = {
   AD_TOO_LONG: "Some words are longer than Google allows. Shorten the ones marked in red.",
   AD_TOO_MANY: "There are more lines here than the ad can hold. Remove some.",
   AD_REPEATS: "Two lines are the same. Change or remove one.",
+  INVALID_VIDEO: "Something in this video isn’t right. Refresh the page and try again.",
+  INVALID_VIDEO_BRIEF: "Say what the video is about, in at least a few words.",
+  INVALID_VIDEO_FILE: "One of the files isn’t in this brand’s library any more. Choose another.",
+  VIDEO_CLOSED: "This video can’t be changed right now. Refresh the page to see where it is.",
+  VIDEO_TOO_LONG: "A video can be up to 60 seconds. Shorten or remove a scene.",
+  VIDEO_ALREADY_MADE: "This version is already made, or being made.",
+  VIDEO_NOT_MADE: "Make the video first, so the approver can watch the exact file.",
+  TOO_MANY_VIDEOS: "Your company has 2,000 videos, which is the most we keep. Contact support for help.",
   AD_CLOSED: "This plan can’t be changed right now. Refresh the page to see where it is.",
   AD_NOT_APPROVED: "This plan needs approval first.",
   AD_NOT_RUNNING: "Mark the ad as started before you enter results.",
@@ -167,7 +176,7 @@ const messages: Record<string, string> = {
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };
-const features: Record<string, string> = { automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
+const features: Record<string, string> = { video_generations: "videos", video_render_minutes: "video rendering minutes", automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {
   MEDIA_REQUIRED: (n) => `${n} needs a picture. Choose one and save before you send this for approval.`, CAPTION_REQUIRED: (n) => `Write a caption for ${n}, or add a picture.`, CAPTION_TOO_LONG: (n) => `The ${n} caption is too long. Shorten it and save.`,

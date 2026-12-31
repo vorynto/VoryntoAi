@@ -2,7 +2,7 @@ export const agents: [string, string, string?][] = [
   ["Marketing Strategist", "Turns goals and budgets into a monthly plan"],
   ["Creative Director", "Sets the visual direction and reviews every concept"],
   ["Graphic Designer", "Builds posters and ad creatives in your brand", "module.poster_design"],
-  ["Video Producer", "Scripts, storyboards and renders short video", "module.video_studio"],
+  ["Video Producer", "Writes the script and builds the scenes", "module.video_studio"],
   ["Content Writer", "Captions, articles and ad copy in your tone"],
   ["Social Media Manager", "Captions for each channel, planned on one calendar", "module.social"],
   ["Meta Ads Specialist", "Writes the ad for you to approve", "module.meta_ads"],

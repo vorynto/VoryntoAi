@@ -1,5 +1,18 @@
 # Progress
 
+## 31 December 2026: AI Video Studio (beta)
+
+**Built and tested:**
+- **From a few lines to a video:** up to twelve scenes and one minute, in four sizes. AI writes the script, or the customer's own sentences become the scenes for free. The offer, phone number and address appear exactly as typed.
+- **Scene editor:** words, spoken line, photo or clip, timing, movement and order, with a preview drawn by the same code that makes the video. Also music, a voice recording, subtitles, logo and a closing card.
+- **Made on the worker** with ffmpeg, as an MP4 that phones and social apps can play. A browser test makes one from start to finish.
+- **Approval covers the exact file.** Only the approved file can be downloaded. Changing a scene takes the approval away.
+- **Fair counting:** a video counts once, each making uses its minutes, and a failed or cancelled one costs nothing. Finished files count as storage.
+
+**Not proven yet:** scripts from a real AI model (tried with a stand-in), and how fast videos are made on Vercel. In the worker image, held to 1 GB of memory, a 23-second video took 16 seconds and a 58-second one 43.
+
+**Not built:** a computer voice, subtitles made from speech, AI-generated footage, changing the font or colours of one scene, video templates, and posting to social accounts.
+
 ## 31 December 2026: Meta Ads and Google Ads Planning (beta, no ad account connected)
 
 **Built and tested:**

@@ -29,3 +29,8 @@ export async function clearStaleUploads() {
   const db = serviceClient(); const { data, error } = await db.from("brand_assets").select("id, kind, storage_path").eq("status", "uploading").lt("created_at", new Date(Date.now() - 86_400_000).toISOString()).limit(200); if (error) throw new Error(error.message); if (!data.length) return 0;
   if (!(await removeFiles(data))) throw new Error("files not removed"); const gone = await db.from("brand_assets").delete().in("id", data.map((a) => a.id)); if (gone.error) throw new Error(gone.error.message); return data.length;
 }
+/** Finished videos that were replaced, archived, cancelled or never completed. An hour is left in case one was still being stored. */
+export async function clearOldVideos() {
+  const db = serviceClient(); const { data, error } = await db.from("video_renders").select("id, storage_path").in("status", ["failed", "cancelled", "removed"]).eq("file_gone", false).lt("finished_at", new Date(Date.now() - 3_600_000).toISOString()).limit(200); if (error) throw new Error(error.message); if (!data.length) return 0;
+  if (!(await removeFiles(data.flatMap((r) => ["video", "photo"].map((kind) => ({ kind, storage_path: r.storage_path })))))) throw new Error("files not removed"); const done = await db.from("video_renders").update({ file_gone: true }).in("id", data.map((r) => r.id)); if (done.error) throw new Error(done.error.message); return data.length;
+}

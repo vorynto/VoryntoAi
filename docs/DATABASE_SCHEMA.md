@@ -42,6 +42,7 @@ erDiagram
 | WhatsApp | `whatsapp_numbers` (practice or real), `whatsapp_chats`, `whatsapp_messages`, `whatsapp_quick_replies`. Messages marked `queued` are the outbox. Replies are written by `whatsapp.reply` jobs in `ai_jobs` |
 | Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
+| Videos | `videos` (the scenes), `video_renders` (one row for each finished file). Made by `video.write` and `video.render` jobs in `ai_jobs` |
 | Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
@@ -72,6 +73,7 @@ erDiagram
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
 - Pictures are in the private `brand-assets` storage bucket, videos, sounds and PDFs in `brand-media`. All count against the storage limit from the moment an upload starts.
 - A video, sound or PDF stays `uploading` until the server has checked it. Unfinished ones are removed after a day.
+- A finished video is in `brand-media` and its cover in `brand-assets`, at the same path. Replaced, archived and failed ones are removed after an hour by the lifecycle job, which then sets `file_gone`.
 - Posters and landing pages can use only photos and logos.
 
 ## Changing it
