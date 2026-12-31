@@ -6,7 +6,7 @@ import { cx } from "../ui";
 const lanes = [
   { agent: "Strategist", tasks: ["Split the budget by channel", "Set weekly targets"], at: [1, 2] },
   { agent: "Designer", tasks: ["6 posters, 3 layouts each", "Resize for stories"], at: [2, 4] },
-  { agent: "Meta Ads", tasks: ["Draft 2 campaigns", "Launch at ₹1,500 a day"], at: [3, 6], hold: 1 },
+  { agent: "Meta Ads", tasks: ["Write 2 ads", "Ask to spend ₹1,500 a day"], at: [3, 6], hold: 1 },
   { agent: "Lead manager", tasks: ["Assign enquiries to Priya", "Follow up after a day"], at: [4, 5] },
 ];
 export function PlanRun() {

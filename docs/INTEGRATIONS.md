@@ -8,8 +8,8 @@
 | Razorpay | Adapter written, never run against Razorpay | [Steps](BILLING_ARCHITECTURE.md#razorpay-going-live) |
 | Google sign-in | Written, hidden, never run | OAuth client in Supabase Auth, then `NEXT_PUBLIC_GOOGLE_AUTH=true` |
 | Facebook and Instagram publishing | Not built. People post by hand | [Steps](#social-publishing) |
-| Meta Ads | Planned | Business verification and app review |
-| Google Ads | Planned | Developer token |
+| Meta Ads | Not connected. Plans are run by hand | [Steps](#advertising) |
+| Google Ads | Not connected. Plans are run by hand. The Google Ads Editor file is untested | [Steps](#advertising) |
 | Search Console, Analytics, Business Profile | Planned | OAuth verification |
 | WhatsApp Business Platform | Written from Meta’s documentation, tested against a stand-in, never run with Meta | [Steps](#whatsapp) |
 | LinkedIn and X publishing | Not built. People post by hand | [Steps](#social-publishing) |
@@ -42,6 +42,18 @@ Working now: enquiry forms, CSV import and adding by hand. Nothing else is conne
 **Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **Google lead forms** send leads to a webhook address with a key. **WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp). The other two should end in the same database steps as `submit_lead_form`, so duplicates, turns, the allowance and emails behave the same.
 
 Until then, use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
+
+## Advertising
+
+Planning needs none of this. To test the Editor file, import it into Google Ads Editor and check the campaign before posting it. Then remove the warning on the plan page.
+
+To connect accounts later:
+
+1. **Meta:** verify the business, create an app with the Marketing API, and request `ads_read` and `ads_management` through app review. Full access also needs a record of successful calls, so start with your own ad account.
+2. **Google:** open a Google Ads manager account, apply for a developer token, and create an OAuth client. Start with a test account.
+3. Store each company's token encrypted, in its own server-only table.
+4. Read results first. Compare them with the accounts for a few weeks before writing any code that changes a budget.
+5. Then set `meta_ad_accounts` and `google_ad_accounts` to beta in Super Admin settings.
 
 ## WhatsApp
 

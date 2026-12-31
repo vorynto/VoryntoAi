@@ -55,7 +55,7 @@ export async function decide(_: ActionState, data: FormData): Promise<ActionStat
   const w = await ws(data); const approve = data.get("decision") === "approve"; const note = str(data, "note").slice(0, 1000);
   if (!approve && note.length < 3) return { error: "Say what should change, so they know what to do." };
   const { error } = await w.db.rpc("decide_approval", { p_approval: str(data, "approval"), p_approve: approve, p_note: note });
-  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: approve ? data.get("kind") === "post" ? "Approved. It can be posted when it’s due." : "Approved. It’s ready to download." : "Sent back with your note." };
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: approve ? data.get("kind") === "ad" ? "Approved. It’s ready to set up." : data.get("kind") === "post" ? "Approved. It can be posted when it’s due." : "Approved. It’s ready to download." : "Sent back with your note." };
 }
 
 export async function uploadAsset(_: ActionState, data: FormData): Promise<ActionState> {

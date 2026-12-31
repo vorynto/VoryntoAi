@@ -5,16 +5,54 @@ export type Database = {
   
   "public": {
           Tables: {
-            "ad_spend": {
+            "ad_plans": {
                   Row: {
-                    "amount_minor": number,"brand_id": string,"campaign": string,"created_at": string,"created_by": string | null,"from_day": string,"id": string,"source": string,"tenant_id": string,"to_day": string,"updated_at": string
+                    "brand_id": string,"brief": NonNullable<Json>,"content": NonNullable<Json>,"created_at": string,"created_by": string | null,"daily_budget_minor": number,"design_id": string | null,"details": NonNullable<Json>,"ended_at": string | null,"failure": string | null,"from_day": string,"goal": string,"id": string,"idempotency_key": string,"live_at": string | null,"made_with": string,"name": string,"platform": string,"revision": string,"status": string,"target_cost_minor": number | null,"tenant_id": string,"to_day": string,"updated_at": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_minor": number,"brand_id": string,"campaign"?: string,"created_at"?: string,"created_by"?: string | null,"from_day": string,"id"?: string,"source": string,"tenant_id": string,"to_day": string,"updated_at"?: string
+                    "brand_id": string,"brief"?: NonNullable<Json>,"content": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"daily_budget_minor": number,"design_id"?: string | null,"details"?: NonNullable<Json>,"ended_at"?: string | null,"failure"?: string | null,"from_day": string,"goal": string,"id"?: string,"idempotency_key": string,"live_at"?: string | null,"made_with"?: string,"name": string,"platform": string,"revision"?: string,"status"?: string,"target_cost_minor"?: number | null,"tenant_id": string,"to_day": string,"updated_at"?: string,"url"?: string
                   }
                   Update: {
-                    "amount_minor"?: number,"brand_id"?: string,"campaign"?: string,"created_at"?: string,"created_by"?: string | null,"from_day"?: string,"id"?: string,"source"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string
+                    "brand_id"?: string,"brief"?: NonNullable<Json>,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"daily_budget_minor"?: number,"design_id"?: string | null,"details"?: NonNullable<Json>,"ended_at"?: string | null,"failure"?: string | null,"from_day"?: string,"goal"?: string,"id"?: string,"idempotency_key"?: string,"live_at"?: string | null,"made_with"?: string,"name"?: string,"platform"?: string,"revision"?: string,"status"?: string,"target_cost_minor"?: number | null,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_plans_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_plans_design_id_fkey"
+      columns: ["design_id"]
+isOneToOne: false
+      referencedRelation: "designs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_plans_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ad_plans_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ad_spend": {
+                  Row: {
+                    "amount_minor": number,"brand_id": string,"campaign": string,"clicks": number | null,"created_at": string,"created_by": string | null,"from_day": string,"id": string,"impressions": number | null,"plan_id": string | null,"results": number | null,"source": string,"tenant_id": string,"to_day": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"brand_id": string,"campaign"?: string,"clicks"?: number | null,"created_at"?: string,"created_by"?: string | null,"from_day": string,"id"?: string,"impressions"?: number | null,"plan_id"?: string | null,"results"?: number | null,"source": string,"tenant_id": string,"to_day": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"brand_id"?: string,"campaign"?: string,"clicks"?: number | null,"created_at"?: string,"created_by"?: string | null,"from_day"?: string,"id"?: string,"impressions"?: number | null,"plan_id"?: string | null,"results"?: number | null,"source"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -23,6 +61,12 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_spend_plan_fkey"
+      columns: ["tenant_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "ad_plans"
+      referencedColumns: ["tenant_id","id"]
     },{
       foreignKeyName: "ad_spend_tenant_id_brand_id_fkey"
       columns: ["tenant_id","brand_id"]
@@ -2306,6 +2350,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"ad_advice":
+{ Args: { "p_plan": string }; Returns: Json
+                           },
 "add_chat_note":
 { Args: { "p_body": string,"p_chat": string }; Returns: undefined
                            },
@@ -2383,6 +2430,9 @@ isOneToOne: false
 "ai_worker_heartbeat":
 { Args: { "p_configured": (string)[],"p_worker": string }; Returns: undefined
                            },
+"archive_ad_plan":
+{ Args: { "p_plan": string }; Returns: undefined
+                           },
 "archive_design":
 { Args: { "p_design": string }; Returns: undefined
                            },
@@ -2400,6 +2450,9 @@ isOneToOne: false
                            },
 "authorize_action":
 { Args: { "p_brand"?: string,"p_permission": string,"p_tenant": string }; Returns: Json
+                           },
+"cancel_ad_writing":
+{ Args: { "p_plan": string }; Returns: undefined
                            },
 "cancel_addon":
 { Args: { "p_subscription_addon": string }; Returns: undefined
@@ -2436,6 +2489,9 @@ isOneToOne: false
                            },
 "comment_on_task":
 { Args: { "p_body": string,"p_task": string }; Returns: undefined
+                           },
+"complete_ads_job":
+{ Args: { "p_content": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
                            },
 "complete_chat_job":
 { Args: { "p_action": string,"p_facts": (string)[],"p_job": string,"p_made_with": string,"p_text": string,"p_token": string }; Returns: boolean
@@ -2506,6 +2562,9 @@ isOneToOne: false
       } },
 "decide_approval":
 { Args: { "p_approval": string,"p_approve": boolean,"p_note": string }; Returns: undefined
+                           },
+"delete_ad_results":
+{ Args: { "p_entry": string,"p_plan": string }; Returns: undefined
                            },
 "delete_ad_spend":
 { Args: { "p_spend": string }; Returns: undefined
@@ -2635,6 +2694,9 @@ isOneToOne: false
 "receive_whatsapp":
 { Args: { "p_at": string,"p_body": string,"p_contact": string,"p_id": string,"p_kind": string,"p_name": string,"p_phone": string,"p_phone_number_id": string }; Returns: boolean
                            },
+"record_ad_running":
+{ Args: { "p_plan": string,"p_running": boolean }; Returns: undefined
+                           },
 "record_ai_run":
 { Args: { "p_agent": string,"p_error": string,"p_input_tokens": number,"p_job": string,"p_latency_ms": number,"p_model": string,"p_output_tokens": number,"p_provider": string,"p_status": string,"p_task": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2706,6 +2768,12 @@ isOneToOne: false
                            },
 "run_task_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"save_ad_plan":
+{ Args: { "p_brand": string,"p_brief": Json,"p_content": Json,"p_daily_budget_minor": number,"p_design": string,"p_details": Json,"p_expected": string,"p_from": string,"p_goal": string,"p_idempotency_key": string,"p_name": string,"p_plan": string,"p_platform": string,"p_target_cost_minor": number,"p_tenant": string,"p_to": string,"p_url": string,"p_write": boolean }; Returns: string
+                           },
+"save_ad_results":
+{ Args: { "p_amount_minor": number,"p_clicks": number,"p_entry": string,"p_from": string,"p_impressions": number,"p_plan": string,"p_results": number,"p_to": string }; Returns: string
                            },
 "save_ad_spend":
 { Args: { "p_amount_minor": number,"p_brand": string,"p_campaign": string,"p_from": string,"p_source": string,"p_spend": string,"p_tenant": string,"p_to": string }; Returns: string
@@ -2807,6 +2875,9 @@ isOneToOne: false
                            },
 "start_whatsapp_practice":
 { Args: { "p_brand": string,"p_tenant": string }; Returns: string
+                           },
+"submit_ad_plan":
+{ Args: { "p_note": string,"p_plan": string,"p_revision": string }; Returns: string
                            },
 "submit_design":
 { Args: { "p_design": string,"p_note": string,"p_version": string }; Returns: string

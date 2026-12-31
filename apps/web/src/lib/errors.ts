@@ -98,6 +98,23 @@ const messages: Record<string, string> = {
   INVALID_PERIOD: "Choose up to a year, ending today or earlier.",
   INVALID_SPEND_DATES: "Choose up to a year, from the last three years, ending today or earlier.",
   INVALID_SPEND_AMOUNT: "Enter an amount from ₹0.01 to ₹100 crore.",
+  INVALID_AD: "Something in this ad can’t be saved. Check what you typed and try again.",
+  INVALID_AD_BRIEF: "Describe what you’re advertising in 5 to 1,000 characters.",
+  INVALID_AD_DATES: "Choose up to a year, ending today or later.",
+  INVALID_AD_BUDGET: "Enter a budget of ₹1 to ₹1 crore a day.",
+  INVALID_AD_LINK: "Enter the full address of the page, starting with https://",
+  AD_LINK_REQUIRED: "Add the page the ad opens. Use Change the plan.",
+  AD_NOT_READY: "The ad isn’t finished. Add the headlines, texts and searches it still needs.",
+  AD_TOO_LONG: "Some words are longer than Google allows. Shorten the ones marked in red.",
+  AD_TOO_MANY: "There are more lines here than the ad can hold. Remove some.",
+  AD_REPEATS: "Two lines are the same. Change or remove one.",
+  AD_CLOSED: "This plan can’t be changed right now. Refresh the page to see where it is.",
+  AD_NOT_APPROVED: "This plan needs approval first.",
+  AD_NOT_RUNNING: "Mark the ad as started before you enter results.",
+  AD_DATES_PASSED: "This plan’s last day has passed. Choose new dates first.",
+  AD_DAYS_OVERLAP: "Some of those days are already entered. Choose other days, or change the earlier entry.",
+  INVALID_AD_RESULTS: "Check the numbers. There can’t be more clicks than times shown.",
+  TOO_MANY_ADS: "This workspace has 2,000 plans, which is the most it can hold.",
   TOO_MANY_SPENDS: "This workspace has 5,000 entries. Combine or delete some older ones.",
   TASK_TITLE_REQUIRED: "Say what needs doing, in up to 160 characters.",
   TASK_DUE_REQUIRED: "A repeating task needs a due date to count from.",
@@ -163,6 +180,7 @@ export function errorMessage(e: { message?: string; code?: string } | null | und
   if (channel[code]) return channel[code](m.split(":")[1] ?? "This channel");
   if (code === "AUTOMATION_STEP") { const [, n, why] = m.split(":"); return `Step ${n}: ${steps[why ?? ""] ?? "this can’t run as it is."}`; }
   if (code === "STAGE_IN_USE") return `Move the leads out of ${m.slice(code.length + 1)} before you remove it.`;
+  if (code === "INVALID_KEYWORD") return `Google won’t accept “${m.slice(code.length + 1)}” as a search. Use up to 10 words, without commas or symbols.`;
   if (code === "LIMIT_REACHED") return `You’ve used all the ${features[m.split(":")[1] ?? ""] ?? "allowance"} in your plan. Upgrade or buy an add-on to add more.`;
   if (code === "FEATURE_LOCKED") return "Your subscription doesn’t currently allow this. Check Billing.";
   if (m.startsWith("FORBIDDEN:cannot_grant")) return "You can’t give someone a permission you don’t have yourself.";

@@ -13,6 +13,8 @@
 | `GET /api/designs/{id}/status` | Someone with access to the brand | Whether the designs are ready |
 | `GET /api/designs/{id}/file/{png,jpeg,webp,svg,pdf}` | Someone with access to the brand | The approved version at full size, 403 if none is approved |
 | `GET /api/leads/export?workspace={slug}&brand={id}` | Someone who may export leads | CSV of the leads they can see. Recorded in the activity log |
+| `GET /api/ads/{id}/csv` | Someone who may view that plan | CSV for Google Ads Editor, approved Google plans only |
+| `GET /api/ads/{id}/status` | Someone who may view that plan | Whether AI is still writing |
 | `GET /f/{token}` | Anyone with the link | A company’s enquiry form |
 | `GET /api/analytics/export` | Signed in, with permission to export reports | The marketing report as CSV |
 | `GET /api/notifications?workspace={slug}` | Signed in | How many of your notifications are unread. With `open={id}`, marks one read and goes to what it is about |

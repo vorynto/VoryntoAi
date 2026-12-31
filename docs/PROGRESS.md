@@ -1,5 +1,20 @@
 # Progress
 
+## 31 December 2026: Meta Ads and Google Ads Planning (beta, no ad account connected)
+
+**Built and tested:**
+- **Plan an ad:** what it's for, where, the daily budget and the dates. AI writes the headlines, texts and Google keywords, or the customer starts from their own words for free. Google's length limits are checked.
+- **Budgets need a yes:** approving needs the right to approve and the right to change advertising budgets. Any change to the plan takes the approval away.
+- **A person runs it:** steps for Meta Ads Manager or Google Ads, every line ready to copy, a tracked link, and a file for Google Ads Editor.
+- **Results are typed in**, and count in Analytics too. Fixed rules then say if results cost too much, the ad is wearing out, spending is too fast or slow, or it's too early to tell.
+- **Fixed for posters and posts too:** AI could turn "₹50 off" into "50% off". That is now refused.
+
+**Not proven yet:** words from a real AI model (tried with a stand-in), and the file in Google Ads Editor.
+
+**Not built:** connecting to Meta or Google. So no launching, pausing, reading results or changing budgets from here. Also Display, Video, Shopping and Performance Max plans, and comparing two versions of an ad. See [the steps](INTEGRATIONS.md#advertising).
+
+**Not yet on the hosted database.** Until it is, the live pages say the modules aren't ready.
+
 ## 30 December 2026: AI WhatsApp Chatbot (beta, practice chats only)
 
 **Built and tested:**

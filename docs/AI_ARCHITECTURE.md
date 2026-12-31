@@ -80,7 +80,7 @@ flowchart TB
 | Video Producer | Brand assets | Scripts, videos | Publishing |
 | Content Writer | Brand voice, documents | Copy | Publishing |
 | Social Media Manager | Calendar, results | Schedules | Publishing |
-| Meta Ads, Google Ads | Campaign data | Changes | Launches and budgets |
+| Meta Ads, Google Ads (writes words today, reads no results) | Brief, brand rules | Headlines, texts, keywords | Every plan and its budget |
 | SEO Specialist | Site and search data | Fixes | Site changes |
 | Lead Manager | Leads | Scores, assignment | Bulk contact |
 | WhatsApp Assistant | Documents, thread | Replies | Bulk messages, templates |

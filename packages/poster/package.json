@@ -8,7 +8,8 @@
     "./render": "./src/render.ts",
     "./copy": "./src/copy.ts",
     "./post": "./src/post.ts",
-    "./plan": "./src/plan.ts"
+    "./plan": "./src/plan.ts",
+    "./ads": "./src/ads.ts"
   },
   "scripts": {
     "lint": "eslint .",

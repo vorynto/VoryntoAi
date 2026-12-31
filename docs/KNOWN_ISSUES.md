@@ -2,9 +2,10 @@
 
 ## Before launch
 
-- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations, the SEO website check and WhatsApp practice chats work, and all nine are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
+- **Only the Command Center, posters, social posts, leads, landing pages, analytics, automations, the SEO website check, WhatsApp practice chats and ad planning work, and all are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **WhatsApp has never been run with a real number.** Only practice chats work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
+- **No advertising account is connected.** Ads are planned here and run by hand. The Google Ads Editor file has never been imported. Follow [INTEGRATIONS.md](INTEGRATIONS.md#advertising).
 - **A native speaker should check the assistant’s fixed Tamil and Hindi greetings**, and its replies in every language.
 - **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
@@ -55,6 +56,9 @@
 - A salesperson who adds a person already held by a colleague is told so, but not who has them.
 - Lead reports count leads by the day they arrived, so a lead won today counts in the month it came in. Analytics counts the sale on the day it was won, so the two pages can show different numbers of sales.
 - Analytics uses the day a lead last changed stage as the day it was won. Moving a won lead out and back in moves the sale to the new day.
+- Stopping an ad plan here doesn't stop the ad. The page says so.
+- A running ad plan can't be edited. Make a copy and have it approved.
+- Ad results are what people type. Nothing checks them against Meta or Google.
 - Spend and leads are matched by campaign name. A different spelling makes two rows.
 - Library files are not scanned for viruses. Only the company's own team can open them.
 - The link that plays or downloads a library video, sound or PDF works for up to an hour, also for someone it is passed on to.

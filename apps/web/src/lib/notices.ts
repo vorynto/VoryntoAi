@@ -1,5 +1,7 @@
 import { date } from "./format";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
+/** Where the thing an approval is about lives. */
+export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads" })[type] ?? "social";
 export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;
@@ -13,7 +15,7 @@ const events: Record<string, (d: Data) => Notice> = {
   task_comment: (d) => ({ text: `New comment on ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
   task_done: (d) => ({ text: `Done: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
   approval_requested: (d) => ({ text: `Approval needed: ${s(d.title)}`, path: "approvals" }),
-  approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${d.type === "design" ? "poster_design" : "social"}/${s(d.entity)}` }),
+  approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${approvalModule(s(d.type))}/${s(d.entity)}` }),
   post_due: (d) => ({ text: `Time to post: ${s(d.title)}`, path: `modules/social/${s(d.post)}` }),
   automation_message: (d) => ({ text: s(d.message), detail: [d.name, `From the automation “${s(d.automation)}”`].filter(Boolean).join(". "), path: d.lead ? `modules/crm/${s(d.lead)}` : "tasks" }),
   automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),

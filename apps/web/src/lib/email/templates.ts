@@ -1,4 +1,5 @@
 import { date, money } from "@/lib/format";
+import { approvalModule } from "@/lib/notices";
 
 type Payload = Record<string, string | number | boolean | null | undefined>;
 type Mail = { subject: string; heading: string; body: string[]; cta?: { label: string; path: string } };
@@ -22,7 +23,7 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   task_due: (p) => ({ subject: `Due today: ${p.title}`, heading: "This task is due", body: [String(p.title)], cta: { label: "Open the task", path: `/app/${p.slug}/tasks/${p.task}` } }),
   chat_needs_person: (p) => ({ subject: `${p.customer} is waiting on WhatsApp`, heading: "A customer needs a person", body: [`${p.customer} wrote to you on WhatsApp and needs an answer from your team.`], cta: { label: "Open the chat", path: `/app/${p.slug}/modules/whatsapp/${p.chat}` } }),
   approval_requested: (p) => ({ subject: `Approval needed: ${p.title}`, heading: "Something needs your approval", body: [`“${p.title}” is waiting for you.`], cta: { label: "Review it", path: `/app/${p.slug}/approvals` } }),
-  approval_decided: (p) => ({ subject: `${p.approved ? "Approved" : "Changes needed"}: ${p.title}`, heading: p.approved ? "It’s approved" : "Changes needed", body: [`“${p.title}” ${p.approved ? "was approved." : "needs changes."}`, ...(p.note ? [`Note: ${p.note}`] : [])], cta: { label: "Open it", path: `/app/${p.slug}/modules/${p.type === "design" ? "poster_design" : "social"}/${p.entity}` } }),
+  approval_decided: (p) => ({ subject: `${p.approved ? "Approved" : "Changes needed"}: ${p.title}`, heading: p.approved ? "It’s approved" : "Changes needed", body: [`“${p.title}” ${p.approved ? "was approved." : "needs changes."}`, ...(p.note ? [`Note: ${p.note}`] : [])], cta: { label: "Open it", path: `/app/${p.slug}/modules/${approvalModule(String(p.type))}/${p.entity}` } }),
   support_reply: (p) => ({ subject: `Reply to your ticket ${p.number}: ${p.subject}`, heading: "Our support team replied", body: [`There’s a new reply on “${p.subject}”. Open the ticket to read it and answer.`], cta: { label: "Open the ticket", path: `/app/${p.slug}/support/${p.ticket}` } }),
   support_solved: (p) => ({ subject: `Solved: ${p.subject}`, heading: "We think this is solved", body: [`We answered “${p.subject}” and marked it as solved. If something is still wrong, reply on the ticket within a week and it opens again.`], cta: { label: "Read the answer", path: `/app/${p.slug}/support/${p.ticket}` } }),
   support_ticket: (p) => ({ subject: `${p.urgent ? "Urgent: " : ""}Ticket ${p.number} from ${p.company}`, heading: String(p.subject), body: [`${p.company} opened ticket ${p.number}.`], cta: { label: "Open the ticket", path: `/admin/support/${p.ticket}` } }),

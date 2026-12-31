@@ -8,7 +8,7 @@
 | 4 | Posters, brand assets, content, video | Posters and brand assets in beta. Rest planned |
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
 | 6 | Leads, pipelines, WhatsApp | Leads in beta. WhatsApp in beta with practice chats, real numbers wait for Meta |
-| 7 | Meta Ads and Google Ads | Planned |
+| 7 | Meta Ads and Google Ads | Planning in beta, run by hand. Connections wait for Meta and Google |
 | 8 | SEO, email, landing pages, reporting | Landing pages, reporting and the SEO website check in beta. Email on hold at the owner’s request. Search Console planned |
 | 9 | Voice, workflow automation | Automations, tasks and notifications in beta. Voice planned |
 | 10 | Flutter app | Planned |

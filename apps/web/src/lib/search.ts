@@ -2,6 +2,7 @@
 export type Found = { kind: string; id: string; title: string; detail: string };
 export const FOUND: Record<string, { label: string; path: string; module?: string }> = {
   lead: { label: "Leads", path: "modules/crm", module: "module.crm" }, task: { label: "Tasks", path: "tasks" }, post: { label: "Social posts", path: "modules/social", module: "module.social" }, poster: { label: "Posters", path: "modules/poster_design", module: "module.poster_design" },
+  meta_ad: { label: "Meta ads", path: "modules/meta_ads", module: "module.meta_ads" }, google_ad: { label: "Google ads", path: "modules/google_ads", module: "module.google_ads" },
   page: { label: "Landing pages", path: "modules/landing_pages", module: "module.landing_pages" }, file: { label: "Files", path: "media" }, plan: { label: "Calendar", path: "calendar" }, brand: { label: "Brands", path: "brands" }, project: { label: "Projects", path: "brands" },
   site: { label: "Websites", path: "modules/seo", module: "module.seo" }, ticket: { label: "Support tickets", path: "support" },
 };

@@ -25,11 +25,16 @@ export function writeFromBrief(b: Brief): Copy {
 /** Digits in Indian scripts count as digits, so ५० is read as 50. In every one of those scripts zero sits at the same place in its row. */
 const ascii = (s: string) => s.normalize("NFKC").replace(/[\u0900-\u0dff]/g, (c) => (/\p{Nd}/u.test(c) ? String((c.charCodeAt(0) & 15) - 6) : c));
 const digits = (s: string) => (ascii(s).match(/\d[\d,.:/]*/g) ?? []).map((x) => x.replace(/[,.:/]+$/, "").replace(/,/g, ""));
+const found = (s: string, r: RegExp) => [...ascii(s).matchAll(r)].map((m) => m[1]!.replace(/,/g, ""));
+const percents = (s: string) => found(s, /(\d[\d,]*(?:\.\d+)?)\s*(?:%|per ?cent\b|प्रतिशत|फीसदी|टक्के|சதவீத|சதவிகித|శాతం|ಶೇಕಡಾ|ശതമാന|শতাংশ|ટકા)/gi);
+const rupees = (s: string) => found(s, /(?:₹|\brs\.?|\binr|\brupees)\s*(\d[\d,]*(?:\.\d+)?)/gi).concat(found(s, /(\d[\d,]*(?:\.\d+)?)\s*(?:rupees\b|\/-)/gi));
 const claims = /\b(guarante\w*|no\.?\s?1|number one|#1|world.?s? best|cheapest|lowest price|award.?winning|certified|free|100%)\b/gi;
 /** The rule for anything a model writes: no number, strong claim, link or markup that the customer didn't give us. Returns the reason, or null. */
 export function inventedFact(text: string, source: string): string | null {
   const known = new Set(digits(source)); const src = source.toLowerCase();
   const number = digits(text).find((d) => !known.has(d)); if (number) return `number not in the brief: ${number}`;
+  // ₹50 off is not 50% off. A number has to keep its kind as well as its value.
+  const swapped = percents(text).find((d) => !percents(source).includes(d)) ?? rupees(text).find((d) => percents(source).includes(d) && !rupees(source).includes(d)); if (swapped) return `number used differently from the brief: ${swapped}`;
   const claim = (text.match(claims) ?? []).find((x) => !src.includes(x.toLowerCase())); if (claim) return `claim not in the brief: ${claim}`;
   return /https?:|www\.|[<>{}[\]*_#]{2}|@\w/i.test(text) ? "contains markup or a link" : null;
 }
