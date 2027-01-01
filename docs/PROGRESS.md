@@ -1,5 +1,13 @@
 # Progress
 
+## 1 January 2027: one poster in other sizes
+
+- **Other sizes:** from a finished poster, tick the sizes needed. The words, pictures, colours and type carry over, and everything is placed afresh for the new shape. It uses no poster allowance. Each size needs its own approval.
+- **When the original changes,** each size says so and can be made again. Its history stays.
+- **Fixed, and it was live:** small poster previews left out the logo and photo, and the readability check didn't see them. Downloaded files were always right.
+
+**Not built:** sizes you type in yourself. Text someone moved or resized by hand goes back to where the layout puts it.
+
 ## 1 January 2027: documents and lead scores
 
 - **Facts from documents:** a person adds a PDF, Word, Excel, CSV or text file up to 20 MB, or picks one from the media library. The worker splits its words into parts. Nothing is used for answers until someone keeps it. Facts from an old price list can be removed together. It uses no AI credits.
@@ -7,6 +15,8 @@
 - **Lead scores:** every open lead has a score from 0 to 100, shown as Hot, Warm or Cold, with every reason and its points. The list can show the highest first. Closed leads and people who asked not to be contacted have none.
 
 **Not built:** reading scanned pages, search by meaning, scores learned from a company's own sales.
+
+**On the hosted database** since 1 January 2027, with voice, the support assistant and the website manager. All twenty-seven migrations, other sizes included, match the tested local copy.
 
 ## 31 December 2026: website manager and blog
 
@@ -213,7 +223,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Not verified:** Claude and OpenAI. Their adapters pass tests against a stand-in server but have never run with a real key.
 
-**Not built:** AI-generated pictures, resizing one design to another size, custom sizes, autosave, print colours (CMYK), emails to approvers.
+**Not built:** AI-generated pictures, custom sizes, autosave, print colours (CMYK), emails to approvers.
 
 **Next:** see [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 

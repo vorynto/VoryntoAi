@@ -39,6 +39,7 @@ const messages: Record<string, string> = {
   DESIGN_BUSY: "This poster can’t be changed right now. Refresh the page to see where it is.",
   EDIT_CONFLICT: "Someone else changed this after you opened it. Refresh the page to see the latest version.",
   TOO_MANY_VERSIONS: "This has reached 200 saved versions. Make a new one to continue.",
+  INVALID_SIZE: "This poster can’t be made in that size. Refresh the page and choose another.",
   INVALID_DOCUMENT: "This poster has something we can’t save. Undo your last change and try again.",
   NOT_CANCELLABLE: "This has already finished.",
   NOT_APPROVED: "This poster needs approval before it can be downloaded.",

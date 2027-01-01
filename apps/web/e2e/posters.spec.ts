@@ -50,6 +50,10 @@ test("a brief becomes three designs that print the facts exactly", async ({ page
   await ready(page);
   await expect(page.getByRole("region", { name: "Designs to choose from" }).getByRole("button")).toHaveCount(3);
   await expect(page.getByText("They use your own words")).toBeVisible();
+  // The small previews show the real logo and photo, not only the words. Full photo: the logo is top left, the photo behind.
+  const [v1] = await sql("select id from design_versions where design_id = $1 and name = 'Full photo'", [design]); const shot = await (await page.request.get(`/api/designs/preview/${v1!.id}`)).body();
+  const pixel = async (x: number, y: number) => [...(await sharp(shot).removeAlpha().extract({ left: Math.round(480 * x), top: Math.round(480 * y), width: 1, height: 1 }).raw().toBuffer())]; const logo = await pixel(0.15, 0.11), back = await pixel(0.8, 0.25);
+  expect(logo[0]! - logo[1]!).toBeGreaterThan(60); expect(back[0]! - back[2]!).toBeGreaterThan(25);
   for (const v of await sql("select document::text d from design_versions where design_id = $1", [design])) { expect(v.d).toContain("₹499 for 500 g"); expect(v.d).toContain("+91 98400 12345"); }
   expect(String((await sql("select consumed from usage_counters where tenant_id = $1 and feature_key = 'poster_generations'", [tenant.id]))[0]!.consumed)).toBe("1");
 });
@@ -90,6 +94,21 @@ test("nothing downloads until it’s approved, and an edit needs a new approval"
   expect((await (await page.request.get(`/api/designs/${design}/file/pdf`)).body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.getByRole("button", { name: "Add text" }).click(); await page.getByRole("button", { name: "Save", exact: true }).click(); await expect(page.getByText("Your newer changes aren’t in it")).toBeVisible();
   const s = await status(); expect(s.status).toBe("draft"); expect(s.approved_version_id).not.toBe(s.current_version_id);
+});
+
+test("one poster in other sizes, made again when the original changes", async ({ page }) => {
+  await logIn(page, owner); await page.goto(`${home()}/${design}`); await ready(page);
+  const sizes = page.locator("section").filter({ has: page.getByRole("heading", { name: "Other sizes" }) });
+  await sizes.getByRole("button", { name: "Make these sizes" }).click(); await expect(sizes.getByRole("alert")).toContainText("Tick at least one size");
+  await sizes.getByLabel("Story or WhatsApp status").check(); await sizes.getByLabel("Facebook post").check(); await sizes.getByRole("button", { name: "Make these sizes" }).click();
+  await expect(sizes.getByRole("link", { name: "Story or WhatsApp status" })).toBeVisible(); await expect(sizes.getByRole("link", { name: "Instagram square (original)" })).toBeVisible(); await expect(sizes.getByLabel("Facebook post")).toHaveCount(0);
+  const rows = await sql("select d.id, d.format, v.document::text t, v.document->>'height' h from designs d join design_versions v on v.id = d.current_version_id where d.size_of = $1 order by format", [design]);
+  expect(rows.map((r) => [r.format, r.h])).toEqual([["facebook_post", "630"], ["instagram_story", "1920"]]); for (const r of rows) { expect(r.t).toContain("Festival roast"); expect(r.t).toContain("₹499 for 500 g"); expect(r.t).toContain("Your text"); }
+  expect(String((await sql("select consumed from usage_counters where tenant_id = $1 and feature_key = 'poster_generations'", [tenant.id]))[0]!.consumed)).toBe("1");
+  await page.getByRole("button", { name: "Add text" }).click(); await page.getByRole("button", { name: "Save", exact: true }).click(); await expect(sizes.getByText("The original has changed since.")).toHaveCount(2);
+  page.on("dialog", (d) => d.accept()); await sizes.getByRole("button", { name: "Make it again" }).first().click(); await expect(sizes.getByText("The original has changed since.")).toHaveCount(1);
+  await sizes.getByRole("link", { name: "Story or WhatsApp status" }).click(); await expect(page.getByRole("heading", { level: 1 })).toContainText("(Story or WhatsApp status)"); await ready(page); await expect(page.getByRole("link", { name: "the original" })).toBeVisible();
+  const frame = (await editor(page).boundingBox())!; expect(frame.height).toBeGreaterThan(frame.width);
 });
 
 test("a viewer can look but not edit, and another company sees nothing", async ({ browser }) => {

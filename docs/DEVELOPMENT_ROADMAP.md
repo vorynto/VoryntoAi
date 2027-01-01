@@ -24,9 +24,8 @@
 1. Run Claude or OpenAI with a real key, and compare posters and captions in all nine languages
 2. Staging deployment with the worker
 3. Email to approvers
-4. Resize an approved design to another size
-5. AI-generated backgrounds, behind the same text
-6. Check the lead scoring points against real sales
+4. AI-generated backgrounds, behind the same text
+5. Check the lead scoring points against real sales
 
 **Before launch**
 1. Razorpay in test mode, then live

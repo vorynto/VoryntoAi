@@ -22,7 +22,9 @@ const small = new Map<string, string>();
 async function smallCopy(id: string, storagePath: string) {
   let uri = small.get(id);
   if (!uri) {
-    uri = `data:image/webp;base64,${(await sharp(await download(storagePath)).resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer()).toString("base64")}`;
+    // JPEG or PNG: the library that draws the poster leaves out WebP pictures without saying so.
+    const img = sharp(await download(storagePath)); const clear = (await img.metadata()).hasAlpha; const sized = img.resize(1200, 1200, { fit: "inside", withoutEnlargement: true });
+    uri = `data:image/${clear ? "png" : "jpeg"};base64,${(await (clear ? sized.png() : sized.jpeg({ quality: 88 })).toBuffer()).toString("base64")}`;
     if (small.size >= 60) small.delete(small.keys().next().value!);
     small.set(id, uri);
   }

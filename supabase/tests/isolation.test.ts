@@ -81,7 +81,7 @@ describe("tenant isolation", () => {
     await expect(as(a.owner.id, (q) => q("insert into projects (tenant_id, brand_id, name) values ($1,$2,'x')", [a.tenant, brandB]))).rejects.toThrow();
     for (const call of ["update_company($1,'{\"name\":\"hacked\"}')", "set_cancel_at_period_end($1,true)", "get_entitlements($1)"])
       await expect(as(a.owner.id, (q) => q(`select * from ${call}`, [b.tenant])), call).rejects.toThrow(/FORBIDDEN/);
-    for (const call of ["archive_design($1)", "export_design($1,'png')", "cancel_poster($1)", "submit_design($1,null,'')", "save_design_version($1,null,'{}')", "choose_design_version($1,null)"])
+    for (const call of ["archive_design($1)", "export_design($1,'png')", "cancel_poster($1)", "submit_design($1,null,'')", "save_design_version($1,null,'{}')", "choose_design_version($1,null)", "make_poster_size($1,null,'a4','x','{}')"])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [designB])), call).rejects.toThrow(/NOT_FOUND/);
     for (const call of ["archive_post($1)", "cancel_post($1)", "export_post_picture($1)", "schedule_post($1,null)", "submit_post($1,null,'')", "save_post($1,null,'x','{}',null,null)", "record_delivery($1,'facebook','posted',null)"])
       await expect(as(a.owner.id, (q) => q(`select ${call}`, [postB])), call).rejects.toThrow(/NOT_FOUND/);

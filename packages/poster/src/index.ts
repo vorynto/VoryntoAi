@@ -4,6 +4,7 @@ export * from "./post.ts";
 export * from "./plan.ts";
 export * from "./ads.ts";
 export * from "./compose.ts";
+export * from "./resize.ts";
 export * from "./render.ts";
 export { layoutText, lineWidth, unsupported, useFonts } from "./text.ts";
 export * from "./video.ts";

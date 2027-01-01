@@ -179,3 +179,32 @@ describe("AI providers", () => {
     await sql("delete from ai_runs where tenant_id=$1", [s.tenant]);
   });
 });
+
+describe("the same poster in other sizes", () => {
+  const size = (user: string, id: string, version: string | null, format = "instagram_story") => as(user, (q) => q("select make_poster_size($1,$2,$3,'Diwali offer (Story)',$4) id", [id, version, format, doc()])).then((r) => r[0]!.id as string);
+
+  it("makes one of each size, free, and makes it again in place", async () => {
+    const s = await ready(); const before = await quota(s.tenant); const child = await size(s.owner.id, s.id, s.current); const made = await design(child);
+    expect(made).toMatchObject({ size_of: s.id, size_version_id: s.current, format: "instagram_story", status: "draft", brand_id: s.brand }); expect(await quota(s.tenant)).toEqual(before);
+    await as(s.owner.id, (q) => q("select submit_design($1,$2,'')", [child, made.current_version_id])); const approval = await one("select id from approvals where entity_id=$1", [child]); await as(s.owner.id, (q) => q("select decide_approval($1,true,'')", [approval]));
+    const next = await as(s.owner.id, (q) => q("select save_design_version($1,$2,$3) id", [s.id, s.current, doc()])).then((r) => r[0]!.id as string);
+    expect(await size(s.owner.id, s.id, next)).toBe(child);
+    // The approved file stays the approved file.
+    expect(await design(child)).toMatchObject({ status: "draft", size_version_id: next, approved_version_id: made.current_version_id }); expect(await one("select count(*) from design_versions where design_id=$1", [child])).toBe(2);
+  });
+  it("counts as one poster in reports", async () => {
+    const s = await ready(); await size(s.owner.id, s.id, s.current);
+    expect((await one("select app.report_totals($1,$2,current_date-1,current_date+1)", [s.tenant, [s.brand]]) as Row).posters).toBe(1);
+  });
+  it("refuses an old version, its own size, a size of a size, and people who can't edit", async () => {
+    const s = await ready(); const other = await studio(); const viewer = await addMember(s.tenant, s.owner.id, "viewer");
+    await expect(size(s.owner.id, s.id, randomUUID())).rejects.toThrow(/EDIT_CONFLICT/); await expect(size(s.owner.id, s.id, s.current, "instagram_square")).rejects.toThrow(/INVALID_SIZE/);
+    await expect(size(viewer.id, s.id, s.current)).rejects.toThrow(/no_permission/); await expect(size(other.owner.id, s.id, s.current)).rejects.toThrow(/NOT_FOUND/);
+    const child = await size(s.owner.id, s.id, s.current); await expect(size(s.owner.id, child, (await design(child)).current_version_id as string, "a4")).rejects.toThrow(/INVALID_SIZE/);
+    await as(s.owner.id, (q) => q("select archive_design($1)", [child])); expect(await size(s.owner.id, s.id, s.current)).not.toBe(child);
+    await sql("update tenants set status='suspended' where id=$1", [s.tenant]); await expect(size(s.owner.id, s.id, s.current)).rejects.toThrow(/FORBIDDEN|FEATURE_LOCKED/);
+  });
+  it("two people pressing at once get one size", async () => {
+    const s = await ready(); const r = await Promise.all([size(s.owner.id, s.id, s.current), size(s.owner.id, s.id, s.current)]); expect(r[0]).toBe(r[1]);
+  });
+});

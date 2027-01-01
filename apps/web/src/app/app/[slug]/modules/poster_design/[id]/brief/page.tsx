@@ -8,7 +8,7 @@ import { Brief } from "../../brief";
 export const metadata = { title: "Edit brief" };
 export default async function EditBrief({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); if (!UUID.test(id) || !w.can("creative.edit")) notFound();
-  const { data: d } = await w.db.from("designs").select("*").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!d || ["generating", "archived"].includes(d.status)) notFound();
+  const { data: d } = await w.db.from("designs").select("*").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!d || d.size_of || ["generating", "archived"].includes(d.status)) notFound();
   return (
     <>
       <Link href={`/app/${slug}/modules/poster_design/${id}`} className="text-sm font-semibold text-link">Back to the poster</Link>

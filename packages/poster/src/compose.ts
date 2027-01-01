@@ -6,7 +6,7 @@ import { balanced, lineWidth, wrap } from "./text.ts";
 export type Asset = { id: string; width: number; height: number };
 export type ComposeInput = { brief: Brief; copy: Copy; format: string; template: string; brand: { name: string; primary: string | null; secondary: string | null }; logo: Asset | null; photo: Asset | null };
 
-const names: Record<Role, string> = { logo: "Logo", eyebrow: "Label", headline: "Headline", subhead: "Supporting line", points: "Points", offer: "Offer", when: "Date and time", where: "Place", cta: "Call to action", contact: "Contact", terms: "Terms", rule: "Divider" };
+export const names: Record<Role, string> = { logo: "Logo", eyebrow: "Label", headline: "Headline", subhead: "Supporting line", points: "Points", offer: "Offer", when: "Date and time", where: "Place", cta: "Call to action", contact: "Contact", terms: "Terms", rule: "Divider" };
 
 /** Ranks layouts for a brief. Same input, same order. `prefer` nudges towards a style an AI concept asked for. */
 export function rankTemplates(b: Brief, o: { hasPhoto: boolean; prefer?: Brief["style"] }): Template[] {
@@ -29,12 +29,18 @@ function content(i: ComposeInput): Record<Exclude<Role, "logo" | "rule">, string
 type Built = { layers: Layer[]; height: number };
 export function compose(input: ComposeInput): PosterDocument {
   const i = { ...input, brief: briefSchema.parse(input.brief) };
+  return arrange({ words: content(i), format: i.format, template: i.template, brandName: i.brief.showLogo ? i.brand.name : null, palette: buildPalette(i.brand.primary, i.brand.secondary), logo: i.brief.showLogo ? i.logo : null, photo: i.photo });
+}
+export type Words = Partial<Record<Exclude<Role, "logo" | "rule">, string>>;
+export type Arrangement = { words: Words; format: string; template: string; /** Printed when there is no logo. */ brandName: string | null; palette: PosterDocument["palette"]; background?: Color; logo: Asset | null; photo: { id: string } | null };
+/** Lays words and pictures out in one size. A word that isn't there takes no space. */
+export function arrange(i: Arrangement): PosterDocument {
   const f = format(i.format); if (!f) throw new Error(`Unknown format ${i.format}`);
   const t = TEMPLATES.find((x) => x.id === i.template); if (!t) throw new Error(`Unknown template ${i.template}`);
   const { width: W, height: H } = f; const layout = t.layouts[aspectOf(W, H)]; const u = Math.min(Math.sqrt(W * H), Math.min(W, H) * 1.28) / 1000;
-  const palette = buildPalette(i.brand.primary, i.brand.secondary); const words = content(i);
+  const { palette, words } = i;
   const [st, sr, sb, sl] = f.safe; const safe = { x: W * sl, y: H * st, w: W * (1 - sl - sr), h: H * (1 - st - sb) };
-  const bg = layout.background;
+  const bg = i.background ?? layout.background;
   const inkOn = (c: Color): Color => ({ primary: "onPrimary", accent: "onAccent", ink: "#ffffff", onPrimary: contrast(palette.onPrimary, palette.primary) > 3 ? "primary" : "ink" } as Partial<Record<string, Color>>)[c] ?? "ink";
   /** Keeps a design's intended colour unless this brand's colours would make it unreadable. */
   const readable = (want: Color | undefined, on: Color): Color => (want && contrast(resolve(want, palette), resolve(on, palette)) >= 3.8 ? want : [inkOn(on), "ink" as Color, "#ffffff" as Color].sort((a, b) => contrast(resolve(b, palette), resolve(on, palette)) - contrast(resolve(a, palette), resolve(on, palette)))[0]!);
@@ -56,7 +62,7 @@ export function compose(input: ComposeInput): PosterDocument {
       const gap = layers.length ? (slot.gap ?? 0) * u * k : 0;
       if (slot.role === "logo") { const l = logo(slot, box.w, k, s.on ?? bg); if (!l) continue; y += gap; layers.push(...l.map((x) => ({ ...x, x: x.x + left(l[0]!.w), y: x.y + y }))); y += l[0]!.h; continue; }
       if (slot.role === "rule") { if (!layers.length) continue; y += gap; const w = slot.size * u * k; layers.push({ id: id("rule"), name: names.rule, type: "shape", shape: "rect", fill: "accent", x: left(w), y, w, h: 4 * u }); y += 4 * u; continue; }
-      let text = words[slot.role].trim(); if (!text) continue;
+      let text = (words[slot.role] ?? "").trim(); if (!text) continue;
       if (slot.role === "points" && s.align === "center") text = text.replace(/^•\s*/gm, "");
       const r = textSlot(slot, text, box.w, k, s.on ?? bg); y += gap; const group = r.layers.length > 1 ? { group: id("group") } : {};
       layers.push(...r.layers.map((x) => ({ ...x, ...group, x: x.x + left(r.width), y: x.y + y }))); y += r.height;
@@ -65,10 +71,10 @@ export function compose(input: ComposeInput): PosterDocument {
   };
 
   function logo(slot: Slot, max: number, k: number, on: Color): Layer[] | null {
-    if (!i.brief.showLogo) return null;
     const h = slot.size * u * Math.max(k, 0.7);
     if (!i.logo) {
-      const l: TextLayer = { id: id("logo"), name: "Brand name", type: "text", role: "logo", text: i.brand.name, font: "sans", weight: 700, size: h * 0.5, color: readable(undefined, on), align: "left", valign: "middle", lineHeight: 1.2, x: 0, y: 0, w: max, h };
+      if (!i.brandName) return null;
+      const l: TextLayer = { id: id("logo"), name: "Brand name", type: "text", role: "logo", text: i.brandName, font: "sans", weight: 700, size: h * 0.5, color: readable(undefined, on), align: "left", valign: "middle", lineHeight: 1.2, x: 0, y: 0, w: max, h };
       const { lines } = wrap(l.text, l, l.size, max); l.h = lines.length * l.size * 1.2; l.w = Math.min(max, Math.max(...lines.map((x) => lineWidth(x, l, l.size))) + 2);
       return [l];
     }

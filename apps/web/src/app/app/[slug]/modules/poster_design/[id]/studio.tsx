@@ -8,13 +8,14 @@ import type { PosterDocument } from "@vorynto/poster/model";
 import { archivePoster, chooseVersion, submitPoster } from "../actions";
 import { Decision } from "../decision";
 import { Editor, type Photo } from "./editor";
+import { Sizes, type Size } from "./sizes";
 export type Version = { id: string; label: string; detail: string };
 type Props = {
-  slug: string; design: { id: string; status: string; current: string; approved: string | null }; document: PosterDocument; options: Version[]; history: Version[]; photos: Photo[]; words: string; postHref: string | null;
+  slug: string; design: { id: string; status: string; current: string; approved: string | null }; document: PosterDocument; options: Version[]; history: Version[]; photos: Photo[]; words: string; postHref: string | null; format: string; family: Size[]; original: boolean; canMake: boolean;
   canEdit: boolean; canDecide: boolean; approval: { id: string; note: string; by: string; when: string } | null; feedback: { note: string; by: string } | null;
 };
 const FILES = [["png", "PNG"], ["jpeg", "JPEG"], ["webp", "WebP"], ["svg", "SVG"], ["pdf", "PDF"]] as const;
-export function Studio({ slug, design: d, document, options, history, photos, words, postHref, canEdit, canDecide, approval, feedback }: Props) {
+export function Studio({ slug, design: d, document, options, history, photos, words, postHref, format, family, original, canMake, canEdit, canDecide, approval, feedback }: Props) {
   const router = useRouter(); const [dirty, setDirty] = useState(false);
   // The editor keeps its undo history across its own saves, and starts again when a different version is opened.
   const [open, setOpen] = useState<{ version: string; mount: number; own: string | null }>({ version: d.current, mount: 0, own: null });
@@ -46,7 +47,8 @@ export function Studio({ slug, design: d, document, options, history, photos, wo
           <li key={v.id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0"><span className="block font-medium">{v.label}</span><span className="block truncate text-muted">{v.detail}</span></span>
             {v.id === d.current ? <span className="text-xs font-semibold text-muted">Open</span> : canEdit && <ActionForm action={chooseVersion} confirm={leave}>{hidden}<input type="hidden" name="version" value={v.id} /><Submit size="sm" variant="ghost" pendingLabel="Opening…">Go back to this</Submit></ActionForm>}</li>))}</ul></Panel>
       </div>
-      {canEdit && <div className="flex flex-wrap items-center gap-3 border-t pt-5"><Link href={`${base}/brief`} className="text-sm font-semibold text-link">Edit the brief and make new designs</Link><ActionForm action={archivePoster} confirm="Archive this poster? It moves to Archived and can’t be edited or downloaded." className="ml-auto">{hidden}<Submit size="sm" variant="danger">Archive</Submit></ActionForm></div>}
+      <Sizes slug={slug} design={d.id} format={format} family={family} original={original} canMake={canMake} dirty={dirty} />
+      {canEdit && <div className="flex flex-wrap items-center gap-3 border-t pt-5">{original && <Link href={`${base}/brief`} className="text-sm font-semibold text-link">Edit the brief and make new designs</Link>}<ActionForm action={archivePoster} confirm="Archive this poster? It moves to Archived and can’t be edited or downloaded." className="ml-auto">{hidden}<Submit size="sm" variant="danger">Archive</Submit></ActionForm></div>}
     </div>
   );
 }

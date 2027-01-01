@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
-import { briefSchema, buildPalette, checkDocument, compose, contrast, documentSchema, exportFile, FORMATS, layoutText, problemWith, rankTemplates, renderSvg, unsupported, useFonts, writeFromBrief, type Brief, type PosterDocument, type TextLayer } from "../src/index.ts";
+import { briefSchema, buildPalette, checkDocument, compose, contrast, documentSchema, exportFile, FORMATS, layoutText, problemWith, rankTemplates, renderSvg, resizePoster, unsupported, useFonts, writeFromBrief, type Brief, type PosterDocument, type TextLayer } from "../src/index.ts";
 import { TEMPLATES } from "../src/templates.ts";
 
 beforeAll(() => useFonts(fileURLToPath(new URL("../fonts", import.meta.url))));
@@ -90,3 +90,31 @@ it("exports every file type at the right size", async () => {
   const { PDFDocument } = await import("pdf-lib"); const page = (await PDFDocument.load(Buffer.from(pdf, "latin1"))).getPage(0);
   expect([Math.round(page.getWidth()), Math.round(page.getHeight())]).toEqual([595, 842]);
 }, 30_000);
+
+describe("the same poster in another size", () => {
+  const words = (d: PosterDocument) => texts(d).map((l) => `${l.role}: ${l.text.replace(/\s*\n\s*|\s+\|\s+/g, " ")}`).sort();
+  const edit = (d: PosterDocument, role: string, p: Partial<TextLayer>): PosterDocument => ({ ...d, layers: d.layers.map((l) => (l.type === "text" && l.role === role ? { ...l, ...p } : l)) });
+  const serious = async (d: PosterDocument) => (await checkDocument(d, image)).filter((i) => i.kind !== "small").map((i) => `${i.kind}: ${i.name}`);
+
+  it("gives exactly what the layout would have drawn for that size", () => {
+    for (const t of TEMPLATES) for (const from of ["instagram_square", "facebook_post"]) expect(words(resizePoster(make(full, { format: from, template: t.id }), "instagram_story")), t.id).toEqual(words(make(full, { format: "instagram_story", template: t.id })));
+    expect(resizePoster(make(full), "instagram_square")).toEqual(make(full));
+  });
+  it("is readable in every size", async () => {
+    for (const t of TEMPLATES) { const d = make(full, { template: t.id }); for (const f of FORMATS.filter((x) => x.key !== "a3")) { const r = resizePoster(d, f.key); expect([r.width, r.height]).toEqual([f.width, f.height]); expect(await serious(r), `${t.id} ${f.key}`).toEqual([]); } }
+  }, 60_000);
+  it("keeps what a person changed, and leaves out what they removed", () => {
+    let d = edit(make(full), "headline", { text: "Silk week", color: "#ff0000", font: "serif" }); d = edit(d, "terms", { hidden: true }); d = { ...d, layers: d.layers.filter((l) => !(l.type === "text" && l.role === "where")) };
+    d = { ...d, layers: d.layers.map((l) => (l.type === "shape" && l.name === "Offer background" ? { ...l, fill: "#00ff00" } : l)) };
+    const r = resizePoster(d, "instagram_story"), head = texts(r).find((l) => l.role === "headline")!;
+    expect(head).toMatchObject({ text: "Silk week", color: "#ff0000", font: "serif" }); expect(texts(r).some((l) => l.role === "terms" || l.role === "where")).toBe(false);
+    expect(r.layers.find((l) => l.name === "Offer background")).toMatchObject({ fill: "#00ff00" });
+  });
+  it("carries added things, inside the edges", () => {
+    const d = make(full); const sticker = (x: number, y: number) => ({ id: "new-90", name: "Text", type: "text" as const, role: "custom", text: "New!", font: "sans" as const, weight: 700 as const, size: 54, color: "ink" as const, align: "left" as const, valign: "middle" as const, lineHeight: 1.3, x, y, w: 400, h: 90 });
+    for (const f of FORMATS) for (const [x, y] of [[0, 0], [680, 990], [340, 500]]) {
+      const l = resizePoster({ ...d, layers: [...d.layers, sticker(x!, y!)] }, f.key).layers.find((q) => q.id === "new-90")!;
+      expect(l.x).toBeGreaterThanOrEqual(0); expect(l.y).toBeGreaterThanOrEqual(0); expect(l.x + l.w).toBeLessThanOrEqual(f.width + 1); expect(l.y + l.h).toBeLessThanOrEqual(f.height + 1);
+    }
+  });
+});

@@ -95,6 +95,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "link_help_ticket",
   "log_lead_activity",
   "make_chat_lead",
+  "make_poster_size",
   "make_site_task",
   "make_video",
   "mark_notifications_read",

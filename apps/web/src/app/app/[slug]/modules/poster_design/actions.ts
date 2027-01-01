@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { createHash, randomUUID } from "node:crypto";
 import { briefSchema, format } from "@vorynto/poster/model";
+import { resizePoster } from "@vorynto/poster";
 import { clip } from "@vorynto/poster/copy";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
@@ -46,6 +47,20 @@ export async function savePoster(slug: string, design: string, expected: string,
 export async function chooseVersion(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("choose_design_version", { p_design: str(data, "design"), p_version: str(data, "version") });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+/** Works from the saved poster, so what the browser shows can't put anything else into the new size. */
+export async function makeSizes(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const sizes = [...new Set(data.getAll("format").map(String))].map(format).filter((f) => f !== undefined); if (!sizes.length) return { error: "Tick at least one size." };
+  const { data: d } = await w.db.from("designs").select("id, name, current_version_id").eq("id", str(data, "design")).eq("tenant_id", w.tenant.id).maybeSingle();
+  const { data: v } = d?.current_version_id ? await w.db.from("design_versions").select("document").eq("id", d.current_version_id).maybeSingle() : { data: null };
+  const doc = parseDocument(v?.document); if (!d?.current_version_id || !doc.success) return { error: errorMessage({ message: "NOT_FOUND" }) };
+  const made: string[] = [];
+  for (const f of sizes) {
+    const { error } = await w.db.rpc("make_poster_size", { p_design: d.id, p_version: d.current_version_id, p_format: f.key, p_name: `${d.name.slice(0, 120)} (${f.name})`, p_document: resizePoster(doc.data, f.key) });
+    if (error) { refresh(w.tenant.slug); return { error: `${made.length ? `Made ${made.join(", ")}. ` : ""}${errorMessage(error)}` }; }
+    made.push(f.name);
+  }
+  refresh(w.tenant.slug); return { ok: made.length === 1 ? `${made[0]} is ready. Open it to check it.` : `${made.length} sizes are ready. Open each one to check it.` };
 }
 export async function submitPoster(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("submit_design", { p_design: str(data, "design"), p_version: str(data, "version"), p_note: str(data, "note").slice(0, 1000) });

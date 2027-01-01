@@ -603,14 +603,14 @@ isOneToOne: false
                   ]
                 },"designs": {
                   Row: {
-                    "approved_version_id": string | null,"brand_id": string,"brief": NonNullable<Json>,"created_at": string,"created_by": string | null,"current_version_id": string | null,"failure": string | null,"format": string,"id": string,"name": string,"status": string,"tenant_id": string,"updated_at": string
+                    "approved_version_id": string | null,"brand_id": string,"brief": NonNullable<Json>,"created_at": string,"created_by": string | null,"current_version_id": string | null,"failure": string | null,"format": string,"id": string,"name": string,"size_of": string | null,"size_version_id": string | null,"status": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_version_id"?: string | null,"brand_id": string,"brief": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"format": string,"id"?: string,"name": string,"status"?: string,"tenant_id": string,"updated_at"?: string
+                    "approved_version_id"?: string | null,"brand_id": string,"brief": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"format": string,"id"?: string,"name": string,"size_of"?: string | null,"size_version_id"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "approved_version_id"?: string | null,"brand_id"?: string,"brief"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"format"?: string,"id"?: string,"name"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "approved_version_id"?: string | null,"brand_id"?: string,"brief"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"format"?: string,"id"?: string,"name"?: string,"size_of"?: string | null,"size_version_id"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -631,6 +631,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "design_versions"
       referencedColumns: ["design_id","id"]
+    },{
+      foreignKeyName: "designs_size_of_fkey"
+      columns: ["tenant_id","size_of"]
+isOneToOne: false
+      referencedRelation: "designs"
+      referencedColumns: ["tenant_id","id"]
     },{
       foreignKeyName: "designs_tenant_id_brand_id_fkey"
       columns: ["tenant_id","brand_id"]
@@ -3166,6 +3172,9 @@ isOneToOne: false
                            },
 "make_chat_lead":
 { Args: { "p_chat": string }; Returns: string
+                           },
+"make_poster_size":
+{ Args: { "p_design": string,"p_document": Json,"p_format": string,"p_name": string,"p_version": string }; Returns: string
                            },
 "make_site_task":
 { Args: { "p_code": string,"p_details": string,"p_site": string,"p_title": string }; Returns: string
