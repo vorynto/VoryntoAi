@@ -106,3 +106,5 @@
 - Rate limiting trusts the proxy's `X-Forwarded-For`, and lets requests through if the database is unreachable.
 - After `supabase db reset` run directly, a local build can serve old plan ids for up to 5 minutes. `pnpm db:reset` clears that cache.
 - Admin lists stop at 100 rows, except companies and the audit log, which have pages.
+- Marketing emails: bounces and spam complaints that arrive after the email was accepted are not read yet. This has to be added before real sending.
+- One worker sends marketing emails one after another for all companies. At 5 a second, 50,000 emails take about 3 hours.

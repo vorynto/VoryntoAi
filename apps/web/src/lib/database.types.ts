@@ -677,6 +677,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_blocks": {
+                  Row: {
+                    "brand_id": string,"created_at": string,"email": string,"reason": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"created_at"?: string,"email": string,"reason": string,"tenant_id": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"created_at"?: string,"email"?: string,"reason"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_blocks_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_blocks_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_contacts": {
+                  Row: {
+                    "brand_id": string,"consent_at": string,"consent_by": string | null,"consent_note": string,"consent_source": string,"created_at": string,"email": string,"groups": (string)[],"id": string,"name": string,"status": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"consent_at"?: string,"consent_by"?: string | null,"consent_note": string,"consent_source": string,"created_at"?: string,"email": string,"groups"?: (string)[],"id"?: string,"name"?: string,"status"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"consent_at"?: string,"consent_by"?: string | null,"consent_note"?: string,"consent_source"?: string,"created_at"?: string,"email"?: string,"groups"?: (string)[],"id"?: string,"name"?: string,"status"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_contacts_consent_by_fkey"
+      columns: ["consent_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_contacts_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_contacts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_messages": {
+                  Row: {
+                    "attempts": number,"clicked_at": string | null,"contact_id": string | null,"created_at": string,"email_id": string,"error": string | null,"id": string,"is_test": boolean,"name": string,"recipient": string,"send_after": string,"sent_at": string | null,"status": string,"tenant_id": string,"token": string,"unsubscribed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"clicked_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id": string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient": string,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id": string,"token"?: string,"unsubscribed_at"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"clicked_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id"?: string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient"?: string,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"token"?: string,"unsubscribed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_messages_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "email_contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_messages_tenant_id_email_id_fkey"
+      columns: ["tenant_id","email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_messages_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"email_outbox": {
                   Row: {
                     "attempts": number,"created_at": string,"dedupe_key": string,"id": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"recipient": string,"sent_at": string | null,"status": string,"template": string
@@ -690,6 +780,64 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"email_senders": {
+                  Row: {
+                    "address": string,"brand_id": string,"from_name": string,"reply_to": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"brand_id": string,"from_name": string,"reply_to": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string,"brand_id"?: string,"from_name"?: string,"reply_to"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_senders_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_senders_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"emails": {
+                  Row: {
+                    "asset_ids": (string)[],"audience": string,"brand_id": string,"brief": NonNullable<Json>,"content": NonNullable<Json>,"created_at": string,"created_by": string | null,"failure": string | null,"finished_at": string | null,"id": string,"idempotency_key": string,"made_with": string,"name": string,"preview": string,"reservation_id": string | null,"revision": string,"send_at": string | null,"started_at": string | null,"status": string,"subject": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_ids"?: (string)[],"audience"?: string,"brand_id": string,"brief"?: NonNullable<Json>,"content": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"idempotency_key": string,"made_with"?: string,"name": string,"preview"?: string,"reservation_id"?: string | null,"revision"?: string,"send_at"?: string | null,"started_at"?: string | null,"status"?: string,"subject"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "asset_ids"?: (string)[],"audience"?: string,"brand_id"?: string,"brief"?: NonNullable<Json>,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"idempotency_key"?: string,"made_with"?: string,"name"?: string,"preview"?: string,"reservation_id"?: string | null,"revision"?: string,"send_at"?: string | null,"started_at"?: string | null,"status"?: string,"subject"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "emails_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emails_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "emails_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"entitlement_overrides": {
                   Row: {
@@ -2852,6 +3000,12 @@ isOneToOne: false
 "add_chat_note":
 { Args: { "p_body": string,"p_chat": string }; Returns: undefined
                            },
+"add_email_contacts":
+{ Args: { "p_agreed": boolean,"p_brand": string,"p_group": string,"p_note": string,"p_rows": Json,"p_source": string,"p_tenant": string }; Returns: Json
+                           },
+"add_leads_to_emails":
+{ Args: { "p_brand": string,"p_group": string,"p_tenant": string }; Returns: number
+                           },
 "add_site":
 { Args: { "p_brand": string,"p_confirmed": boolean,"p_tenant": string,"p_url": string }; Returns: string
                            },
@@ -3009,6 +3163,9 @@ isOneToOne: false
 "cancel_video_work":
 { Args: { "p_video": string }; Returns: undefined
                            },
+"change_email_contact":
+{ Args: { "p_action": string,"p_contact": string,"p_group": string }; Returns: undefined
+                           },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
@@ -3017,6 +3174,9 @@ isOneToOne: false
                            },
 "claim_ai_job":
 { Args: { "p_lease_seconds": number,"p_worker": string }; Returns: Json
+                           },
+"claim_email_message":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "claim_whatsapp_message":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -3044,6 +3204,9 @@ isOneToOne: false
                            },
 "complete_document":
 { Args: { "p_job": string,"p_notes": (string)[],"p_parts": Json,"p_token": string }; Returns: boolean
+                           },
+"complete_email_job":
+{ Args: { "p_email": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
                            },
 "complete_free_order":
 { Args: { "p_order": string }; Returns: undefined
@@ -3074,6 +3237,9 @@ isOneToOne: false
                            },
 "consume_usage":
 { Args: { "p_actual"?: number,"p_reservation": string }; Returns: Json
+                           },
+"control_email":
+{ Args: { "p_action": string,"p_email": string }; Returns: undefined
                            },
 "count_landing_event":
 { Args: { "p_kind": string,"p_slug": string }; Returns: undefined
@@ -3163,6 +3329,25 @@ isOneToOne: false
 "delete_task":
 { Args: { "p_task": string }; Returns: undefined
                            },
+"email_groups":
+{ Args: { "p_brand": string,"p_tenant": string }; Returns: {
+              "name": string,"people": number
+            }[]
+                           },
+"email_picture":
+{ Args: { "p_asset": string,"p_email": string }; Returns: string
+                           },
+"email_recipient":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"email_sending_ready":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"email_totals":
+{ Args: { "p_emails": (string)[],"p_tenant": string }; Returns: {
+              "bounced": number,"clicked": number,"email_id": string,"failed": number,"people": number,"sent": number,"skipped": number,"stopped": number,"waiting": number
+            }[]
+                           },
 "export_design":
 { Args: { "p_design": string,"p_file_type": string }; Returns: Json
                            },
@@ -3184,8 +3369,14 @@ isOneToOne: false
 "finish_asset":
 { Args: { "p_asset": string,"p_hash": string }; Returns: boolean
                            },
+"finish_email_message":
+{ Args: { "p_error": string,"p_message": string,"p_outcome": string }; Returns: undefined
+                           },
 "finish_whatsapp_message":
 { Args: { "p_error": string,"p_message": number,"p_provider_id": string,"p_retry": boolean }; Returns: undefined
+                           },
+"follow_email_link":
+{ Args: { "p_block": number,"p_token": string }; Returns: string
                            },
 "forget_document":
 { Args: { "p_asset": string }; Returns: number
@@ -3315,6 +3506,9 @@ isOneToOne: false
 "request_command":
 { Args: { "p_brand": string,"p_idempotency_key": string,"p_request": string,"p_tenant": string }; Returns: string
                            },
+"request_email_approval":
+{ Args: { "p_email": string,"p_expected": string,"p_note": string }; Returns: undefined
+                           },
 "request_post":
 { Args: { "p_asset": string,"p_brand": string,"p_brief": Json,"p_captions": Json,"p_channels": (string)[],"p_design": string,"p_idempotency_key": string,"p_post": string,"p_scheduled_at": string,"p_tenant": string,"p_title": string }; Returns: string
                            },
@@ -3396,6 +3590,12 @@ isOneToOne: false
 "save_design_version":
 { Args: { "p_design": string,"p_document": Json,"p_expected": string }; Returns: string
                            },
+"save_email":
+{ Args: { "p_audience": string,"p_brand": string,"p_brief": Json,"p_content": Json,"p_email": string,"p_expected": string,"p_idempotency_key": string,"p_name": string,"p_preview": string,"p_subject": string,"p_tenant": string,"p_write": boolean }; Returns: Json
+                           },
+"save_email_sender":
+{ Args: { "p_address": string,"p_brand": string,"p_from_name": string,"p_reply_to": string,"p_tenant": string }; Returns: undefined
+                           },
 "save_fact":
 { Args: { "p_body": string,"p_brand": string,"p_fact": string,"p_kind": string,"p_source": string,"p_tenant": string,"p_title": string }; Returns: string
                            },
@@ -3441,6 +3641,9 @@ isOneToOne: false
 "save_whatsapp_number":
 { Args: { "p_handover": string,"p_intro": string,"p_make_leads": boolean,"p_mode": string,"p_name": string,"p_number": string,"p_on": boolean }; Returns: undefined
                            },
+"schedule_email":
+{ Args: { "p_at": string,"p_email": string,"p_expected": string }; Returns: undefined
+                           },
 "schedule_plan_change":
 { Args: { "p_interval": string,"p_tenant": string,"p_version": string }; Returns: undefined
                            },
@@ -3455,6 +3658,9 @@ isOneToOne: false
 "send_chat_reply":
 { Args: { "p_body": string,"p_chat": string,"p_key": string,"p_seen": number,"p_with_ai": boolean }; Returns: number
                            },
+"send_test_email":
+{ Args: { "p_email": string,"p_expected": string }; Returns: undefined
+                           },
 "set_ai_settings":
 { Args: { "p_allow_external": boolean,"p_tenant": string }; Returns: undefined
                            },
@@ -3463,6 +3669,9 @@ isOneToOne: false
                            },
 "set_chat_mode":
 { Args: { "p_chat": string,"p_mode": string }; Returns: undefined
+                           },
+"set_email_choice":
+{ Args: { "p_on": boolean,"p_token": string }; Returns: undefined
                            },
 "set_lead_follow_up":
 { Args: { "p_at": string,"p_lead": string,"p_note": string }; Returns: undefined

@@ -11,6 +11,7 @@
     "./plan": "./src/plan.ts",
     "./month": "./src/month.ts",
     "./ads": "./src/ads.ts",
+    "./email": "./src/email.ts",
     "./video": "./src/video.ts"
   },
   "scripts": {

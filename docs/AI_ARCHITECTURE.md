@@ -108,7 +108,7 @@ flowchart TB
 | Lead Manager | Leads | Scores, assignment | Bulk contact |
 | WhatsApp Assistant | Documents, thread | Replies | Bulk messages, templates |
 | Voice Assistant | Documents, lead | Calls | Outbound calls |
-| Email Marketer | Lists, results | Campaigns | Sending |
+| Email Marketer (writes words today, reads no lists or results) | Brief, brand rules | Subject, text | Every email |
 | Analyst | All measurements | Reports | None |
 | Quality Reviewer | Any draft | Pass or reject | None |
 

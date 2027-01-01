@@ -12,7 +12,8 @@ export default defineConfig({
   webServer: [
     { command: "pnpm start", url: "http://localhost:3000/api/health", reuseExistingServer: !process.env.CI, timeout: 60_000, env: { WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret", WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify-token" } },
     // Replies to "real" numbers go to a stand-in for Meta inside whatsapp.spec.ts, never to the internet.
+    // Marketing emails go to the local mail catcher.
     // No AI provider: the suite must never spend money, and posters have to work without one.
-    { command: "pnpm --filter @vorynto/worker start", wait: { stdout: /worker\.started/ }, timeout: 30_000, env: { LOCAL_AI_URL: "", ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", WHATSAPP_TOKEN: "e2e-token", WHATSAPP_API_URL: "http://127.0.0.1:4010" } },
+    { command: "pnpm --filter @vorynto/worker start", wait: { stdout: /worker\.started/ }, timeout: 30_000, env: { LOCAL_AI_URL: "", ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", WHATSAPP_TOKEN: "e2e-token", WHATSAPP_API_URL: "http://127.0.0.1:4010", MARKETING_SMTP_URL: "smtp://127.0.0.1:25425", MARKETING_EMAIL_FROM: "news@example.test", MARKETING_EMAILS_PER_SECOND: "20" } },
   ],
 });

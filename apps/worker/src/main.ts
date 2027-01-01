@@ -14,6 +14,8 @@ import { answerHelp, type HelpJob } from "./help.ts";
 import { DocumentError } from "./document.ts";
 import { readApart } from "./document-thread.ts";
 import { planCommand, type CommandJob } from "./command.ts";
+import { writeEmail, type EmailJob } from "./email.ts";
+import { mailer, type Mail } from "./mail.ts";
 import { fetcher } from "./net.ts";
 import { planMonth, type MonthJob } from "./month.ts";
 import { writePost, type PostJob } from "./post.ts";
@@ -58,7 +60,7 @@ async function makeVideo(job: RenderJob & { save_to: string }) {
     return { p_bytes: m.bytes + m.cover.length, p_hash: m.hash, p_seconds: m.seconds, p_notes: m.notes };
   } finally { await m.clean(); }
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (MonthJob & { kind: "post.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (CallJob & { kind: "call.turn" }) | (HelpJob & { kind: "help.answer" }) | { kind: "document.read"; id: string; token: string; tenant_id: string; attempt: number; document: { path: string; mime: string; name: string } | null } | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (MonthJob & { kind: "post.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (CallJob & { kind: "call.turn" }) | (HelpJob & { kind: "help.answer" }) | { kind: "document.read"; id: string; token: string; tenant_id: string; attempt: number; document: { path: string; mime: string; name: string } | null } | (AdsJob & { kind: "ads.write" }) | (EmailJob & { kind: "email.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -99,6 +101,10 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
   if (job.kind === "ads.write") {
     const a = await writeAds(job, { providers, log: record(job, "ads_specialist", "ads.copy") });
     return { kept: await rpc("complete_ads_job", { ...lock, p_content: a.content ?? {}, p_made_with: a.made_with }), made_with: a.made_with };
+  }
+  if (job.kind === "email.write") {
+    const e = await writeEmail(job, { providers, log: record(job, "email_marketer", "email.copy") });
+    return { kept: await rpc("complete_email_job", { ...lock, p_email: e.email, p_made_with: e.made_with }), made_with: e.made_with };
   }
   if (job.kind === "video.write") {
     const v = await writeScript(job, { providers, log: record(job, "video_producer", "video.script") });
@@ -141,7 +147,19 @@ async function sender(token: string) {
     } catch (e) { log("whatsapp.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
   }
 }
-const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [...providers.keys()] }).catch(() => log("heartbeat.error"));
+const mail = process.env.MARKETING_SMTP_URL && process.env.MARKETING_EMAIL_FROM ? mailer(process.env.MARKETING_SMTP_URL, process.env.MARKETING_EMAIL_FROM, need("NEXT_PUBLIC_SITE_URL").replace(/\/$/, "")) : null;
+/** Sends marketing emails one at a time, no faster than the service allows. */
+async function mailSender(send: NonNullable<typeof mail>) {
+  const gap = 1000 / Math.min(50, Math.max(0.1, Number(process.env.MARKETING_EMAILS_PER_SECOND) || 5));
+  while (!stopping) {
+    try {
+      const m = await rpc<Mail | null>("claim_email_message", {}); if (!m) { await sleep(2000); continue; }
+      const r = await send(m); await rpc("finish_email_message", { p_message: m.id, p_outcome: r.outcome, p_error: r.error });
+      if (r.outcome !== "sent") log("email.error", { message: m.id, outcome: r.outcome, detail: r.error }); await sleep(r.rest ? 30_000 : gap);
+    } catch (e) { log("email.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+  }
+}
+const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [...providers.keys(), ...(mail ? ["email"] : [])] }).catch(() => log("heartbeat.error"));
 
 for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { if (!stopping) log("worker.stopping"); stopping = true; wake.abort(); });
 await beat(); const timer = setInterval(beat, 30_000);
@@ -153,5 +171,5 @@ if (process.env.WORKER_RUNS_SCHEDULE === "true") {
   void tick(); schedule = setInterval(tick, 300_000);
 }
 log("worker.started", { slots, providers: [...providers.keys()] });
-await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : [])]);
+await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : [])]);
 clearInterval(timer); clearInterval(schedule); log("worker.stopped");

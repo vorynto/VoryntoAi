@@ -13,7 +13,7 @@ type Place = { what: string; module?: string; tip?: string };
 const PLACES: Record<string, Place> = {
   poster: { what: "Making posters", module: "poster_design" }, post: { what: "Writing posts", module: "social" }, site_check: { what: "Checking your website", module: "seo" }, task: { what: "Adding tasks" }, calendar: { what: "Adding to the calendar" },
   ads: { what: "Planning advertising", module: "meta_ads" }, video: { what: "Making videos", module: "video_studio", tip: "You can plan a poster instead." },
-  whatsapp: { what: "Sending WhatsApp messages", module: "whatsapp", tip: "You can plan a post for WhatsApp status instead." }, voice: { what: "Making calls", module: "voice", tip: "You can plan a task for someone to call." }, email: { what: "Sending marketing emails", module: "email" },
+  whatsapp: { what: "Sending WhatsApp messages", module: "whatsapp", tip: "You can plan a post for WhatsApp status instead." }, voice: { what: "Making calls", module: "voice", tip: "You can plan a task for someone to call." }, email: { what: "Writing marketing emails", module: "email" },
   landing_page: { what: "Building a landing page", module: "landing_pages" }, leads: { what: "Working on your leads", module: "crm" }, report: { what: "Reading your results", module: "analytics" },
 };
 type Module = { name: string; release_status: string; has_access: boolean } | undefined;

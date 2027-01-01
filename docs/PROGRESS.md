@@ -1,5 +1,16 @@
 # Progress
 
+## 1 January 2027: email marketing (beta)
+
+- **People:** typed, uploaded as CSV, or taken from leads who agreed. Every address has a note of how that person agreed. Someone who unsubscribes, declines or can't receive mail is never added back.
+- **Emails:** blocks to drag or move with buttons, a live preview, `{name}`, one AI draft per credit or the company's own words. Offers and links stay as typed.
+- **Approval** covers the exact version. Any edit needs it again.
+- **Sending:** to everyone or one group, now or later, with pause and stop. The plan's limit counts only what was sent. Nobody gets the same email twice, and it stops by itself when over 10% can't be delivered.
+- **Recipients** can unsubscribe without an account, from the link or their mail program's own button.
+- It was run end to end against a local mail server, never a real email service. **Nothing can be sent until one is connected,** and every screen says so. See [INTEGRATIONS.md](INTEGRATIONS.md#marketing-email).
+
+**Not built:** follow-up sequences, bounces and spam complaints that arrive later, each company's own sending domain, tests of two versions.
+
 ## 1 January 2027: plan a month of posts
 
 - **Plan a month:** say what to talk about, choose the days, time, channels and language, and get one idea for each posting day, up to 31.
@@ -172,8 +183,6 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 **Not built:** figures from Meta Ads, Google Ads and Google Analytics (nothing is connected), reports on a schedule (needs email), custom dashboards, Excel files.
 
 **On the hosted database** since 29 December 2026. All thirteen migrations match the tested local copy.
-
-**Email Marketing is on hold** at the owner’s request. Remind them once the other modules that need no outside account are done. It needs a bulk email service first: Amazon SES was recommended, Resend and Brevo are the alternatives.
 
 ## 29 December 2026: Landing Page Builder (beta)
 

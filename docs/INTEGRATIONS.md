@@ -35,6 +35,19 @@ Nothing below has been tested. Platforms rename permissions, so check their curr
 4. **Keep the rules.** Only the approved version goes out, and a company chooses automatic publishing for each account.
 5. **Test** with a private test account per platform, then update the table above and set `social_accounts` to available.
 
+## Marketing email
+
+Built and tested against a local mail server only. Any service that speaks SMTP fits. Amazon SES is recommended for price, with Brevo and Resend as alternatives.
+
+1. Open an account used for marketing mail only, never the one in `SMTP_URL`.
+2. Add a subdomain such as `news.vorynto.com` and create the DNS records the service shows: SPF, DKIM and a DMARC record (`v=DMARC1; p=none; rua=mailto:…` to start). Gmail and Yahoo refuse bulk mail without them.
+3. On SES, ask to leave the sandbox and say that every address has recorded consent.
+4. Give the **worker** `MARKETING_SMTP_URL`, `MARKETING_EMAIL_FROM` and `MARKETING_EMAILS_PER_SECOND`. Within a minute the "not connected" notes go away.
+5. **Before any customer uses it,** add a webhook for bounces and complaints that arrive later. It should call `app.stop_emails`. Without it SES will suspend the account.
+6. Send a test to Gmail, Outlook and Yahoo. Check that it isn't in spam, that "show original" says PASS three times, and that the mail program's own unsubscribe button works. Then set `email_sends` to available in a migration.
+
+Customers' names appear as the sender, on Vorynto's domain. Their own domains come later.
+
 ## Lead sources
 
 Working now: enquiry forms, CSV import and adding by hand. Nothing else is connected.

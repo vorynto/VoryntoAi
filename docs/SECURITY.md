@@ -13,6 +13,8 @@
 | Test payments in production | The app will not start | `lib.test.ts` |
 | Open redirect | Same-site paths only | `lib.test.ts` |
 | Script in customer text sent by email | HTML escaping, single-line subjects | `lib.test.ts` |
+| Someone is emailed without consent, or after saying stop | The database adds nobody without a consent note, keeps a stop list that imports can't undo, and checks it before each message | `supabase/tests/email.test.ts` |
+| Code or extra headers in a marketing email | Everything typed is escaped, links must be http or https, subjects are one line. The preview frame can't run scripts | `packages/poster/test/email.test.ts` |
 | Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
 | Another company's designs, posts or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts`, `social.spec.ts` |
 | Harmful upload | File contents are checked and the picture is re-encoded, which drops hidden data. SVG is refused | `posters.spec.ts` |
@@ -37,6 +39,7 @@ Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitati
 - AI keys live in the worker's environment, never in the database or the web app.
 - Platform staff are appointed with `pnpm admin:grant`, which needs direct database access.
 - `WHATSAPP_TOKEN` is used only by the worker. It covers numbers in Vorynto’s own account.
+- `MARKETING_SMTP_URL` is used only by the worker.
 - Advertising, telephony and customers’ own WhatsApp tokens must be encrypted in their own server-only table when those modules arrive.
 
 ## Known gaps

@@ -14,6 +14,6 @@ describe("media files", () => {
 });
 describe("search results", () => {
   const row = (kind: string, id = "1") => ({ kind, id, title: `A ${kind}`, detail: "" });
-  it("groups them, and leaves out modules the company can’t open", () => { const g = grouped([row("lead"), row("lead", "2"), row("task"), row("unknown"), row("constructor")], "/app/x", (m) => m !== "module.crm"); expect(g).toEqual([{ label: "Tasks", hits: [{ key: "task:1:A task", href: "/app/x/tasks/1", title: "A task", detail: "" }] }]); expect(Object.keys(FOUND)).toHaveLength(14); });
+  it("groups them, and leaves out modules the company can’t open", () => { const g = grouped([row("lead"), row("lead", "2"), row("task"), row("unknown"), row("constructor")], "/app/x", (m) => m !== "module.crm"); expect(g).toEqual([{ label: "Tasks", hits: [{ key: "task:1:A task", href: "/app/x/tasks/1", title: "A task", detail: "" }] }]); expect(Object.keys(FOUND)).toHaveLength(15); });
   it("finds menu pages", () => { const p = [{ href: "/b", label: "Subscription and billing" }, { href: "/t", label: "Tasks" }]; expect(pagesFor("billing sub", p).map((h) => h.href)).toEqual(["/b"]); expect(pagesFor(" ", p)).toEqual([]); });
 });
