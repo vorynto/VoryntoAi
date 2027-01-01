@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Architecture, tenancy, plans, entitlements, Super Admin | Done |
 | 2 | Public site, checkout, provisioning, billing portal | Done, except live Razorpay |
-| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs, approvals, saved facts and a planner done. Document upload and the other agents planned |
+| 3 | AI gateway, knowledge base, agent framework, approvals, jobs | Model interface, jobs, approvals, saved facts, document upload and a planner done. The other agents planned |
 | 4 | Posters, brand assets, content, video | Posters, brand assets and videos in beta. Computer voice planned |
 | 5 | Social accounts, calendar, publishing | Captions, calendar and manual posting in beta. Accounts and publishing planned |
 | 6 | Leads, pipelines, WhatsApp | Leads in beta. WhatsApp in beta with practice chats, real numbers wait for Meta |
@@ -26,7 +26,7 @@
 3. Email to approvers
 4. Resize an approved design to another size
 5. AI-generated backgrounds, behind the same text
-6. Lead scoring people can understand, once there are real leads to check it against
+6. Check the lead scoring points against real sales
 
 **Before launch**
 1. Razorpay in test mode, then live

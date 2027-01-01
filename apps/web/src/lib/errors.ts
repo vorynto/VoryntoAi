@@ -179,6 +179,9 @@ const messages: Record<string, string> = {
   INVALID_STEP: "Something in this step isn’t complete. Edit it and try again.",
   SITE_REQUIRED: "This brand has no website yet. Add one under SEO, AEO and GEO first.",
   INVALID_FACT: "Give the fact a title of up to 160 characters, and the details in up to 2,000.",
+  DOCUMENT_TOO_LARGE: "Choose a document under 20 MB.",
+  TOO_MANY_DOCUMENTS: "That’s 50 documents in a day. Try again tomorrow.",
+  NO_PARTS_CHOSEN: "Tick at least one part first.",
   TOO_MANY_FACTS: "This workspace has 1,000 facts. Delete some you no longer need.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };

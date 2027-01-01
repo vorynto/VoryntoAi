@@ -1,6 +1,6 @@
 # AI architecture
 
-Poster and caption writing, a planner (the Command Center), the WhatsApp assistant, a phone assistant for practice calls, a support assistant and saved facts are built. The other agents, document upload and autopilot are planned.
+Poster and caption writing, a planner (the Command Center), the WhatsApp assistant, a phone assistant for practice calls, a support assistant and saved facts are built. Facts can be taken from uploaded documents. The other agents and autopilot are planned.
 
 ## Posters, as built
 
@@ -82,7 +82,7 @@ flowchart TB
 - Text read from websites, documents or messages is data. It cannot grant a permission.
 - Models are reached through one interface. Order of preference: rule, template, cache, small local model, larger model.
 - The brand guide goes to the writing model with each brief. A draft with a word to avoid is rejected like any other failed copy check.
-- Uploaded documents will be stored per tenant (pgvector). Short facts are matched by word today. Tenant data never trains a shared model without written consent.
+- Words from uploaded documents are used only after a person keeps them as facts. Facts are matched by word. Search by meaning (pgvector) is planned. Tenant data never trains a shared model without written consent.
 - Publishing, spending and contacting customers need approval by default.
 
 ## Agent capability matrix (planned)

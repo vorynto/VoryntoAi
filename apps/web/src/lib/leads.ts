@@ -3,6 +3,11 @@ export const SOURCES = { form: "Enquiry form", phone: "Phone call", whatsapp: "W
 export const CONSENT = { unknown: "Not asked", granted: "Agreed to be contacted", declined: "Asked not to be contacted" } as const;
 export const CONTACT = { call: "Called", whatsapp: "Sent a WhatsApp message", email: "Emailed", meeting: "Met", note: "Note only" } as const;
 export const label = (o: Record<string, string>, k: string) => o[k] ?? k;
+/* The database works out the score. These are only its words. */
+export const HEAT = { hot: { name: "Hot", from: 70, to: 100 }, warm: { name: "Warm", from: 40, to: 69 }, cold: { name: "Cold", from: 0, to: 39 } } as const;
+export type Heat = keyof typeof HEAT;
+export const heat = (score: number): Heat => (score >= HEAT.hot.from ? "hot" : score >= HEAT.warm.from ? "warm" : "cold");
+export const SCORE_REASONS: Record<string, string> = { start: "An open lead", direct: "Came to you directly", online: "Asked online, or came from an ad", again: "Asked more than once", met: "You’ve met", called: "You’ve spoken on the phone", further: "Past the first stage", interest: "Said what they want", value: "Has a value", agreed: "Agreed to be contacted", reach: "Gave a phone number and an email", fresh: "In touch in the last 3 days", recent: "In touch in the last 2 weeks", quiet: "Quiet for over a month" };
 /** What a person may pick. The enquiry form sets its own source. */
 export const sourceOptions = (current?: string) => Object.entries(SOURCES).filter(([k]) => k !== "form" || current === "form").map(([value, l]) => ({ value, label: l }));
 

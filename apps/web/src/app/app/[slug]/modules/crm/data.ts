@@ -22,3 +22,8 @@ export async function getPeople(w: Workspace) {
   const all = m.data!.map((x) => ({ id: x.user_id, name: x.profiles?.full_name || x.profiles?.email || "A teammate", holds: x.status === "active" && (x.is_owner || roles.has(x.role_id ?? "")) })).sort((a, b) => a.name.localeCompare(b.name));
   return { name: (id: string | null) => (id ? (all.find((x) => x.id === id)?.name ?? "Someone who left") : "Nobody"), options: all.filter((x) => x.holds).map((x) => ({ value: x.id, label: x.id === w.user.id ? `${x.name} (you)` : x.name })) };
 }
+/** Scores of the leads on a page. Null when this database has none yet. */
+export async function scoresOf(w: Workspace, ids: string[]): Promise<Map<string, number> | null> {
+  const { data, error } = await w.db.from("lead_scores").select("lead_id, score").eq("tenant_id", w.tenant.id).in("lead_id", ids); if (error) { if (error.code === "PGRST205") return null; throw new Error(error.message); }
+  return new Map(data.map((x) => [x.lead_id, x.score]));
+}

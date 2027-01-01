@@ -175,3 +175,27 @@ it("the report adds up", async () => {
   expect(await call(s.user, "lead_report($1,now()-interval '1 day',null)", [s.tenant])).toMatchObject({ total: 4, won: 1, lost: 1, waiting: 1, won_value: 1000, open_value: 2000,
     sources: [{ key: "referral", total: 3, won: 1, lost: 1 }, { key: "phone", total: 1 }], campaigns: [{ key: "diwali", total: 3 }], people: [{ key: s.user, total: 4, waiting: 1 }] });
 });
+
+describe("scores", () => {
+  const score = (id: string) => one("select score from lead_scores where lead_id=$1", [id]); const why = (user: string, id: string) => as(user, (q) => q("select * from why_lead_score($1)", [id]));
+  it("rises with interest, and shows every reason", async () => {
+    const s = await desk(); const cold = await create(s.user, s.tenant, s.brand, { source: "other" }); expect(await score(cold.id)).toBe(35);
+    const warm = await create(s.user, s.tenant, s.brand, { source: "referral", consent: "granted", lead: { interest: "2 BHK", value_minor: "100", email: `${randomUUID()}@example.com` } }); expect(await score(warm.id)).toBe(80);
+    expect(await why(s.user, warm.id)).toEqual([["start", 20], ["direct", 15], ["fresh", 15], ["interest", 10], ["agreed", 10], ["value", 5], ["reach", 5]].map(([, points]) => ({ reason: expect.any(String), points })));
+    expect(Number(await one("select sum(points) from app.lead_points((select l from leads l where id=$1))", [warm.id]))).toBe(80);
+    await call(s.user, "log_lead_activity($1,'meeting','',false)", [cold.id]); expect(await score(cold.id)).toBe(50); await move(s.user, cold.id, await stage(s.tenant, "Contacted")); expect(await score(cold.id)).toBe(60); await call(s.user, "log_lead_activity($1,'meeting','',false)", [warm.id]); await move(s.user, warm.id, await stage(s.tenant, "Contacted")); expect(await score(warm.id)).toBe(100);
+  });
+  it("falls when a lead goes quiet, once a day", async () => {
+    const s = await desk(), l = await create(s.user, s.tenant, s.brand, { source: "other" }); await sql("update lead_activities set created_at = now() - interval '40 days' where lead_id=$1", [l.id]); await sql("update leads set created_at = now() - interval '40 days' where id=$1", [l.id]); expect(await score(l.id)).toBe(0);
+    await sql("update lead_scores set score = 90, scored_at = now() - interval '2 days' where lead_id=$1", [l.id]); expect(Number(await one("select run_lead_scores()"))).toBeGreaterThan(0); expect(await score(l.id)).toBe(0); await sql("update lead_scores set score = 90 where lead_id=$1", [l.id]); await one("select run_lead_scores()"); expect(await score(l.id)).toBe(90);
+  });
+  it("is gone for closed leads and people who said no, and comes back", async () => {
+    const s = await desk(), l = await create(s.user, s.tenant, s.brand); await move(s.user, l.id, await stage(s.tenant, "Converted")); expect(await score(l.id)).toBeUndefined(); await move(s.user, l.id, await stage(s.tenant, "New")); expect(await score(l.id)).toBeGreaterThan(0);
+    expect(await score((await create(s.user, s.tenant, s.brand, { consent: "declined" })).id)).toBeUndefined();
+  });
+  it("is seen only by people who can see the lead", async () => {
+    const s = await desk(), l = await create(s.user, s.tenant, s.brand), other = await desk(), sales = await addMember(s.tenant, s.user, "sales_executive");
+    for (const u of [other.user, sales.id]) { expect(await as(u, (q) => q("select * from lead_scores where lead_id=$1", [l.id]))).toEqual([]); expect(await why(u, l.id)).toEqual([]); expect(await as(u, (q) => q("select * from app.points_for($1)", [l.id]))).toEqual([]); }
+    await call(s.user, "assign_lead($1,$2)", [l.id, sales.id]); expect(await why(sales.id, l.id)).not.toEqual([]); await expect(as(s.user, (q) => q("update lead_scores set score=100"))).rejects.toThrow(/permission denied/);
+  });
+});

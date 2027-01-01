@@ -27,7 +27,7 @@ export default async function Media({ params, searchParams }: { params: Promise<
   const list = files.data ?? [], total = files.count ?? 0, storage = w.feature("storage_mb"), edit = canChange(w), here = brand || (brands.length === 1 ? brands[0]!.id : ""), own = folders.data!.filter((f) => !here || f.brand_id === here), current = folders.data!.find((f) => f.id === folder); const many = brands.length > 1; const filtered = Boolean(q || kind || brand || folder || tag);
   const pill = (o: Search, on: boolean, text: string) => <Link key={text + JSON.stringify(o)} href={link(o)} aria-current={on ? "true" : undefined} className={cx("rounded-lg px-3 py-1.5 text-sm font-medium", on ? "bg-tint text-link" : "text-muted hover:bg-sunken")}>{text}</Link>;
   return (
-    <div data-wide><PageHeader title="Media library" description="Your brands’ photos, logos, videos, sounds and PDFs, private to your team." />
+    <div data-wide><PageHeader title="Media library" description="Your brands’ photos, logos, videos, sounds and documents, private to your team." />
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0">
           <form action={base} role="search" className="mb-4 flex gap-2">{Object.entries({ kind, brand, folder, tag }).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}<input type="search" name="q" defaultValue={q} aria-label="Search files" placeholder="Name, description or tag" maxLength={80} className="field" /><Submit variant="secondary">Search</Submit></form>
@@ -39,9 +39,9 @@ export default async function Media({ params, searchParams }: { params: Promise<
             <li key={f.id} className="min-w-0"><Link href={`${base}/${f.id}`} className="block h-full overflow-hidden rounded-xl border bg-surface hover:border-brand">
               <span className={cx("grid aspect-[4/3] place-items-center overflow-hidden border-b text-sm font-semibold", f.kind === "logo" ? "bg-white p-4" : "bg-sunken text-muted")}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- private image */}
-                {f.kind === "photo" || f.kind === "logo" ? <img src={`/api/assets/${f.id}?small=1`} alt="" loading="lazy" className={f.kind === "logo" ? "max-h-full max-w-full object-contain" : "size-full object-cover"} /> : { video: "Video", audio: "Sound", document: "PDF" }[f.kind]}</span>
+                {f.kind === "photo" || f.kind === "logo" ? <img src={`/api/assets/${f.id}?small=1`} alt="" loading="lazy" className={f.kind === "logo" ? "max-h-full max-w-full object-contain" : "size-full object-cover"} /> : { video: "Video", audio: "Sound", document: "Document" }[f.kind]}</span>
               <span className="block space-y-1 p-3"><span className="block truncate text-sm font-semibold">{f.name}</span><span className="block truncate text-xs text-muted">{size(f.bytes)}{many && f.brands && `, ${f.brands.name}`}</span>{r && f.kind !== "logo" && <Badge tone={r.late ? "danger" : "neutral"}>{r.text}</Badge>}</span></Link></li>); })}</ul>
-            : <Empty title={filtered || page > 1 ? "Nothing matches" : "No files yet"}>{filtered || page > 1 ? <Link href={base} className="font-semibold text-link">Show everything</Link> : edit ? "Add your first photos, videos or PDFs." : "Someone who works on designs can add some."}</Empty>}
+            : <Empty title={filtered || page > 1 ? "Nothing matches" : "No files yet"}>{filtered || page > 1 ? <Link href={base} className="font-semibold text-link">Show everything</Link> : edit ? "Add your first photos, videos or documents." : "Someone who works on designs can add some."}</Empty>}
           {(page > 1 || total > page * EACH) && <nav aria-label="More files" className="mt-5 flex items-center justify-between">{page > 1 ? <ButtonLink variant="secondary" size="sm" href={link({ page: page > 2 ? String(page - 1) : "" })}>Newer</ButtonLink> : <span />}{total > page * EACH && <ButtonLink variant="secondary" size="sm" href={link({ page: String(page + 1) })}>Older</ButtonLink>}</nav>}
         </div>
         <div className="space-y-5">

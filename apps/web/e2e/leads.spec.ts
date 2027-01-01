@@ -75,3 +75,9 @@ test("a manager deletes a lead for good, and every page fits a phone", async ({ 
   for (const p of [home(), `${home()}?view=list`, `${home()}/${lead}`, `${home()}/new`, `${home()}/import`, `${home()}/forms`, `${home()}/settings`, `${home()}/reports`, `/app/${tenant.slug}`]) { await page.goto(p); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.locator(".animate-pulse")).toHaveCount(0); expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(360); }
   await page.goto(`${home()}/${lead}`); page.once("dialog", (d) => void d.accept()); await page.getByRole("button", { name: "Delete this lead" }).click(); await page.waitForURL((u) => u.pathname === home()); expect(await sql("select 1 from leads where id = $1", [lead])).toHaveLength(0);
 });
+
+test("the best leads come first, with the reasons", async ({ page }) => {
+  await logIn(page, owner); await page.goto(`${home()}?view=list`); await page.getByLabel("Score").selectOption("best"); await page.getByRole("button", { name: "Show", exact: true }).click(); await page.waitForURL(/score=best/);
+  const shown = page.locator("main li").getByText(/^(Hot|Warm|Cold) \d+$/); await expect(shown.first()).toBeVisible(); const marks = (await shown.allInnerTexts()).map((t) => Number(t.split(" ")[1])); expect(marks).toEqual([...marks].sort((a, b) => b - a));
+  await page.locator("main li").filter({ hasText: /(Hot|Warm|Cold) \d+/ }).last().getByRole("link").click(); await page.waitForURL(/crm\/[0-9a-f-]{36}$/); await expect(page.getByRole("heading", { name: "Score" })).toBeVisible(); await expect(page.getByText("An open lead")).toBeVisible();
+});

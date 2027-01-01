@@ -79,6 +79,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "export_marketing_report",
   "export_post_picture",
   "export_video",
+  "forget_document",
   "get_ai_status",
   "get_entitlements",
   "get_help",
@@ -89,6 +90,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "hide_site_issue",
   "import_leads",
   "invite_member",
+  "keep_document_parts",
   "lead_report",
   "link_help_ticket",
   "log_lead_activity",
@@ -103,6 +105,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "publish_landing_page",
   "rate_help",
   "rate_ticket",
+  "read_document",
   "record_ad_running",
   "record_delivery",
   "reply_to_ticket",
@@ -166,6 +169,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "update_company",
   "update_lead",
   "update_member",
+  "why_lead_score",
   "write_as_customer",
 ]
 `;

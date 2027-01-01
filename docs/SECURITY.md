@@ -85,3 +85,7 @@ No ads role can change budgets by default (`ad_budgets.manage`). An ad plan can'
 | Content Admin | No | No | No | No | No | Yes | No | Yes | Publish |
 | Support Executive | View | Yes | No | No | No | Yes | No | No | No |
 | AI Infrastructure Admin | No | No | No | No | No | No | Yes | No | No |
+
+## Uploaded documents
+
+Files are checked by their first bytes and read in a separate thread with no environment variables, a 400 MB memory limit and a 90 second limit. Unpacked Office files over 60 MB are refused. Nothing in a file is run. Only people who may edit the brand see the parts, and only parts they keep reach an assistant.

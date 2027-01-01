@@ -1,5 +1,13 @@
 # Progress
 
+## 1 January 2027: documents and lead scores
+
+- **Facts from documents:** a person adds a PDF, Word, Excel, CSV or text file up to 20 MB, or picks one from the media library. The worker splits its words into parts. Nothing is used for answers until someone keeps it. Facts from an old price list can be removed together. It uses no AI credits.
+- **Hidden cells stay out:** hidden rows, columns and sheets in Excel are not shown.
+- **Lead scores:** every open lead has a score from 0 to 100, shown as Hot, Warm or Cold, with every reason and its points. The list can show the highest first. Closed leads and people who asked not to be contacted have none.
+
+**Not built:** reading scanned pages, search by meaning, scores learned from a company's own sales.
+
 ## 31 December 2026: website manager and blog
 
 **Built and tested:**
@@ -86,7 +94,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Not proven yet:** plans from a real AI model. The AI route was run from request to plan with a stand-in model on a test machine. It needs an AI key.
 
-**Not built:** reading PDFs, Word files or websites into facts, search by meaning, talking back and forth about one plan, steps that depend on each other, autopilot, and steps for ads, video, messages, landing pages, leads or reports.
+**Not built:** reading websites or scanned pages into facts, search by meaning, talking back and forth about one plan, steps that depend on each other, autopilot, and steps for ads, video, messages, landing pages, leads or reports.
 
 **On the hosted database** since 30 December 2026. All nineteen migrations match the tested local copy. No company has used it on the live site yet.
 
@@ -165,7 +173,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Leads do not arrive from Meta, Google or WhatsApp by themselves.** Link ads to an enquiry form, or import a CSV. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
 
-**Not built:** scoring, assignment by rule, more than one pipeline, an appointment calendar, sending results back to ad platforms, an API for leads.
+**Not built:** assignment by rule, more than one pipeline, an appointment calendar, sending results back to ad platforms, an API for leads.
 
 **On the hosted database** since 29 December 2026. All eleven migrations match the tested local copy.
 

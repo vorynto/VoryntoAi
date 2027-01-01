@@ -40,6 +40,7 @@ erDiagram
 | Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
 | WhatsApp | `whatsapp_numbers` (practice or real), `whatsapp_chats`, `whatsapp_messages`, `whatsapp_quick_replies`. Messages marked `queued` are the outbox. Replies are written by `whatsapp.reply` jobs in `ai_jobs` |
+| Documents and lead scores | `knowledge_documents`, `document_parts` (what was found, waiting for a person), `lead_scores` (kept by triggers, renewed daily by `run_lead_scores`) |
 | Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
 | Videos | `videos` (the scenes), `video_renders` (one row for each finished file). Made by `video.write` and `video.render` jobs in `ai_jobs` |
@@ -83,4 +84,4 @@ erDiagram
 
 Add a new timestamped file in `supabase/migrations`; never edit one that has been deployed. Then run `pnpm db:reset`, `pnpm test:db` and `pnpm db:types`, and commit the generated types.
 
-Tables for ad accounts, uploaded documents, agents and phone numbers arrive with those modules. Empty tables would only suggest features that do not exist.
+Tables for ad accounts, agents and phone numbers arrive with those modules. Empty tables would only suggest features that do not exist.

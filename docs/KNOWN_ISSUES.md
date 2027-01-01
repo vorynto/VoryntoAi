@@ -38,6 +38,9 @@
 - Deleting a lead keeps the chat. Delete the chat as well when a customer asks to be forgotten.
 
 - Command Center plans show who asked and what for to everyone who may use it for that brand.
+- Scanned documents, and files using old non-Unicode Indian fonts, can't be read. Older DOC and XLS files must be saved again as DOCX and XLSX.
+- Tables in a PDF keep their rows, but not the names of their columns. Excel and CSV files keep both.
+- Lead score points have not been checked against real sales.
 - Facts match by word. A fact called "Return policy" is not found by "refund".
 - Without AI, the Command Center reads simple English only. The page says so.
 - At most five pieces of work run at once for a company. A plan with more posters and posts starts five, and the rest wait for a second press.

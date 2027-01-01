@@ -645,6 +645,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_parts": {
+                  Row: {
+                    "asset_id": string,"body": string,"kept": boolean,"kind": string,"n": number,"tenant_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id": string,"body": string,"kept"?: boolean,"kind": string,"n": number,"tenant_id": string,"title": string
+                  }
+                  Update: {
+                    "asset_id"?: string,"body"?: string,"kept"?: boolean,"kind"?: string,"n"?: number,"tenant_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_parts_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_documents"
+      referencedColumns: ["asset_id"]
+    },{
+      foreignKeyName: "document_parts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"email_outbox": {
                   Row: {
                     "attempts": number,"created_at": string,"dedupe_key": string,"id": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"recipient": string,"sent_at": string | null,"status": string,"template": string
@@ -827,16 +853,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"knowledge_facts": {
+                },"knowledge_documents": {
                   Row: {
-                    "body": string,"brand_id": string | null,"checked_at": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"source": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"words": unknown
+                    "asked_by": string | null,"asset_id": string,"brand_id": string,"created_at": string,"failure": string,"notes": (string)[],"status": string,"tenant_id": string,"tries": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"brand_id"?: string | null,"checked_at"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"source"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"words"?: never
+                    "asked_by"?: string | null,"asset_id": string,"brand_id": string,"created_at"?: string,"failure"?: string,"notes"?: (string)[],"status"?: string,"tenant_id": string,"tries"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "body"?: string,"brand_id"?: string | null,"checked_at"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"source"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"words"?: never
+                    "asked_by"?: string | null,"asset_id"?: string,"brand_id"?: string,"created_at"?: string,"failure"?: string,"notes"?: (string)[],"status"?: string,"tenant_id"?: string,"tries"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_documents_asked_by_fkey"
+      columns: ["asked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_documents_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: true
+      referencedRelation: "brand_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_documents_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "knowledge_documents_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_facts": {
+                  Row: {
+                    "body": string,"brand_id": string | null,"checked_at": string,"created_at": string,"created_by": string | null,"document_id": string | null,"id": string,"kind": string,"source": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"words": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"brand_id"?: string | null,"checked_at"?: string,"created_at"?: string,"created_by"?: string | null,"document_id"?: string | null,"id"?: string,"kind": string,"source"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"words"?: never
+                  }
+                  Update: {
+                    "body"?: string,"brand_id"?: string | null,"checked_at"?: string,"created_at"?: string,"created_by"?: string | null,"document_id"?: string | null,"id"?: string,"kind"?: string,"source"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"words"?: never
                   }
                   Relationships: [
                     {
@@ -845,6 +909,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_facts_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "knowledge_documents"
+      referencedColumns: ["asset_id"]
     },{
       foreignKeyName: "knowledge_facts_tenant_id_brand_id_fkey"
       columns: ["tenant_id","brand_id"]
@@ -1037,6 +1107,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_scores": {
+                  Row: {
+                    "lead_id": string,"score": number,"scored_at": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "lead_id": string,"score": number,"scored_at"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "lead_id"?: string,"score"?: number,"scored_at"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_scores_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: true
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"lead_stages": {
@@ -2876,6 +2966,9 @@ isOneToOne: false
 "complete_command_job":
 { Args: { "p_elsewhere": (string)[],"p_job": string,"p_made_with": string,"p_reply": string,"p_steps": Json,"p_token": string }; Returns: boolean
                            },
+"complete_document":
+{ Args: { "p_job": string,"p_notes": (string)[],"p_parts": Json,"p_token": string }; Returns: boolean
+                           },
 "complete_free_order":
 { Args: { "p_order": string }; Returns: undefined
                            },
@@ -3015,6 +3108,9 @@ isOneToOne: false
 "finish_whatsapp_message":
 { Args: { "p_error": string,"p_message": number,"p_provider_id": string,"p_retry": boolean }; Returns: undefined
                            },
+"forget_document":
+{ Args: { "p_asset": string }; Returns: number
+                           },
 "get_ai_status":
 { Args: { "p_tenant": string }; Returns: Json
                            },
@@ -3052,6 +3148,9 @@ isOneToOne: false
                            },
 "invite_member":
 { Args: { "p_brand_ids"?: (string)[],"p_email": string,"p_role": string,"p_tenant": string }; Returns: string
+                           },
+"keep_document_parts":
+{ Args: { "p_asset": string,"p_parts": (number)[] }; Returns: number
                            },
 "landing_page_asset":
 { Args: { "p_asset": string,"p_slug": string }; Returns: string
@@ -3100,6 +3199,9 @@ isOneToOne: false
                            },
 "rate_ticket":
 { Args: { "p_note": string,"p_rating": string,"p_ticket": string }; Returns: undefined
+                           },
+"read_document":
+{ Args: { "p_asset": string }; Returns: undefined
                            },
 "receive_whatsapp":
 { Args: { "p_at": string,"p_body": string,"p_contact": string,"p_id": string,"p_kind": string,"p_name": string,"p_phone": string,"p_phone_number_id": string }; Returns: boolean
@@ -3162,6 +3264,9 @@ isOneToOne: false
 { Args: { "p_command": string,"p_version": number }; Returns: Json
                            },
 "run_lead_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"run_lead_scores":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_post_reminders":
@@ -3345,6 +3450,11 @@ isOneToOne: false
                            },
 "whatsapp_delivery":
 { Args: { "p_error": string,"p_id": string,"p_status": string }; Returns: boolean
+                           },
+"why_lead_score":
+{ Args: { "p_lead": string }; Returns: {
+              "points": number,"reason": string
+            }[]
                            },
 "write_as_customer":
 { Args: { "p_chat": string,"p_name": string,"p_number": string,"p_text": string }; Returns: string
