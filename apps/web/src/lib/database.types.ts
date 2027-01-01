@@ -1565,6 +1565,70 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"post_plan_items": {
+                  Row: {
+                    "at": string,"decided_at": string | null,"decided_by": string | null,"error": string | null,"id": string,"message": string,"objective": string,"offer": string,"plan_id": string,"position": number,"post_id": string | null,"status": string,"tenant_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at": string,"decided_at"?: string | null,"decided_by"?: string | null,"error"?: string | null,"id"?: string,"message"?: string,"objective"?: string,"offer"?: string,"plan_id": string,"position": number,"post_id"?: string | null,"status"?: string,"tenant_id": string,"title"?: string
+                  }
+                  Update: {
+                    "at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"error"?: string | null,"id"?: string,"message"?: string,"objective"?: string,"offer"?: string,"plan_id"?: string,"position"?: number,"post_id"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_plan_items_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_plan_items_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_plan_items_tenant_id_plan_id_fkey"
+      columns: ["tenant_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "post_plans"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"post_plans": {
+                  Row: {
+                    "about": string,"brand_id": string,"channels": (string)[],"created_at": string,"created_by": string | null,"details": NonNullable<Json>,"fact_ids": (string)[],"failure": string | null,"from_day": string,"id": string,"language": string,"made_with": string,"status": string,"tenant_id": string,"to_day": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about": string,"brand_id": string,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day": string,"id"?: string,"language": string,"made_with"?: string,"status"?: string,"tenant_id": string,"to_day": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "about"?: string,"brand_id"?: string,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day"?: string,"id"?: string,"language"?: string,"made_with"?: string,"status"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_plans_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_plans_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "post_plans_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"email": string,"full_name": string,"id": string,"phone": string | null,"updated_at": string
@@ -2888,6 +2952,9 @@ isOneToOne: false
 "ai_worker_heartbeat":
 { Args: { "p_configured": (string)[],"p_worker": string }; Returns: undefined
                            },
+"approve_post_plan":
+{ Args: { "p_plan": string,"p_version": number }; Returns: Json
+                           },
 "archive_ad_plan":
 { Args: { "p_plan": string }; Returns: undefined
                            },
@@ -2929,6 +2996,9 @@ isOneToOne: false
                            },
 "cancel_post":
 { Args: { "p_post": string }; Returns: undefined
+                           },
+"cancel_post_plan":
+{ Args: { "p_plan": string }; Returns: undefined
                            },
 "cancel_poster":
 { Args: { "p_design": string }; Returns: undefined
@@ -2983,6 +3053,9 @@ isOneToOne: false
                            },
 "complete_post_job":
 { Args: { "p_captions": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
+                           },
+"complete_post_plan_job":
+{ Args: { "p_job": string,"p_made_with": string,"p_posts": Json,"p_token": string }; Returns: boolean
                            },
 "complete_poster_job":
 { Args: { "p_job": string,"p_token": string,"p_versions": Json }; Returns: boolean
@@ -3245,6 +3318,9 @@ isOneToOne: false
 "request_post":
 { Args: { "p_asset": string,"p_brand": string,"p_brief": Json,"p_captions": Json,"p_channels": (string)[],"p_design": string,"p_idempotency_key": string,"p_post": string,"p_scheduled_at": string,"p_tenant": string,"p_title": string }; Returns: string
                            },
+"request_post_plan":
+{ Args: { "p_about": string,"p_brand": string,"p_channels": (string)[],"p_details": Json,"p_from": string,"p_idempotency_key": string,"p_language": string,"p_tenant": string,"p_time": string,"p_to": string,"p_weekdays": (number)[] }; Returns: string
+                           },
 "request_poster":
 { Args: { "p_brand": string,"p_brief": Json,"p_design": string,"p_format": string,"p_idempotency_key": string,"p_name": string,"p_tenant": string }; Returns: string
                            },
@@ -3338,6 +3414,9 @@ isOneToOne: false
 "save_notification_settings":
 { Args: { "p_settings": Json,"p_tenant": string }; Returns: undefined
                            },
+"save_plan_post":
+{ Args: { "p_at": string,"p_item": string,"p_message": string,"p_objective": string,"p_offer": string,"p_title": string,"p_version": number }; Returns: undefined
+                           },
 "save_post":
 { Args: { "p_asset": string,"p_captions": Json,"p_design": string,"p_expected": string,"p_post": string,"p_title": string }; Returns: string
                            },
@@ -3396,6 +3475,9 @@ isOneToOne: false
                            },
 "skip_command_step":
 { Args: { "p_skip": boolean,"p_step": string,"p_version": number }; Returns: undefined
+                           },
+"skip_plan_post":
+{ Args: { "p_item": string,"p_skip": boolean,"p_version": number }; Returns: undefined
                            },
 "solve_ticket":
 { Args: { "p_ticket": string }; Returns: undefined

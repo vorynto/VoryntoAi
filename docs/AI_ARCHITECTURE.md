@@ -28,6 +28,13 @@ flowchart LR
 
 Shared code: `apps/worker/src/ask.ts` tries the providers, `packages/poster/src/post.ts` assembles captions, and `inventedFact` in `copy.ts` is the check.
 
+## Month plans, as built
+
+`request_post_plan` works out the posting days, holds one AI credit and queues a `post.plan` job. The worker asks a model for one idea a day, or uses `monthByRules` in `packages/poster/src/month.ts`. `approve_post_plan` turns ideas into `post.write` jobs.
+
+- **What a model sees.** The focus, the days, titles and days of campaigns and events, titles of recent posts, the brand guide and up to 12 facts. Not calendar notes, meetings or deadlines.
+- **What is checked.** The sentence check used for plans, repeats, words to avoid, and festivals nobody mentioned. An idea that fails leaves its day empty. An offer must appear word for word in the record.
+
 ## Command Center, as built
 
 `request_command` picks up to ten saved facts that share words with the request, holds one AI credit and queues a `command.plan` job. The worker asks a model for a plan, or uses `planByRules` in `packages/poster/src/plan.ts` when no model may be used. `complete_command_job` stores the steps as proposals.

@@ -9,6 +9,7 @@
     "./copy": "./src/copy.ts",
     "./post": "./src/post.ts",
     "./plan": "./src/plan.ts",
+    "./month": "./src/month.ts",
     "./ads": "./src/ads.ts",
     "./video": "./src/video.ts"
   },

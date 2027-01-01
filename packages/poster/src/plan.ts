@@ -74,7 +74,7 @@ const OTHER: [Elsewhere, RegExp][] = [
   ["ads", /\b(ads?|advert\w*|boost)\b/i], ["video", /\b(videos?|reels?)\b/i], ["whatsapp", /\bwhatsapp\b/i], ["voice", /\b(voice|(?:call|phone|ring) (?:the |my |our |all )?(?:customers?|leads?|them))\b/i], ["email", /\b(e-?mails?|newsletters?)\b/i],
   ["landing_page", /\b(landing|web) ?pages?\b/i], ["leads", /\b(leads?|enquir(?:y|ies)|follow(?:ing)?[- ]?ups?)\b/i], ["report", /\b(reports?|analytics|performance)\b/i],
 ];
-const FESTIVAL = /\b(diwali|deepavali|pongal|holi|eid|ramzan|ramadan|onam|navratri|navaratri|dussehra|durga puja|christmas|new year|ugadi|rakhi|raksha bandhan|ganesh\w*|janmashtami|baisakhi|bihu|independence day|republic day)\b/i;
+export const FESTIVAL = /\b(diwali|deepavali|pongal|holi|eid|ramzan|ramadan|onam|navratri|navaratri|dussehra|durga puja|christmas|new year|ugadi|rakhi|raksha bandhan|ganesh\w*|janmashtami|baisakhi|bihu|independence day|republic day)\b/i;
 const OFFER = /\s*\b(?:offering|with|at|get|for)?\s*(?:a\s+)?((?:(?:flat|up to)\s+)?\d{1,2}\s?%\s?(?:off|discount))/i;
 const goal = (t: string, offer: string): Objective => offer || /\b(sale|offer|discount)\b/i.test(t) ? "offer" : FESTIVAL.test(t) ? "festival" : /\b(hiring|vacanc\w*|recruit\w*|job)\b/i.test(t) ? "hiring" : /\b(event|workshop|class|webinar|exhibition)\b/i.test(t) ? "event" : /\b(new|launch\w*|product|arrivals?)\b/i.test(t) ? "product" : "awareness";
 const size = (t: string) => (/\bstor(?:y|ies)\b|\bstatus\b/i.test(t) ? "instagram_story" : /\ba3\b/i.test(t) ? "a3" : /\ba4\b|\bprint/i.test(t) ? "a4" : /\byoutube\b/i.test(t) ? "youtube_thumbnail" : /\bfacebook\b/i.test(t) ? "facebook_post" : /\blinkedin\b/i.test(t) ? "linkedin_post" : "instagram_square");

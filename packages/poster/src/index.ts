@@ -2,6 +2,7 @@ export * from "./model.ts";
 export * from "./copy.ts";
 export * from "./post.ts";
 export * from "./plan.ts";
+export * from "./month.ts";
 export * from "./ads.ts";
 export * from "./compose.ts";
 export * from "./resize.ts";

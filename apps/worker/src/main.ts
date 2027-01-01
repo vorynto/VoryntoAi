@@ -15,6 +15,7 @@ import { DocumentError } from "./document.ts";
 import { readApart } from "./document-thread.ts";
 import { planCommand, type CommandJob } from "./command.ts";
 import { fetcher } from "./net.ts";
+import { planMonth, type MonthJob } from "./month.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
 import { providersFromEnv } from "./providers.ts";
@@ -57,7 +58,7 @@ async function makeVideo(job: RenderJob & { save_to: string }) {
     return { p_bytes: m.bytes + m.cover.length, p_hash: m.hash, p_seconds: m.seconds, p_notes: m.notes };
   } finally { await m.clean(); }
 }
-type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (CallJob & { kind: "call.turn" }) | (HelpJob & { kind: "help.answer" }) | { kind: "document.read"; id: string; token: string; tenant_id: string; attempt: number; document: { path: string; mime: string; name: string } | null } | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
+type Job = (PosterJob & { kind: "poster.generate" }) | (PostJob & { kind: "post.write" }) | (SiteJob & { kind: "site.check" }) | (CommandJob & { kind: "command.plan" }) | (MonthJob & { kind: "post.plan" }) | (ChatJob & { kind: "whatsapp.reply" }) | (CallJob & { kind: "call.turn" }) | (HelpJob & { kind: "help.answer" }) | { kind: "document.read"; id: string; token: string; tenant_id: string; attempt: number; document: { path: string; mime: string; name: string } | null } | (AdsJob & { kind: "ads.write" }) | (ScriptJob & { kind: "video.write" }) | (RenderJob & { kind: "video.render"; save_to: string });
 // Only a worker beside a local database may open addresses inside its own network. Anywhere else that would let a customer reach our machines.
 const local = ["127.0.0.1", "localhost"].includes(new URL(need("NEXT_PUBLIC_SUPABASE_URL")).hostname);
 const fetchPage = fetcher({ agent: `Mozilla/5.0 (compatible; ${BOT}/1.0; +${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
@@ -73,6 +74,10 @@ async function run(job: Job): Promise<{ kept: boolean; made_with?: string }> {
   if (job.kind === "command.plan") {
     const p = await planCommand(job, { providers, log: record(job, "orchestrator", "command.plan") });
     return { kept: await rpc("complete_command_job", { ...lock, p_reply: p.reply, p_steps: p.steps, p_elsewhere: p.elsewhere, p_made_with: p.made_with }), made_with: p.made_with };
+  }
+  if (job.kind === "post.plan") {
+    const m = await planMonth(job, { providers, log: record(job, "content_writer", "post.plan") });
+    return { kept: await rpc("complete_post_plan_job", { ...lock, p_posts: m.posts, p_made_with: m.made_with }), made_with: m.made_with };
   }
   if (job.kind === "whatsapp.reply") {
     const r = await writeReply(job, { providers, log: record(job, "whatsapp_assistant", "whatsapp.reply") });

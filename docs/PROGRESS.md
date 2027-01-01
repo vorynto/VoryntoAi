@@ -1,5 +1,15 @@
 # Progress
 
+## 1 January 2027: plan a month of posts
+
+- **Plan a month:** say what to talk about, choose the days, time, channels and language, and get one idea for each posting day, up to 31.
+- **The person decides.** Change, move, skip or write any idea. Only then does each one become a dated draft, which still needs the usual approval.
+- **Without AI** the ideas are the company's own words: the focus, its campaigns and events, its brand guide and saved facts. Days with nothing left to say stay empty.
+- **Credits:** one for a plan a model wrote, and one for each post it writes. When credits run out, captions start from the plan's words.
+- It was run with a stand-in model, never a real one.
+
+**Not built:** pictures chosen for the posts, moving many posts at once, posting by itself.
+
 ## 1 January 2027: one poster in other sizes
 
 - **Other sizes:** from a finished poster, tick the sizes needed. The words, pictures, colours and type carry over, and everything is placed afresh for the new shape. It uses no poster allowance. Each size needs its own approval.
@@ -16,7 +26,7 @@
 
 **Not built:** reading scanned pages, search by meaning, scores learned from a company's own sales.
 
-**On the hosted database** since 1 January 2027, with voice, the support assistant and the website manager. All twenty-seven migrations, other sizes included, match the tested local copy.
+**On the hosted database** since 1 January 2027, with voice, the support assistant and the website manager. All twenty-eight migrations, other sizes and month plans included, match the tested local copy.
 
 ## 31 December 2026: website manager and blog
 
@@ -213,7 +223,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Run with a real model:** the same small self-hosted one as posters. English was usable. Hindi was poor: some replies were nonsense or invented account names. The check refused those with invented names and used the customer's own words.
 
-**Not built:** automatic publishing, planning a whole month with AI, stories, reels and carousels, results and analytics.
+**Not built:** automatic publishing, stories, reels and carousels, results and analytics.
 
 ## 28 December 2026: AI Poster Design (beta)
 

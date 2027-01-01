@@ -46,6 +46,8 @@ const messages: Record<string, string> = {
   CHANNEL_REQUIRED: "Choose at least one channel.",
   INVALID_POST: "This post has something we can’t save. Check the captions and channels, then try again.",
   INVALID_POST_BRIEF: "Describe the post in 5 to 1,000 characters.",
+  INVALID_PLAN_DAYS: "Choose days from today on, at most 31 days in one plan.",
+  NO_PLAN_DAYS: "No posting days are left between those dates. Tick more days, or choose later dates.",
   INVALID_POST_TIME: "Choose a time from now up to a year ahead.",
   POSTER_NOT_APPROVED: "That poster needs approval before it can go in a post.",
   POST_CLOSED: "This post can’t be changed right now. Refresh the page to see where it is.",

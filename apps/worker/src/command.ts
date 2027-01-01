@@ -51,9 +51,9 @@ Rules:
 
 const flat = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 /** Printed details have to be somewhere the customer wrote them. */
-const copied = (value: string, source: string) => { const v = value.replace(/\s+/g, " ").trim(); return v && flat(source).includes(flat(v)) ? v : ""; };
+export const copied = (value: string, source: string) => { const v = value.replace(/\s+/g, " ").trim(); return v && flat(source).includes(flat(v)) ? v : ""; };
 /** Drops whole sentences that state something the customer never told us. */
-function supported(text: string, source: string): { text: string; problem: string | null } {
+export function supported(text: string, source: string): { text: string; problem: string | null } {
   let problem: string | null = null;
   const kept = (text.match(/[^.!?।\n]+(?:[.!?।](?=\S)[^.!?।\n]+)*[.!?।]*\n*/g) ?? []).filter((s) => { const why = inventedFact(s, source); problem ??= why; return !why; });
   return { text: kept.join("").trim(), problem };

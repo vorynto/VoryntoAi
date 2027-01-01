@@ -45,4 +45,3 @@
 2. WhatsApp
 3. Meta and Google lead forms straight into leads
 4. Automatic social publishing
-5. AI month planning
