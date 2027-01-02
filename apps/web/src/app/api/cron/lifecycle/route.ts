@@ -12,6 +12,7 @@ export async function POST(req: Request) {
   const { data, error } = await serviceClient().rpc("run_subscription_lifecycle");
   if (error) console.error("Lifecycle run failed", error);
   const autopay = await runAutopay().catch((e: Error) => { console.error("Automatic renewals failed", e.message); return "failed" as const; });
+  const pilots = await serviceClient().rpc("run_autopilots"); if (pilots.error) console.error("Autopilot run failed", pilots.error);
   const posts = await serviceClient().rpc("run_auto_posts"); if (posts.error) console.error("Automatic posting run failed", posts.error);
   const due = await serviceClient().rpc("run_post_reminders"); if (due.error) console.error("Post reminders failed", due.error);
   const leads = await serviceClient().rpc("run_lead_reminders"); if (leads.error) console.error("Lead reminders failed", leads.error);

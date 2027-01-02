@@ -58,3 +58,14 @@ export async function startPractice(_: ActionState, data: FormData): Promise<Act
 export async function setAccount(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const on = str(data, "on") === "yes"; const { error } = await w.db.rpc("set_social_account", { p_account: str(data, "account"), p_on: on }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: on ? "Switched on." : "Switched off." }; }
 export async function removeAccount(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("remove_social_account", { p_account: str(data, "account") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined; }
 export async function sendNow(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("send_post_now", { p_post: str(data, "post"), p_channel: str(data, "channel") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined; }
+export async function saveAutopilot(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data), brand = id(data, "brand"), time = str(data, "time"), days = data.getAll("weekdays").map(Number), on = str(data, "on") === "yes"; if (!brand) return { error: "Choose a brand." };
+  if (!/^\d{2}:\d{2}$/.test(time)) return { error: "Enter a time." }; if (!days.length) return { error: "Tick at least one day of the week." };
+  const { error } = await w.db.rpc("save_autopilot", { p_tenant: w.tenant.id, p_brand: brand, p_about: str(data, "about"), p_weekdays: days, p_time: time, p_channels: data.getAll("channels").map(String), p_language: str(data, "language"),
+    p_details: { phone: str(data, "phone"), website: str(data, "website"), hashtags: str(data, "hashtags") }, p_photos: data.get("photos") === "on", p_approves: str(data, "approves") === "yes", p_blocked: str(data, "blocked").split(/[,\n]/), p_on: on });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: on ? "Autopilot is on. It makes its first plan in a few minutes." : "Saved." };
+}
+export async function stopAutopilot(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data), { data: r, error } = await w.db.rpc("stop_autopilot", { p_tenant: w.tenant.id, p_brand: id(data, "brand") as string }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug);
+  const n = (r as { returned: number }).returned; return { ok: n ? `Stopped. ${n === 1 ? "One approved post is a draft" : `${n} approved posts are drafts`} again.` : "Stopped." };
+}

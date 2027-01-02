@@ -1,5 +1,17 @@
 # Progress
 
+## 2 January 2027: controlled autopilot
+
+- **Autopilot plans and writes a brand's posts every week**, on the days, time and channels a person chose. It sits under Social Media, Autopilot.
+- **A person approves every post unless the company says otherwise.** When autopilot may approve, posts with an offer or a listed word still wait for a person.
+- **It acts with the rights of whoever switched it on**, checked at every run. It stops when they lose those rights or the plan no longer includes it.
+- **Stopping is immediate.** Anyone who edits posts can do it. Approved posts that haven't gone out return to draft.
+- **It needs a plan or add-on that includes Controlled AI autopilot.** It never touches ads, emails, videos or customer messages.
+
+**On the hosted database** since 2 January 2027. All forty-six migrations match the tested local copy.
+
+**Next:** a company's own web address for landing pages.
+
 ## 2 January 2027: white labelling
 
 - **A company's own name, logo and colour** replace ours for its team, in the workspace and on emails such as invitations. It is set under Settings, Your own branding.
@@ -7,8 +19,6 @@
 - **What stays ours:** the sign-in page, the web address, and everything about billing.
 
 **On the hosted database** since 2 January 2027. All forty-five migrations match the tested local copy.
-
-**Next:** controlled autopilot, then a company's own web address for landing pages.
 
 ## 2 January 2027: automatic posting and Facebook lead forms
 

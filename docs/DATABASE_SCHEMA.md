@@ -44,7 +44,7 @@ erDiagram
 | Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
 | Videos | `videos` (the scenes), `video_renders` (one row for each finished file). Made by `video.write` and `video.render` jobs in `ai_jobs` |
-| Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` (one row per channel; `state` says where automatic posting stands), `social_accounts` (practice or a real Page; no tokens). `post_plans` and `post_plan_items` hold month plans, made by `post.plan` jobs in `ai_jobs` |
+| Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` (one row per channel; `state` says where automatic posting stands), `social_accounts` (practice or a real Page; no tokens). `autopilots` (one for each brand), `post_plans` and `post_plan_items` hold month plans, made by `post.plan` jobs in `ai_jobs` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |

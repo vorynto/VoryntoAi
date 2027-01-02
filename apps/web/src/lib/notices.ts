@@ -1,4 +1,5 @@
 import { date, money } from "./format";
+import { HELD, STOPPED } from "./autopilot";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
 /** Where the thing an approval is about lives. */
 export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads", video: "video_studio", email: "email" })[type] ?? "social";
@@ -18,6 +19,9 @@ const events: Record<string, (d: Data) => Notice> = {
   approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${approvalModule(s(d.type))}/${s(d.entity)}` }),
   post_due: (d) => ({ text: `Time to post: ${s(d.title)}`, path: `modules/social/${s(d.post)}` }),
   automation_message: (d) => ({ text: s(d.message), detail: [d.name, `From the automation “${s(d.automation)}”`].filter(Boolean).join(". "), path: d.lead ? `modules/crm/${s(d.lead)}` : "tasks" }),
+  autopilot_planned: (d) => ({ text: `Autopilot planned ${d.posts === 1 ? "one post" : `${s(d.posts)} posts`} for ${s(d.brand)}`, detail: d.approves ? "They’re approved by themselves unless one needs you. Look now if you want to change something." : "Each one waits for your approval.", path: `modules/social/plan/${s(d.plan)}` }),
+  autopilot_held: (d) => ({ text: d.post ? `“${s(d.title)}” needs you` : `Autopilot needs you for ${s(d.brand)}`, detail: HELD[s(d.why)], path: d.post ? `modules/social/${s(d.post)}` : `modules/social/plan/${s(d.plan)}` }),
+  autopilot_stopped: (d) => ({ text: `Autopilot stopped for ${s(d.brand)}`, detail: STOPPED[s(d.why)], path: "modules/social/autopilot" }),
   automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),
   site_problems: (d) => ({ text: `${d.count === 1 ? "Something new to fix" : `${s(d.count)} new things to fix`} on ${s(d.address)}`, detail: "From the website check", path: `modules/seo/${s(d.site)}` }),
   support_reply: (d) => ({ text: `New reply: ${s(d.subject)}`, detail: "From our support team", path: `support/${s(d.ticket)}` }),

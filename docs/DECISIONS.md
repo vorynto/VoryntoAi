@@ -140,3 +140,6 @@
 | D136 | Posts dated before an account was switched on, or over six hours late, stay with people | Switching it on must not release a backlog, and a stale offer can do harm | A long stop of the worker means posting by hand |
 | D137 | White labelling covers the workspace and team emails, not sign-in, the web address or billing | We are the seller, so bills must name us. Sign-in happens before we know the company | An agency's clients still see our address |
 | D138 | A company's colour is lightened for dark screens and darkened for light ones until text is readable | Some brand colours can't be read on one of the two | The shade can differ a little from the brand's own |
+| D139 | Autopilot covers social posts only | Ads spend money, and emails, messages and calls reach people who must have agreed. Those stay with a person | Less automatic than some customers may ask for |
+| D140 | Autopilot runs as the person who switched it on, through the same functions people use | Every permission, allowance and approval rule applies without a second copy | It stops when that person leaves, until someone else switches it on |
+| D141 | A post that anyone edits or moves is theirs from then on | Autopilot must not approve words or dates a person is still working on | They send it for approval themselves |

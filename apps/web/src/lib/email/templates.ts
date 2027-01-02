@@ -1,3 +1,4 @@
+import { STOPPED } from "../autopilot";
 import { date, money, number } from "@/lib/format";
 import { approvalModule } from "@/lib/notices";
 import { change, type Totals } from "@/lib/report";
@@ -31,6 +32,7 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   lead_new: (p) => ({ subject: `New lead: ${p.name}`, heading: "A lead is waiting for you", body: [`${p.name} is now yours to follow up. A quick first call makes the biggest difference.`], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
   lead_follow_up: (p) => ({ subject: `Follow up with ${p.name}`, heading: `Time to follow up with ${p.name}`, body: [p.note ? `You planned: ${p.note}` : "You planned a follow-up for now."], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
   automation_message: (p) => ({ subject: String(p.message), heading: String(p.message), body: [...(p.lead ? [`About ${p.name}.`] : []), `Sent by the automation “${p.automation}”.`], cta: p.lead ? { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } : { label: "Open your workspace", path: `/app/${p.slug}` } }),
+  autopilot_stopped: (p) => ({ subject: `Autopilot stopped for ${p.brand}`, heading: "Autopilot has stopped", body: [STOPPED[String(p.why)] ?? "It can’t carry on.", "Approved posts that hadn’t gone out are drafts again, so nothing more goes out without you."], cta: { label: "Open autopilot", path: `/app/${p.slug}/modules/social/autopilot` } }),
   automation_failed: (p) => ({ subject: `An automation needs attention: ${p.automation}`, heading: "An automation didn’t finish", body: [`“${p.automation}” stopped partway. Open it to see which step and why. You’ll get at most one of these a day for each automation.`], cta: { label: "See what happened", path: `/app/${p.slug}/modules/automation/${p.id}` } }),
   task_assigned: (p) => ({ subject: `New task: ${p.title}`, heading: "You have a new task", body: [String(p.title), ...(p.due ? [`Due ${date(`${p.due}T06:00:00Z`)}.`] : [])], cta: { label: "Open the task", path: `/app/${p.slug}/tasks/${p.task}` } }),
   task_due: (p) => ({ subject: `Due today: ${p.title}`, heading: "This task is due", body: [String(p.title)], cta: { label: "Open the task", path: `/app/${p.slug}/tasks/${p.task}` } }),

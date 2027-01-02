@@ -203,14 +203,14 @@ isOneToOne: false
                   ]
                 },"approvals": {
                   Row: {
-                    "brand_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string,"entity_id": string,"entity_type": string,"id": string,"note": string,"requested_at": string,"requested_by": string | null,"status": string,"tenant_id": string,"title": string,"version_id": string
+                    "brand_id": string,"decided_at": string | null,"decided_by": string | null,"decided_by_autopilot": boolean,"decision_note": string,"entity_id": string,"entity_type": string,"id": string,"note": string,"requested_at": string,"requested_by": string | null,"sent_by_autopilot": boolean,"status": string,"tenant_id": string,"title": string,"version_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string,"entity_id": string,"entity_type": string,"id"?: string,"note"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"tenant_id": string,"title": string,"version_id": string
+                    "brand_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_autopilot"?: boolean,"decision_note"?: string,"entity_id": string,"entity_type": string,"id"?: string,"note"?: string,"requested_at"?: string,"requested_by"?: string | null,"sent_by_autopilot"?: boolean,"status"?: string,"tenant_id": string,"title": string,"version_id": string
                   }
                   Update: {
-                    "brand_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string,"entity_id"?: string,"entity_type"?: string,"id"?: string,"note"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"version_id"?: string
+                    "brand_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_autopilot"?: boolean,"decision_note"?: string,"entity_id"?: string,"entity_type"?: string,"id"?: string,"note"?: string,"requested_at"?: string,"requested_by"?: string | null,"sent_by_autopilot"?: boolean,"status"?: string,"tenant_id"?: string,"title"?: string,"version_id"?: string
                   }
                   Relationships: [
                     {
@@ -402,6 +402,38 @@ isOneToOne: false
     },{
       foreignKeyName: "autopay_mandates_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"autopilots": {
+                  Row: {
+                    "about": string,"approves": boolean,"at_time": string,"blocked_words": (string)[],"brand_id": string,"channels": (string)[],"checked_at": string | null,"created_at": string,"details": NonNullable<Json>,"id": string,"is_on": boolean,"language": string,"planned_to": string | null,"stopped_why": string | null,"tenant_id": string,"turned_on_at": string | null,"turned_on_by": string | null,"updated_at": string,"use_photos": boolean,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about": string,"approves"?: boolean,"at_time": string,"blocked_words"?: (string)[],"brand_id": string,"channels": (string)[],"checked_at"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"is_on"?: boolean,"language": string,"planned_to"?: string | null,"stopped_why"?: string | null,"tenant_id": string,"turned_on_at"?: string | null,"turned_on_by"?: string | null,"updated_at"?: string,"use_photos"?: boolean,"weekdays": (number)[]
+                  }
+                  Update: {
+                    "about"?: string,"approves"?: boolean,"at_time"?: string,"blocked_words"?: (string)[],"brand_id"?: string,"channels"?: (string)[],"checked_at"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"is_on"?: boolean,"language"?: string,"planned_to"?: string | null,"stopped_why"?: string | null,"tenant_id"?: string,"turned_on_at"?: string | null,"turned_on_by"?: string | null,"updated_at"?: string,"use_photos"?: boolean,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "autopilots_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "autopilots_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "autopilots_turned_on_by_fkey"
+      columns: ["turned_on_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -2031,17 +2063,23 @@ isOneToOne: false
                   ]
                 },"post_plans": {
                   Row: {
-                    "about": string,"brand_id": string,"channels": (string)[],"created_at": string,"created_by": string | null,"details": NonNullable<Json>,"fact_ids": (string)[],"failure": string | null,"from_day": string,"id": string,"language": string,"made_with": string,"status": string,"tenant_id": string,"to_day": string,"updated_at": string,"version": number
+                    "about": string,"autopilot_id": string | null,"brand_id": string,"channels": (string)[],"created_at": string,"created_by": string | null,"details": NonNullable<Json>,"fact_ids": (string)[],"failure": string | null,"from_day": string,"id": string,"language": string,"made_with": string,"status": string,"tenant_id": string,"to_day": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "about": string,"brand_id": string,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day": string,"id"?: string,"language": string,"made_with"?: string,"status"?: string,"tenant_id": string,"to_day": string,"updated_at"?: string,"version"?: number
+                    "about": string,"autopilot_id"?: string | null,"brand_id": string,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day": string,"id"?: string,"language": string,"made_with"?: string,"status"?: string,"tenant_id": string,"to_day": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "about"?: string,"brand_id"?: string,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day"?: string,"id"?: string,"language"?: string,"made_with"?: string,"status"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string,"version"?: number
+                    "about"?: string,"autopilot_id"?: string | null,"brand_id"?: string,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"details"?: NonNullable<Json>,"fact_ids"?: (string)[],"failure"?: string | null,"from_day"?: string,"id"?: string,"language"?: string,"made_with"?: string,"status"?: string,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "post_plans_autopilot_id_fkey"
+      columns: ["autopilot_id"]
+isOneToOne: false
+      referencedRelation: "autopilots"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "post_plans_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -2579,17 +2617,23 @@ isOneToOne: false
                   ]
                 },"social_posts": {
                   Row: {
-                    "brand_id": string,"brief": NonNullable<Json>,"channels": (string)[],"created_at": string,"created_by": string | null,"current_version_id": string | null,"failure": string | null,"id": string,"reminded_at": string | null,"scheduled_at": string | null,"scheduled_by": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string
+                    "autopilot": string | null,"autopilot_id": string | null,"autopilot_why": string | null,"brand_id": string,"brief": NonNullable<Json>,"channels": (string)[],"created_at": string,"created_by": string | null,"current_version_id": string | null,"failure": string | null,"id": string,"reminded_at": string | null,"scheduled_at": string | null,"scheduled_by": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id": string,"brief"?: NonNullable<Json>,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string
+                    "autopilot"?: string | null,"autopilot_id"?: string | null,"autopilot_why"?: string | null,"brand_id": string,"brief"?: NonNullable<Json>,"channels": (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "brand_id"?: string,"brief"?: NonNullable<Json>,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string
+                    "autopilot"?: string | null,"autopilot_id"?: string | null,"autopilot_why"?: string | null,"brand_id"?: string,"brief"?: NonNullable<Json>,"channels"?: (string)[],"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"failure"?: string | null,"id"?: string,"reminded_at"?: string | null,"scheduled_at"?: string | null,"scheduled_by"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "social_posts_autopilot_id_fkey"
+      columns: ["autopilot_id"]
+isOneToOne: false
+      referencedRelation: "autopilots"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "social_posts_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -4310,6 +4354,9 @@ isOneToOne: false
 "run_autopay":
 { Args: { "p_provider": string }; Returns: Json
                            },
+"run_autopilots":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "run_command":
 { Args: { "p_command": string,"p_version": number }; Returns: Json
                            },
@@ -4354,6 +4401,9 @@ isOneToOne: false
                            },
 "save_automation":
 { Args: { "p_automation": string,"p_brand": string,"p_config": Json,"p_name": string,"p_steps": Json,"p_tenant": string,"p_trigger": string,"p_version": number }; Returns: string
+                           },
+"save_autopilot":
+{ Args: { "p_about": string,"p_approves": boolean,"p_blocked": (string)[],"p_brand": string,"p_channels": (string)[],"p_details": Json,"p_language": string,"p_on": boolean,"p_photos": boolean,"p_tenant": string,"p_time": string,"p_weekdays": (number)[] }; Returns: string
                            },
 "save_calendar_entry":
 { Args: { "p_brand": string,"p_entry": string,"p_from": string,"p_kind": string,"p_notes": string,"p_tenant": string,"p_title": string,"p_to": string }; Returns: string
@@ -4539,6 +4589,9 @@ isOneToOne: false
                            },
 "stop_autopay":
 { Args: { "p_tenant": string }; Returns: undefined
+                           },
+"stop_autopilot":
+{ Args: { "p_brand": string,"p_tenant": string }; Returns: Json
                            },
 "submit_ad_plan":
 { Args: { "p_note": string,"p_plan": string,"p_revision": string }; Returns: string

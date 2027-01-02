@@ -79,6 +79,7 @@ const messages: Record<string, string> = {
   OPTED_OUT: "They wrote STOP, so nothing more can be sent unless they write again.",
   LOOK_NAME: "Use 2 to 40 characters for the name, without quotes or angle brackets.",
   INVALID_LOOK: "Choose the colour and the logo again.",
+  TOO_MANY_WORDS: "List 50 words or fewer.",
   POST_SENDING: "This post is going out right now. Try again in a few minutes.",
   ACCOUNT_OFF: "Automatic posting is off for this channel.",
   ACCOUNT_TAKEN: "This brand already has a Page, or this Page belongs to another company here.",
