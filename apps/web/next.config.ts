@@ -56,6 +56,7 @@ const config: NextConfig = {
     // Private files: Vercel must not keep copies of what it passes on.
     { source: "/files/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "0" }] },
     { source: "/auth/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    { source: "/visit/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     { source: "/invite/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
   ],
 };

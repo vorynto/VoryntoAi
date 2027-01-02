@@ -154,3 +154,8 @@
 | D150 | An alert is one sentence without phone numbers, notes or messages | Google and Apple carry it, and a locked screen shows it | People open the app for the rest |
 | D151 | Alerts are addressed by Firebase installation ID, not the older registration token | Google has deprecated the token | Needs a recent Firebase library |
 | D152 | The site sends alerts, not the worker | It already sends emails right after each action, and alerts are as light | Notices the worker makes wait up to five minutes |
+| D153 | Appointments belong to Lead CRM and need no plan feature of their own | A booking is a lead with a time. A second switch would only confuse | They can't be sold separately |
+| D154 | The database works out free times, and checks again under a lock when someone books | Two customers pressing at once must not get the same time | Bookings for one company happen one after another |
+| D155 | A customer's link is the only key to their appointment, and the team can't read it | No account is needed, and staff can't act as the customer | Whoever has the link can move or cancel |
+| D156 | A person is busy for every page and brand at once | They can't be in two places | Our calendar doesn't know about their Google or Outlook calendar |
+| D157 | A customer is emailed only when they gave an address and the appointment was booked by them, or the team chose to tell them | These are messages about their own booking, not marketing | Others have to be called |

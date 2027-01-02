@@ -1,5 +1,18 @@
 # Progress
 
+## 2 January 2027: appointments
+
+- **A company makes booking pages** under Lead CRM, Appointments: what it's for, how long, opening hours, where to meet and who takes it. It shares the link on WhatsApp, Instagram, ads or a QR code.
+- **A customer books a free time without an account,** then moves or cancels it with their own link and can add it to their calendar. Two people can't take the same time.
+- **Every booking becomes a lead,** or joins the one with the same phone number, with the campaign it came from and the consent given.
+- **The team sees what's coming,** books from a lead, moves and cancels, and says who came. Days off close the booking pages. Appointments show in the calendar.
+- **Emails:** the customer gets the details and a reminder. The person taking it is told about bookings and changes, and reminded too. Automations can start from a booking, a visit, a missed visit or a cancellation.
+- **The phone app lists appointments** and can mark, move and cancel them. It is version 1.1.0, and still hasn't run on a real phone.
+
+**Not built:** booking inside the WhatsApp chat or by AI calls, reading Google or Outlook calendars, payments for a booking, SMS or WhatsApp reminders, group bookings.
+
+**On the hosted database** since 2 January 2027. All forty-nine migrations match the tested local copy.
+
 ## 2 January 2027: the phone app
 
 - **One app for Android and iPhone,** with the same accounts, companies, roles and plans as the website. [PHONE_APP.md](PHONE_APP.md) lists what it does.
@@ -325,7 +338,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Built and tested:** five starting points, nine kinds of section, an editor with a live preview, brand photos and colour, call, WhatsApp, link and enquiry buttons, page title and description, publishing with version history, taking a page offline, copies, and daily totals of views, button presses and enquiries. Enquiries become leads, with the page name as the campaign when the link has none. Plans limit how many pages are live at once.
 
-**Not built:** appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
+**Not built:** sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
 
 **On the hosted database** since 29 December 2026. Plans that include the module also need a number of published landing pages.
 
@@ -339,7 +352,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Leads do not arrive from Meta, Google or WhatsApp by themselves.** Link ads to an enquiry form, or import a CSV. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
 
-**Not built:** assignment by rule, more than one pipeline, an appointment calendar, sending results back to ad platforms, an API for leads.
+**Not built:** assignment by rule, more than one pipeline, sending results back to ad platforms, an API for leads.
 
 **On the hosted database** since 29 December 2026. All eleven migrations match the tested local copy.
 

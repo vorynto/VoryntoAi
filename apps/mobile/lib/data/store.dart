@@ -56,7 +56,7 @@ abstract class Copies {
   Future<void> clear();
 
   /// Lists people need on the road. Everything else needs a connection.
-  static const keep = {'home', 'leads', 'lead', 'tasks', 'task', 'calendar', 'notifications', 'workspace', 'people'};
+  static const keep = {'home', 'leads', 'lead', 'tasks', 'task', 'visits', 'visit', 'calendar', 'notifications', 'workspace', 'people'};
   static bool may(String key) => keep.contains(key.split('/').first);
 }
 

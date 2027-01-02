@@ -1,11 +1,11 @@
-import { date, money } from "./format";
+import { date, dateTime, money } from "./format";
 import { HELD, STOPPED } from "./autopilot";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
 /** Why a running ad needs someone. Each is a code from the database. */
 export const AD_TROUBLE: Record<string, string> = { past_end: "Its dates have passed. Stop it if it’s still on, because it’s still spending.", over_total: "More has been spent than was approved.", fast: "It’s spending faster than planned.", nothing: "Money is being spent without a result.", dear: "Results cost more than you wanted.", clicks_only: "People click, but nothing comes of it.", tired: "People are clicking less than before." };
 /** Where the thing an approval is about lives. */
 export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads", video: "video_studio", email: "email" })[type] ?? "social";
-export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], ad: ["Ads", "A running ad spends too much or stops working"], post: ["Social posts", "An approved post is due"], site: ["Website checks", "A check that runs by itself finds something urgent"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
+export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], visit: ["Appointments", "One is booked, moved or cancelled, or starts in an hour"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], ad: ["Ads", "A running ad spends too much or stops working"], post: ["Social posts", "An approved post is due"], site: ["Website checks", "A check that runs by itself finds something urgent"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;
 type Notice = { text: string; detail?: string; path: string };
@@ -13,6 +13,11 @@ const s = (v: unknown) => String(v ?? "");
 const events: Record<string, (d: Data) => Notice> = {
   lead_new: (d) => ({ text: `${s(d.name)} is now your lead`, path: `modules/crm/${s(d.lead)}` }),
   lead_follow_up: (d) => ({ text: `Follow up with ${s(d.name)}`, detail: s(d.note), path: `modules/crm/${s(d.lead)}` }),
+  visit_booked: (d) => ({ text: d.by === "customer" ? `${s(d.name)} booked ${s(d.title)}` : `New appointment for you: ${s(d.title)} with ${s(d.name)}`, detail: dateTime(s(d.at)), path: `modules/crm/appointments/${s(d.visit)}` }),
+  visit_given: (d) => ({ text: `You now take ${s(d.title)} with ${s(d.name)}`, detail: dateTime(s(d.at)), path: `modules/crm/appointments/${s(d.visit)}` }),
+  visit_moved: (d) => ({ text: `${d.by === "customer" ? `${s(d.name)} moved ${s(d.title)}` : `${s(d.title)} with ${s(d.name)} was moved`}`, detail: `Now ${dateTime(s(d.at))}`, path: `modules/crm/appointments/${s(d.visit)}` }),
+  visit_cancelled: (d) => ({ text: d.by === "customer" ? `${s(d.name)} cancelled ${s(d.title)}` : `${s(d.title)} with ${s(d.name)} was cancelled`, detail: `It was on ${dateTime(s(d.at))}`, path: `modules/crm/appointments/${s(d.visit)}` }),
+  visit_soon: (d) => ({ text: `${s(d.title)} with ${s(d.name)} is coming up`, detail: dateTime(s(d.at)), path: `modules/crm/appointments/${s(d.visit)}` }),
   task_assigned: (d) => ({ text: `New task for you: ${s(d.title)}`, detail: d.due ? `Due ${date(`${s(d.due)}T06:00:00Z`)}` : "", path: `tasks/${s(d.task)}` }),
   task_due: (d) => ({ text: `Due today: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
   task_comment: (d) => ({ text: `New comment on ${s(d.title)}`, path: `tasks/${s(d.task)}` }),

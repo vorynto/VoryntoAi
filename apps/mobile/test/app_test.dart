@@ -139,6 +139,25 @@ void main() {
     }
   });
 
+  testWidgets('an appointment that has begun can be marked, from the list of those waiting', (t) async {
+    final f = Site();
+    await enter(t, f);
+    await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('More')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Appointments'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ChoiceChip, 'Did they come?'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Divya Krishnan'));
+    await t.pumpAndSettle();
+    expect(find.text('Two people'), findsOneWidget);
+    expect(find.text('Choose another time'), findsNothing);
+    await t.ensureVisible(find.text('They came'));
+    await t.tap(find.text('They came'));
+    await t.pumpAndSettle();
+    expect(f.sent('finish_appointment'), {'p_visit': visit, 'p_came': true, 'p_note': ''});
+  });
+
   const about = (text: 'Divya Krishnan is now your lead', slug: 'kaveri', path: 'modules/crm/$lead', notice: 12);
   testWidgets('the phone is registered once someone is in, and given up when they log out', (t) async {
     final a = PhoneAlerts(), f = Site()..alerts = a;

@@ -1,6 +1,7 @@
 import { STOPPED } from "../autopilot";
 import { date, money, number } from "@/lib/format";
 import { AD_TROUBLE, approvalModule } from "@/lib/notices";
+import { whenLong, whereFor } from "@/lib/appointments";
 import { change, type Totals } from "@/lib/report";
 
 type Payload = Record<string, string | number | boolean | null | undefined>;
@@ -12,6 +13,9 @@ function reportRows(now: Totals, before: Totals): [string, string, string][] {
   const all: [string, keyof Totals, boolean?][] = [["New leads", "leads"], ["Sales won", "won"], ["Value of sales", "won_value", true], ["Advertising spend, entered by hand", "spend", true], ["Landing page views", "views"], ["Landing page enquiries", "enquiries"], ["Posts marked as posted", "posts"]];
   return all.filter(([, k]) => k !== "spend" || now.spend_entries > 0).map(([label, k, rupees]) => [label, rupees ? money(Math.round(Number(now[k]) / 100) * 100) : number(Number(now[k])), change(Number(now[k]), Number(before[k]))]);
 }
+/** An appointment as its customer reads it. Times, places and names are printed as they were typed. */
+const visit = (p: Payload, subject: string, heading: string, more: string, label = "Move or cancel it"): Mail => ({ subject, heading, body: [`${p.title} with ${p.brand}`, whenLong(String(p.at)), whereFor(String(p.place_kind), String(p.place ?? "")), more].filter(Boolean), cta: { label, path: `/visit/${p.visit}` } });
+const staffVisit = (p: Payload, subject: string, heading: string): Mail => ({ subject, heading, body: [`${p.title} with ${p.name}`, whenLong(String(p.at))], cta: { label: "Open the appointment", path: `/app/${p.slug}/modules/crm/appointments/${p.visit}` } });
 const templates: Record<string, (p: Payload, product: string) => Mail> = {
   welcome: (p, product) => ({ subject: `${p.company} is ready on ${product}`, heading: "Your workspace is ready", body: [`${p.company} now has its own private workspace. Start by telling us about the business: it takes about three minutes.`], cta: { label: "Open workspace", path: `/app/${p.slug}/onboarding` } }),
   invitation: (p, product) => ({ subject: `Join ${p.company} on ${product}`, heading: `Join ${p.company}`, body: [`${p.invited_by || "An administrator"} invited you to the ${p.company} workspace on ${product}.`, "The invitation expires in 7 days and only works for this email address."], cta: { label: "Accept invitation", path: `/invite/${p.token}` } }),
@@ -31,6 +35,14 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   post_due: (p) => ({ subject: `Time to post: ${p.title}`, heading: "This post is due", body: [`“${p.title}” is approved and its time has come. Copy the captions, post them from your accounts, then mark them as posted.`], cta: { label: "Open the post", path: `/app/${p.slug}/modules/social/${p.post}` } }),
   lead_new: (p) => ({ subject: `New lead: ${p.name}`, heading: "A lead is waiting for you", body: [`${p.name} is now yours to follow up. A quick first call makes the biggest difference.`], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
   lead_follow_up: (p) => ({ subject: `Follow up with ${p.name}`, heading: `Time to follow up with ${p.name}`, body: [p.note ? `You planned: ${p.note}` : "You planned a follow-up for now."], cta: { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } }),
+  booking_booked: (p) => visit(p, `Booked: ${p.title} with ${p.brand}`, "Your appointment is booked", "Can’t make it? Use the link below, so someone else can have the time."),
+  booking_moved: (p) => visit(p, `New time: ${p.title} with ${p.brand}`, "Your appointment has a new time", p.by === "team" ? "If this doesn’t suit you, choose another time or cancel with the link below." : ""),
+  booking_reminder: (p) => visit(p, `Reminder: ${p.title} with ${p.brand}`, "Your appointment is coming up", "Can’t make it? Please tell us with the link below."),
+  booking_cancelled: (p) => visit(p, `Cancelled: ${p.title} with ${p.brand}`, "Your appointment is cancelled", p.by === "team" ? `${p.brand} cancelled this appointment. Contact them if you’d like another time.` : "You cancelled this appointment.", "See the details"),
+  visit_booked: (p) => staffVisit(p, `New appointment: ${p.name}`, p.by === "customer" ? `${p.name} booked a time with you` : "You have a new appointment"),
+  visit_given: (p) => staffVisit(p, `Appointment for you: ${p.name}`, "This appointment is now yours"),
+  visit_moved: (p) => staffVisit(p, `Moved: ${p.title} with ${p.name}`, "An appointment has a new time"),
+  visit_cancelled: (p) => staffVisit(p, `Cancelled: ${p.title} with ${p.name}`, "An appointment was cancelled"),
   automation_message: (p) => ({ subject: String(p.message), heading: String(p.message), body: [...(p.lead ? [`About ${p.name}.`] : []), `Sent by the automation “${p.automation}”.`], cta: p.lead ? { label: "Open the lead", path: `/app/${p.slug}/modules/crm/${p.lead}` } : { label: "Open your workspace", path: `/app/${p.slug}` } }),
   autopilot_stopped: (p) => ({ subject: `Autopilot stopped for ${p.brand}`, heading: "Autopilot has stopped", body: [STOPPED[String(p.why)] ?? "It can’t carry on.", "Approved posts that hadn’t gone out are drafts again, so nothing more goes out without you."], cta: { label: "Open autopilot", path: `/app/${p.slug}/modules/social/autopilot` } }),
   automation_failed: (p) => ({ subject: `An automation needs attention: ${p.automation}`, heading: "An automation didn’t finish", body: [`“${p.automation}” stopped partway. Open it to see which step and why. You’ll get at most one of these a day for each automation.`], cta: { label: "See what happened", path: `/app/${p.slug}/modules/automation/${p.id}` } }),

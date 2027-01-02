@@ -75,6 +75,7 @@ erDiagram
 
 - `social_post_versions` cannot be edited. Content is locked once any channel is posted.
 - `landing_pages.draft` is rebuilt field by field on every save. Visitors read `landing_page_versions` only, through the server. `landing_page_days` holds totals, never visitors.
+- `appointments.token` opens the customer's page. Signed-in people can't read that column, so ask for columns by name. Free times come from `booking_pages.hours`, `booking_hosts`, `booking_days_off` and booked appointments of the same person.
 - `lead_activities` has no way to be edited, and goes only when its lead is deleted. Each company has exactly one won and one lost stage.
 - `design_versions` cannot be edited. A download always comes from `designs.approved_version_id`.
 - Pictures are in the private `brand-assets` storage bucket, videos, sounds and PDFs in `brand-media`. All count against the storage limit from the moment an upload starts.

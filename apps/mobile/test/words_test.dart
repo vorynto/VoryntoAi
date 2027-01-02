@@ -32,6 +32,12 @@ void main() {
     expect(change(3, 2), 'Up 50%');
     expect(change(1, 2), 'Down 50%');
   });
+  test('an appointment asks how it went only once it has begun', () {
+    final now = DateTime.utc(2027, 1, 5, 5);
+    expect(visitState('booked', '2027-01-05T05:01:00Z', now), (text: 'Booked', ask: false));
+    expect(visitState('booked', '2027-01-05T05:00:00Z', now), (text: 'Did they come?', ask: true));
+    expect(visitState('missed', '2027-01-05T04:00:00Z', now).ask, false);
+  });
   test('only what people need on the road is kept on the phone', () {
     for (final yes in ['home/a/all', 'lead/1', 'leads/a/all/', 'task/1', 'calendar/a/all/2027-01']) {
       expect(Copies.may(yes), true, reason: yes);
@@ -43,11 +49,12 @@ void main() {
   test('a page of the website opens its screen here, and the rest open the website', () {
     const id = '06de1790-2592-4097-af6a-0320f2a7f570';
     expect(screenFor('modules/crm/$id'), '/leads/$id');
+    expect(screenFor('modules/crm/appointments/$id'), '/visits/$id');
     expect(screenFor('modules/whatsapp/$id'), '/inbox/$id');
     expect(screenFor('tasks/$id'), '/tasks/$id');
     expect(screenFor('approvals'), '/approvals');
     expect(screenFor('billing'), '/plan');
-    for (final web in ['modules/crm/import', 'modules/whatsapp/settings', 'modules/video/$id', 'settings', '', 'tasks/../billing']) {
+    for (final web in ['modules/crm/import', 'modules/crm/appointments', 'modules/whatsapp/settings', 'modules/video/$id', 'settings', '', 'tasks/../billing']) {
       expect(screenFor(web), null, reason: web);
     }
   });

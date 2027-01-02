@@ -13,6 +13,7 @@ import 'screens/leads.dart';
 import 'screens/results.dart';
 import 'screens/talk.dart';
 import 'screens/tasks.dart';
+import 'screens/visits.dart';
 import 'ui/theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -41,6 +42,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         for (final (path, page) in const [('/', Home()), ('/leads', Leads()), ('/approvals', Approvals()), ('/tasks', Tasks()), ('/more', More())]) StatefulShellBranch(routes: [one(path, (_) => page)]),
       ]),
       one('/leads/new', (_) => const LeadForm()), one('/leads/:id', (s) => Lead(id(s)), [one('edit', (s) => s.extra is Rec ? LeadForm(lead: s.extra! as Rec) : Lead(id(s)))]),
+      one('/visits', (_) => const Visits()), one('/visits/:id', (s) => Visit(id(s))),
       one('/tasks/new', (s) => TaskForm(lead: s.uri.queryParameters['lead'], brand: s.uri.queryParameters['brand'])), one('/tasks/:id', (s) => Task(id(s)), [one('edit', (s) => s.extra is Rec ? TaskForm(task: s.extra! as Rec) : Task(id(s)))]),
       one('/posts', (_) => const Posts()), one('/posts/:id', (s) => Post(id(s))),
       one('/inbox', (_) => const Inbox()), one('/inbox/:id', (s) => Chat(id(s))),

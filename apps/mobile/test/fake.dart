@@ -8,11 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vorynto_ai/app.dart';
+import 'package:vorynto_ai/config.dart';
 import 'package:vorynto_ai/data/alerts.dart';
 import 'package:vorynto_ai/data/api.dart';
 import 'package:vorynto_ai/data/store.dart';
 
-const me = '11111111-1111-4111-8111-111111111111', company = '22222222-2222-4222-8222-222222222222', lead = '33333333-3333-4333-8333-333333333333';
+const me = '11111111-1111-4111-8111-111111111111', company = '22222222-2222-4222-8222-222222222222', lead = '33333333-3333-4333-8333-333333333333', visit = '44444444-4444-4444-8444-444444444444';
 
 class MemoryChoices implements Choices {
   final kept = <String, String>{};
@@ -90,6 +91,7 @@ class Site {
     'lead_stages' => [{'id': 's1', 'name': 'New', 'kind': 'open'}, {'id': 's2', 'name': 'Lost', 'kind': 'lost'}],
     'leads' => [{'id': lead, 'name': 'Divya Krishnan', 'phone': '98400 12345', 'phone_key': '919840012345', 'email': 'divya@example.test', 'city': '', 'interest': 'Bulk order', 'source': 'phone', 'consent': consent, 'stage_id': 's1', 'assigned_to': me, 'brand_id': 'b1', 'follow_up_at': '2027-01-01T05:00:00Z', 'follow_up_note': '', 'created_at': '2027-01-01T05:00:00Z', 'version': 3, 'lead_stages': {'name': 'New', 'kind': 'open'}, 'lead_scores': {'score': 75}, 'brands': {'name': 'Kaveri'}}],
     'approvals' => [{'id': 'a1', 'entity_type': 'email', 'entity_id': 'e1', 'version_id': 'v1', 'title': 'Pongal letter', 'note': '', 'status': 'pending', 'requested_at': '2027-01-01T05:00:00Z', 'decided_at': '2027-01-01T05:00:00Z', 'brands': {'name': 'Kaveri'}, 'requester': {'full_name': 'Arjun Das'}}],
+    'appointments' => [{'id': visit, 'title': 'Tasting', 'name': 'Divya Krishnan', 'phone': '98400 12345', 'email': '', 'starts_at': '2027-01-01T05:00:00Z', 'ends_at': '2027-01-01T05:30:00Z', 'status': 'booked', 'place_kind': 'visit', 'place': '12 Anna Salai', 'note': 'Two people', 'host_id': me, 'lead_id': lead, 'tell_customer': false, 'brands': {'name': 'Kaveri'}, 'leads': {'id': lead, 'phone_key': '919840012345', 'consent': consent}}],
     'emails' => [{'id': 'e1', 'subject': 'Happy Pongal', 'audience': ''}],
     'rpc/marketing_report' => {'now': {'leads': 4, 'won': 0, 'spend': 0}, 'before': {'leads': 2, 'won': 0, 'spend': 0}},
     _ when path.startsWith('rpc/') => null,
@@ -98,7 +100,7 @@ class Site {
 
   Future<http.Response> _serve(http.Request r) async {
     if (!online) throw http.ClientException('no connection');
-    expect(r.headers['x-app-build'], '1', reason: 'every request says which version of the app it is');
+    expect(r.headers['x-app-build'], '$appBuild', reason: 'every request says which version of the app it is');
     final path = r.url.path.replaceFirst('/mobile/', '').replaceFirst('rest/v1/', ''), body = r.body.isEmpty ? <String, dynamic>{} : jsonDecode(r.body) as Map<String, dynamic>;
     asked.add((path, body));
     http.Response json(Object? o, [int status = 200]) => http.Response(o == null ? '' : jsonEncode(o), o == null ? 204 : status, headers: {'content-type': 'application/json; charset=utf-8', 'content-range': '0-0/0'}, request: r);
@@ -110,6 +112,6 @@ class Site {
     return json(r.headers['accept'] == 'application/vnd.pgrst.object+json' && answer is List ? answer.first : answer);
   }
 
-  late final db = SupabaseClient('http://site.test/mobile', 'app', headers: {'x-app-build': '1'}, httpClient: MockClient(_serve), postgrestOptions: patience, authOptions: const AuthClientOptions(autoRefreshToken: false, authFlowType: AuthFlowType.implicit));
+  late final db = SupabaseClient('http://site.test/mobile', 'app', headers: appHeaders, httpClient: MockClient(_serve), postgrestOptions: patience, authOptions: const AuthClientOptions(autoRefreshToken: false, authFlowType: AuthFlowType.implicit));
   ProviderScope app() => ProviderScope(retry: (_, _) => null, overrides: [dbProvider.overrideWithValue(db), choicesProvider.overrideWithValue(choices), copiesProvider.overrideWithValue(copies), alertsProvider.overrideWithValue(alerts), webProvider.overrideWithValue(_web)], child: const VoryntoApp());
 }

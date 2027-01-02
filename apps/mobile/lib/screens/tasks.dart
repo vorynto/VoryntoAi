@@ -213,8 +213,9 @@ final _month = FutureProvider.autoDispose.family<Seen<Rec>, String>((ref, month)
       w.social ? db.from('social_posts').select('id, title, status, scheduled_at').eq('tenant_id', w.id).brand(b).gte('scheduled_at', from).lt('scheduled_at', to).not('status', 'in', '(archived,cancelled)').order('scheduled_at', ascending: true).limit(300) : none,
       db.from('tasks').select('id, title, status, due_day').eq('tenant_id', w.id).brand(b).gte('due_day', '$month-01').lte('due_day', last).order('due_day', ascending: true).limit(300),
       w.leads ? db.from('leads').select('id, name, follow_up_at').eq('tenant_id', w.id).brand(b).gte('follow_up_at', from).lt('follow_up_at', to).order('follow_up_at', ascending: true).limit(300) : none,
+      w.leads ? db.from('appointments').select('id, name, title, starts_at').eq('tenant_id', w.id).brand(b).neq('status', 'cancelled').gte('starts_at', from).lt('starts_at', to).order('starts_at', ascending: true).limit(300) : none,
     ]);
-    return {'plans': r[0], 'posts': r[1], 'tasks': r[2], 'leads': r[3]};
+    return {'plans': r[0], 'posts': r[1], 'tasks': r[2], 'leads': r[3], 'visits': r[4]};
   });
 });
 
@@ -223,6 +224,7 @@ List<Event> eventsOf(Rec d) => [
   for (final p in rows(d['plans'])) (day: p['from_day'] as String, title: p['title'] as String, sub: [humanize(p['kind'] as String), if (p['to_day'] != p['from_day']) 'until ${shortDay(p['to_day'] as String)}'].join(', '), path: null, icon: Icons.flag_outlined),
   for (final p in rows(d['posts'])) (day: today(at(p['scheduled_at'] as String)), title: p['title'] as String, sub: 'Post, ${clock(p['scheduled_at'] as String)}, ${(postStatus[p['status']] ?? humanize(p['status'] as String)).toLowerCase()}', path: '/posts/${p['id']}', icon: Icons.photo_outlined),
   for (final t in rows(d['tasks'])) (day: t['due_day'] as String, title: t['title'] as String, sub: 'Task, ${taskStatus[t['status']]!.toLowerCase()}', path: '/tasks/${t['id']}', icon: Icons.task_alt),
+  for (final v in rows(d['visits'])) (day: today(at(v['starts_at'] as String)), title: v['name'] as String, sub: '${v['title']}, ${clock(v['starts_at'] as String)}', path: '/visits/${v['id']}', icon: Icons.event_available_outlined),
   for (final l in rows(d['leads'])) (day: today(at(l['follow_up_at'] as String)), title: l['name'] as String, sub: 'Follow up, ${clock(l['follow_up_at'] as String)}', path: '/leads/${l['id']}', icon: Icons.call_outlined),
 ]..sort((a, b) => a.day.compareTo(b.day));
 
@@ -248,7 +250,7 @@ class _CalendarState extends ConsumerState<Calendar> {
         Row(children: [IconButton(tooltip: 'Month before', onPressed: () => step(-1), icon: const Icon(Icons.chevron_left)), Expanded(child: Text('${shortDay('$month-01').split(' ')[1]} ${m.year}', textAlign: TextAlign.center, style: context.text.titleLarge)), IconButton(tooltip: 'Next month', onPressed: () => step(1), icon: const Icon(Icons.chevron_right))]),
         Expanded(child: Showing<Rec>(of: _month(month), again: () => ref.invalidate(_month(month)), builder: (d) {
           final all = eventsOf(d), days = {for (final e in all) e.day};
-          if (all.isEmpty) return const [Empty('Nothing in this month', 'Posts, tasks, follow-ups and campaigns with a date appear here.')];
+          if (all.isEmpty) return const [Empty('Nothing in this month', 'Posts, tasks, appointments, follow-ups and campaigns with a date appear here.')];
           return [for (final day in days) Panel(title: day == today() ? 'Today' : dayName(day), children: ruled([for (final e in all.where((e) => e.day == day)) Row(children: [Icon(e.icon, size: 20, color: context.tone.link), const SizedBox(width: 11), Expanded(child: Item(title: e.title, sub: e.sub, onTap: e.path == null ? null : () => context.push(e.path!)))])]))];
         })),
       ]),

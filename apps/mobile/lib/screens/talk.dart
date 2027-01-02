@@ -230,6 +230,7 @@ String? screenFor(String page) {
     ['tasks'] => '/tasks',
     ['support', final id] when _id.hasMatch(id) => '/support/$id',
     ['billing'] => '/plan',
+    ['modules', 'crm', 'appointments', final id] when _id.hasMatch(id) => '/visits/$id',
     ['modules', 'crm', final id] when _id.hasMatch(id) => '/leads/$id',
     ['modules', 'whatsapp', final id] when _id.hasMatch(id) => '/inbox/$id',
     ['modules', 'social', final id] when _id.hasMatch(id) => '/posts/$id',

@@ -112,6 +112,7 @@ class More extends ConsumerWidget {
           Panel(children: ruled([
             if (w.command) to(Icons.auto_awesome_outlined, 'AI Command Center', '/command'),
             if (w.chats) to(Icons.chat_bubble_outline, 'WhatsApp inbox', '/inbox'),
+            if (w.leads) to(Icons.event_available_outlined, 'Appointments', '/visits'),
             to(Icons.calendar_month_outlined, 'Calendar', '/calendar'),
             if (w.ads) to(Icons.campaign_outlined, 'Ad campaigns', '/campaigns'),
             if (w.calls) to(Icons.call_outlined, 'Call history', '/calls'),

@@ -127,3 +127,5 @@
 - A series of follow-up emails doesn't stop when a lead replies. Staff have to record the contact, and the series needs the step “Only carry on if nobody has contacted them”.
 - Leads passed to another system can arrive twice or out of order. A system that is down for more than about nine hours misses them, and there is no “send again” button.
 - Website errors are listed in System Health, without an alert. An error that happens because the database is down can't be kept.
+- Booking emails and reminders wait until the email service is set up. Until then a customer has only the page they see after booking, and the team sees bookings in the app.
+- A booking page doesn't know about appointments kept in Google or Outlook calendars. Add days off by hand.

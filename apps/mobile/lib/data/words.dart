@@ -47,6 +47,13 @@ const sources = {'form': 'Enquiry form', 'phone': 'Phone call', 'whatsapp': 'Wha
 const consents = {'unknown': 'Not asked', 'granted': 'Agreed to be contacted', 'declined': 'Asked not to be contacted'};
 const contacts = {'call': 'Called', 'whatsapp': 'Sent a WhatsApp message', 'email': 'Emailed', 'meeting': 'Met', 'note': 'Note only'};
 String heat(int score) => score >= 70 ? 'Hot' : score >= 40 ? 'Warm' : 'Cold';
+const places = {'visit': 'They come to you', 'phone': 'You call them', 'video': 'Video call', 'customer': 'You go to them'};
+
+/// How an appointment stands. One that has begun waits for someone to say how it went.
+({String text, bool ask}) visitState(String status, String starts, [DateTime? now]) => switch (status) {
+  'booked' => at(starts).isAfter(now ?? DateTime.now()) ? (text: 'Booked', ask: false) : (text: 'Did they come?', ask: true),
+  'came' => (text: 'Came', ask: false), 'missed' => (text: 'Didn’t come', ask: false), _ => (text: 'Cancelled', ask: false),
+};
 const taskStatus = {'todo': 'To do', 'doing': 'In progress', 'done': 'Done'};
 const priorities = {'low': 'Low', 'normal': 'Normal', 'high': 'High'};
 const repeats = {'none': 'Doesn’t repeat', 'daily': 'Every day', 'weekly': 'Every week', 'monthly': 'Every month'};

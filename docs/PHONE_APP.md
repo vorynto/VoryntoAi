@@ -4,7 +4,7 @@ One Flutter app for Android and iPhone, in `apps/mobile`. It uses the same accou
 
 ## What it does
 
-Sign in (with the second step), switch company and brand, home, leads, WhatsApp inbox, tasks, calendar, approvals, post previews, AI Command Center, ad campaigns and advice, call history, reports, notifications, plan and usage, support.
+Sign in (with the second step), switch company and brand, home, leads, appointments, WhatsApp inbox, tasks, calendar, approvals, post previews, AI Command Center, ad campaigns and advice, call history, reports, notifications, plan and usage, support.
 
 Making an account, resetting a password, paying, designing, video editing and settings open the website.
 
@@ -14,7 +14,7 @@ The app talks to our own site only, at `/mobile/…` and `/api/…`. The site pa
 
 Every request carries the app's build number. Raise `OLDEST_APP` in `phone.ts` to refuse apps that are too old.
 
-The home page, leads, tasks, calendar and notifications can be read without a connection, from a copy up to 14 days old. Chats, calls and money are never kept. Logging out removes every copy.
+The home page, leads, appointments, tasks, calendar and notifications can be read without a connection, from a copy up to 14 days old. Chats, calls and money are never kept. Logging out removes every copy.
 
 ## Build it
 
