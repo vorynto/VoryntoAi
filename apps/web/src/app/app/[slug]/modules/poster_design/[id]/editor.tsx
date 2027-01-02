@@ -1,10 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, cx, Notice } from "@/components/ui";
-import { buildPalette, resolve, type Color, type ImageLayer, type Layer, type PosterDocument, type ShapeLayer, type TextLayer } from "@vorynto/poster/model";
+import { buildPalette, documentSchema, resolve, type Color, type ImageLayer, type Layer, type PosterDocument, type ShapeLayer, type TextLayer } from "@vorynto/poster/model";
 import { savePoster } from "../actions";
 import { add, bounds, duplicate, items, members, move, patchItem, patchLayer, remove, reorder, resize, snap, type Handle } from "./edit";
 
+/* Unsaved work is kept in this browser only. Saving every few seconds on the server would fill the history and withdraw approvals. */
+const draftKey = (design: string) => `vorynto-poster:${design}`; const DRAFT_DAYS = 14;
+function readDraft(design: string, width: number, height: number): PosterDocument | null {
+  try { const d = JSON.parse(localStorage.getItem(draftKey(design)) ?? "null") as { at: number; document: unknown } | null; if (!d || Date.now() - d.at > DRAFT_DAYS * 864e5) return null; const r = documentSchema.safeParse(d.document); return r.success && r.data.width === width && r.data.height === height ? r.data : null; } catch { return null; }
+}
+const dropDraft = (design: string) => { try { localStorage.removeItem(draftKey(design)); } catch {} };
 export type Photo = { id: string; name: string; width: number; height: number };
 type Issue = { layer: string; name: string; message: string };
 type Drag = { id: string; handle: Handle | null; startX: number; startY: number; dx: number; dy: number; guideX: number | null; guideY: number | null };
@@ -39,6 +45,11 @@ export function Editor({ slug, design, version, initial, photos, readOnly, revie
   const change = useCallback((next: PosterDocument, tag = "") => { setMessage(null); setH((s) => (next === s.now ? s : { past: tag && tag === s.tag ? s.past : [...s.past.slice(-79), s.now], now: next, future: [], tag })); }, []);
   const undo = useCallback(() => setH((s) => (s.past.length ? { past: s.past.slice(0, -1), now: s.past.at(-1)!, future: [s.now, ...s.future], tag: "" } : s)), []);
   const redo = useCallback(() => setH((s) => (s.future.length ? { past: [...s.past, s.now], now: s.future[0]!, future: s.future.slice(1), tag: "" } : s)), []);
+  const [draft, setDraft] = useState<PosterDocument | null>(null);
+  useEffect(() => { if (readOnly) return; const d = readDraft(design, initial.width, initial.height); if (!d) return; if (JSON.stringify(d) === JSON.stringify(initial)) dropDraft(design); else setDraft(d); // eslint-disable-line react-hooks/set-state-in-effect -- storage can only be read in the browser
+  }, [design, initial, readOnly]);
+  useEffect(() => { if (!dirty || readOnly) return; const t = setTimeout(() => { try { localStorage.setItem(draftKey(design), JSON.stringify({ at: Date.now(), document: doc })); } catch {} }, 800); return () => clearTimeout(t); }, [dirty, doc, design, readOnly]);
+  const edited = h.past.length + h.future.length > 0; useEffect(() => { if (edited && !dirty) dropDraft(design); }, [edited, dirty, design]);
   useEffect(() => onDirty(dirty), [dirty, onDirty]);
   useEffect(() => { if (!dirty) return; const stop = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener("beforeunload", stop); return () => window.removeEventListener("beforeunload", stop); }, [dirty]);
 
@@ -57,7 +68,7 @@ export function Editor({ slug, design, version, initial, photos, readOnly, revie
 
   const save = useCallback(async () => {
     setSaving(true); setMessage(null);
-    try { const r = await savePoster(slug, design, current, doc); if ("error" in r) setMessage({ tone: "danger", text: r.error }); else { setCurrent(r.version); setSaved(doc); setMessage({ tone: "info", text: "Saved." }); onSaved(r.version); } }
+    try { const r = await savePoster(slug, design, current, doc); if ("error" in r) setMessage({ tone: "danger", text: r.error }); else { setCurrent(r.version); setSaved(doc); dropDraft(design); setDraft(null); setMessage({ tone: "info", text: "Saved." }); onSaved(r.version); } }
     catch { setMessage({ tone: "danger", text: "We couldn’t save. Check your connection and try again." }); }
     setSaving(false);
   }, [slug, design, current, doc, onSaved]);
@@ -109,6 +120,7 @@ export function Editor({ slug, design, version, initial, photos, readOnly, revie
           <Button size="sm" variant="ghost" onClick={() => { const r = add(doc, { type: "text" }); change(r.d); select(r.id); }}>Add text</Button><Button size="sm" variant="ghost" onClick={() => { const r = add(doc, { type: "shape" }); change(r.d); select(r.id); }}>Add shape</Button>
           <span className="ml-auto flex items-center gap-3">{dirty && <Badge tone="warn">Not saved</Badge>}<Button size="sm" onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save"}</Button></span>
         </div>}
+        {draft && !dirty && <div className="mb-3"><Notice title="You have changes that weren’t saved">They were kept on this device the last time you worked on this poster.<span className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => { change(draft); setDraft(null); }}>Bring them back</Button><Button size="sm" variant="secondary" onClick={() => { dropDraft(design); setDraft(null); }}>Discard them</Button></span></Notice></div>}
         {reviewing && !readOnly && dirty && <div className="mb-3"><Notice tone="warn">This poster is waiting for approval. Saving a change withdraws that request.</Notice></div>}
         {message && <div className="mb-3"><Notice tone={message.tone}>{message.text}</Notice></div>}
         <div className="grid place-items-center rounded-xl border bg-sunken p-4 sm:p-6" onPointerDown={() => select(null)}>

@@ -41,7 +41,6 @@
 4. WhatsApp Business Platform
 
 **Later**
-1. Automatic renewals
-2. WhatsApp
-3. Meta lead forms straight into leads
-4. Automatic social publishing
+1. WhatsApp
+2. Meta lead forms straight into leads
+3. Automatic social publishing

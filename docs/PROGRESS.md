@@ -1,5 +1,15 @@
 # Progress
 
+## 2 January 2027: automatic renewals, your own poster sizes, unsaved work kept safe
+
+- **Automatic renewals:** a company approves its card or UPI once. Every charge is announced by email at least a day before, stays under the limit they approved, and can be turned off in Billing. Practice mode only.
+- **Posters in any size:** typed in pixels, millimetres, centimetres, inches or feet, for a new poster or for one already made.
+- **Unsaved poster changes are kept** on the same device for 14 days, and offered back.
+
+**Not verified:** automatic renewals with Razorpay. Parts of its guide are incomplete. See [BILLING_ARCHITECTURE.md](BILLING_ARCHITECTURE.md#automatic-renewals-with-razorpay).
+
+**Next:** a way to report a landing page, protection against automated sign-ups, then the connections that need outside accounts.
+
 ## 2 January 2027: reports by email, task steps, leads that arrive by themselves, page tests
 
 - **Reports by email:** the main figures every week or month, to people in the workspace. Each person gets only the brands they can open. They start once email is connected.
@@ -8,8 +18,6 @@
 - **Two versions of a landing page:** half the visitors see each. The page says which one is ahead only when chance is unlikely.
 
 **Not verified:** a real Google Ads account. The tests send leads in the shape Google documents. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
-
-**Next:** automatic renewals, custom poster sizes and autosave, then the connections that need outside accounts.
 
 ## 2 January 2027: two paths, email designs, a second sign-in step and refunds
 

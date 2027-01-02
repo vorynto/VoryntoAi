@@ -4,8 +4,9 @@ import { useState } from "react";
 import { ActionForm, Submit } from "@/components/form";
 import { ImageInput } from "@/components/image-input";
 import { cx, Field, Notice, SelectField, TextField } from "@/components/ui";
-import { FORMATS, LANGUAGES, OBJECTIVES, STYLES, type Brief } from "@vorynto/poster/model";
+import { format, FORMATS, LANGUAGES, OBJECTIVES, STYLES, type Brief } from "@vorynto/poster/model";
 import { requestPoster, uploadAsset } from "./actions";
+import { OwnSize } from "./own-size";
 export type BriefBrand = { id: string; name: string; hasLogo: boolean; photos: { id: string; name: string }[] };
 const options = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
@@ -25,7 +26,8 @@ export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
           </div>
           <Field label="Describe it" hint="A sentence or two is enough. What are you promoting, and why should people care?" htmlFor="message"><textarea id="message" name="message" rows={3} required minLength={5} maxLength={600} defaultValue={b?.message} aria-describedby="message-hint" className="field" /></Field>
           <div className="grid gap-4 sm:grid-cols-3"><SelectField label="Language" name="language" defaultValue={b?.language ?? "en"} options={options(LANGUAGES)} /><SelectField label="Style" name="style" defaultValue={b?.style ?? "bold"} options={options(STYLES)} />
-            <Field label="Size" htmlFor="format"><select id="format" name="format" value={size} onChange={(e) => setSize(e.target.value)} className="field">{[...new Set(FORMATS.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{FORMATS.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}</optgroup>)}</select></Field></div>
+            <Field label="Size" htmlFor="format"><select id="format" name="format" value={size} onChange={(e) => setSize(e.target.value)} className="field">{[...new Set(FORMATS.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{FORMATS.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}</optgroup>)}<optgroup label="Your own size">{initial && !FORMATS.some((f) => f.key === initial.format) && <option value={initial.format}>{format(initial.format)?.name}</option>}<option value="own">Type a size…</option></optgroup></select></Field></div>
+          {size === "own" && <OwnSize />}
           <TextField label="Who it’s for (optional)" name="audience" maxLength={200} defaultValue={b?.audience} />
         </section>
         <section className="space-y-4 rounded-xl border bg-surface p-5">

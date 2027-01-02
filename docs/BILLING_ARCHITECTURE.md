@@ -32,7 +32,18 @@ sequenceDiagram
 | `change` | Upgrade now, paying the difference for the time left |
 | `addon` | Adds units until the period ends, or a one-time pack |
 
-Lower plans are scheduled for the next renewal. Renewals are paid by the customer each period; nothing is debited automatically.
+Lower plans are scheduled for the next renewal. Customers pay each renewal themselves, unless they turn on automatic renewal.
+
+## Automatic renewals
+
+1. Someone who may manage billing approves their card or UPI. ₹1 is taken to check it, and sent back.
+2. The limit is twice today's renewal, rounded up to ₹100, and never above ₹15,000 (`autopay_max_minor` in the `billing` setting).
+3. Before the period ends, `run_autopay` opens the renewal order and emails the owners the amount and date. The charge comes at least 25 hours later.
+4. If a charge fails, it is tried again at least a day later, three times at most.
+5. A renewal above the limit is never charged. The owners are asked to pay it.
+6. It stops when they turn it off, when the bank cancels it, when the person who approved leaves, or when the plan is cancelled.
+
+The database decides each step. `lib/payments/autopay.ts` only carries it to the gateway. A charge that was sent is never sent again before the gateway says what happened to it.
 
 ## GST and invoices
 
@@ -48,5 +59,19 @@ The adapter has unit tests against simulated responses. **It has never been run 
 4. Set `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
 5. In staging, test a success, a decline, a closed tab and a webhook resent from the dashboard. Check that one workspace and one invoice exist.
 6. Repeat with live keys and one small real payment, then refund it.
+
+### Automatic renewals with Razorpay
+
+Written from Razorpay's guides and **never run**. Keep `RAZORPAY_AUTOPAY` off until this is done:
+
+1. Ask Razorpay to turn on recurring payments for cards and UPI. It is a separate approval.
+2. Add `token.confirmed`, `token.rejected`, `token.cancelled` and `token.paused` to the webhook.
+3. Connect email (`SMTP_URL`). Without it automatic renewal is not offered, because people must hear before each charge.
+4. In a test account, set `RAZORPAY_AUTOPAY=on` and check what their guides leave open:
+   - the fields for the notice before a charge (`notification.token_id`, `notification.payment_after`). Their guide shows them only in the answer
+   - that `fail_existing: "0"` returns an existing customer. Two of their pages disagree
+   - UPI, whose reference pages could not be opened
+   - that the ₹1 goes back, and that turning it off removes the card or UPI at Razorpay
+5. Then one small real renewal.
 
 The sandbox gateway refuses to start when `APP_ENV=production`.

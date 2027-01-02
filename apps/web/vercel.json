@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "claude/bold-newton-oa7n2n": false } },
   "regions": ["bom1"],
   "daemons": {
     "worker": {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FORMATS, LANGUAGES, OBJECTIVES } from "@vorynto/poster/model";
+import { format as sizeOf, FORMATS, LANGUAGES, OBJECTIVES } from "@vorynto/poster/model";
 import { CALENDAR_KINDS, CHANNEL_KEYS, STEP_KINDS } from "@vorynto/poster/plan";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, Field, Notice, SelectField, TextField } from "@/components/ui";
@@ -17,7 +17,7 @@ export const needsWords = (s: Step) => (s.kind === "poster" || s.kind === "post"
 function summary(s: Step): [string, string][] {
   const d = s.details as Details, b = d.brief ?? {}; const rows: [string, string | undefined | null][] = s.kind === "site_check" ? [] : s.kind === "task" ? [["Due", d.due && dayName(d.due)], ["Priority", d.priority === "normal" ? "" : humanize(d.priority ?? "")], ["Details", d.details]]
     : s.kind === "calendar" ? [["What", humanize(d.kind ?? "")], ["When", d.from && (d.to && d.to !== d.from ? `${dayName(d.from)} to ${dayName(d.to)}` : dayName(d.from))], ["Notes", d.notes]]
-    : [["About", b.message], ...(s.kind === "poster" ? [["Size", FORMATS.find((f) => f.key === d.format)?.name] as [string, string | undefined]] : [["Channels", (d.channels ?? []).map((c) => CHANNELS[c] ?? c).join(", ")], ["Post it", d.at ? dateTime(d.at) : "No date yet"]] as [string, string][]), ["Language", b.language === "en" ? "" : LANGUAGES[b.language as keyof typeof LANGUAGES]],
+    : [["About", b.message], ...(s.kind === "poster" ? [["Size", sizeOf(d.format ?? "")?.name] as [string, string | undefined]] : [["Channels", (d.channels ?? []).map((c) => CHANNELS[c] ?? c).join(", ")], ["Post it", d.at ? dateTime(d.at) : "No date yet"]] as [string, string][]), ["Language", b.language === "en" ? "" : LANGUAGES[b.language as keyof typeof LANGUAGES]],
       ["Offer or price", b.offer], ["Date shown", b.when], ["Place", b.where], ["Phone", b.phone], ["Website", b.website]];
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
 }

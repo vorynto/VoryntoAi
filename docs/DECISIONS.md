@@ -6,7 +6,7 @@
 | D2 | One Next.js app for site, workspace and admin | One session, one deployment, no duplicated components | Split admin out if it needs its own network rules |
 | D3 | Shared tables with `tenant_id` and row level security | One migration serves every company | Very large customers may need their own project |
 | D4 | Plan versions never change | A price edit must not alter what someone already bought | More rows |
-| D5 | Customers pay each renewal themselves | Works with every Indian payment method and needs no mandate | Higher churn. Add Razorpay subscriptions |
+| D5 | Customers pay each renewal themselves (extended by D124) | Works with every Indian payment method and needs no mandate | Higher churn. Add Razorpay subscriptions |
 | D6 | Limits are reserved before work and consumed after | Parallel AI jobs would otherwise overspend a quota | Workers must release on failure |
 | D7 | Sandbox gateway uses the real webhook path | Tests exercise the code that will take money | Must stay blocked in production |
 | D8 | Email goes through an outbox table | A mail outage cannot undo a purchase | Needs the scheduler |
@@ -125,3 +125,7 @@
 | D121 | When the month's leads are used up, the sender is told to try again later | Google and most systems keep the lead and retry, so less is lost | Leads can arrive late, after an upgrade |
 | D122 | A page test names a winner only after a week, 100 views each and a difference chance explains less than 1 time in 20 | Early leads are mostly luck | Small pages may never get an answer, and people still choose |
 | D123 | A page test remembers a visitor's version in a cookie on that page only | The page must not change between visits | One more cookie, only while a test runs, named in the cookie policy |
+| D124 | Automatic renewal uses a saved approval and our own orders, not Razorpay subscriptions | Plans, add-ons, tax and agreed prices are already worked out here, so the amount has one source | We have to send the notice before each charge and handle retries |
+| D125 | Automatic charges are never above a limit the customer saw when approving | A price change must not surprise anyone | After a large upgrade they pay that renewal themselves |
+| D126 | Typed poster sizes are kept as a code, such as `print_210x297`, and large prints get fewer dots per inch | No new table, and a six-foot banner doesn't need a file printers can't open | Sides can differ by up to three times, no more |
+| D127 | Unsaved poster changes stay in the browser, not on the server | Saving every few seconds would fill the history and withdraw approvals | They can't be picked up on another device |

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
-import { briefSchema, buildPalette, checkDocument, compose, contrast, documentSchema, exportFile, FORMATS, layoutText, problemWith, rankTemplates, renderSvg, resizePoster, unsupported, useFonts, writeFromBrief, type Brief, type PosterDocument, type TextLayer } from "../src/index.ts";
+import { briefSchema, buildPalette, checkDocument, compose, contrast, documentSchema, exportFile, format, FORMATS, layoutText, problemWith, rankTemplates, renderSvg, resizePoster, unsupported, useFonts, writeFromBrief, type Brief, type PosterDocument, type TextLayer } from "../src/index.ts";
 import { TEMPLATES } from "../src/templates.ts";
 
 beforeAll(() => useFonts(fileURLToPath(new URL("../fonts", import.meta.url))));
@@ -23,6 +23,15 @@ describe("layouts", () => {
     for (const t of TEMPLATES) for (const [primary, secondary] of [["#7a1f3d", "#e0a030"], ["#f5c518", "#222222"], ["#0a7d5a", "#0a7d6a"], ["#ffffff", "#ffffff"]])
       expect(await serious(make(full, { format: f.key, template: t.id, primary, secondary })), `${t.id} ${primary}`).toEqual([]);
   }, 30_000);
+
+  for (const key of ["custom_1080x360", "custom_400x1200", "custom_300x300", "custom_1500x500", "custom_4000x1400", "custom_820x312", "print_85x55", "print_210x99", "print_1829x914", "print_610x1829"]) it(`every layout works at a size someone typed: ${key}`, async () => {
+    for (const t of TEMPLATES) expect(await serious(make(full, { format: key, template: t.id })), t.id).toEqual([]);
+  }, 30_000);
+  it("accepts sensible sizes only, and keeps print the right size on paper", async () => {
+    for (const k of ["custom_200x500", "custom_1000x3100", "custom_5000x5000", "print_10x10", "custom_0500x500", "custom_1080x", "print_9999x9999"]) expect(format(k), k).toBeUndefined();
+    expect(format("print_1829x914")).toMatchObject({ print: true, dpi: 68 }); const d = make(full, { format: "print_148x210" }); expect(d.dpi).toBe(300); expect([d.width, d.height]).toEqual([1748, 2480]);
+    const meta = await sharp(await exportFile(d, image, "png")).metadata(); expect(Math.round(meta.density!)).toBe(300);
+  });
 
   it("prints every fact exactly as typed, in every layout", () => {
     for (const t of TEMPLATES) {

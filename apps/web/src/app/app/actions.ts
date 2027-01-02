@@ -8,6 +8,7 @@ import { CATEGORIES, GSTIN, STATES } from "@/lib/content/places";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { errorMessage } from "@/lib/errors";
 import { isInterval } from "@/lib/format";
+import { runAutopay } from "@/lib/payments/autopay";
 import { getWorkspace } from "@/lib/session";
 
 /*
@@ -120,6 +121,10 @@ export async function clearScheduled(_: ActionState, data: FormData): Promise<Ac
 export async function setCancellation(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const cancel = data.get("cancel") === "1"; const { error } = await w.db.rpc("set_cancel_at_period_end", { p_tenant: w.tenant.id, p_cancel: cancel });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: cancel ? "Cancelled. You keep access until the period ends." : "Your subscription will continue." };
+}
+export async function stopAutopay(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("stop_autopay", { p_tenant: w.tenant.id });
+  if (error) return { error: errorMessage(error) }; after(async () => { await runAutopay(); await dispatchEmails(); }); refresh(w.tenant.slug); return { ok: "Automatic renewal is off. Nothing more will be charged by itself." };
 }
 export async function cancelAddon(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("cancel_addon", { p_subscription_addon: str(data, "id") });

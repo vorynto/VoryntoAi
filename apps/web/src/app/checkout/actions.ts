@@ -8,10 +8,11 @@ import { getLegalVersion } from "@/lib/site";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
+import { openApproval, runAutopay } from "@/lib/payments/autopay";
 import { applyPaymentEvent, handleWebhook, openOrder, razorpay, sandbox } from "@/lib/payments";
 import { clientInfo, withinRate } from "@/lib/request";
 import { requireUser } from "@/lib/session";
-import { serviceClient } from "@/lib/supabase/server";
+import { serviceClient, userClient } from "@/lib/supabase/server";
 
 const purchase = z.object({
   kind: z.enum(["new", "activate", "renewal", "change", "addon"]), tenant: z.uuid().optional(), version: z.uuid().optional(),
@@ -102,4 +103,37 @@ export async function confirmRazorpay(input: { order: string; paymentId: string;
     if (event) { await applyPaymentEvent("razorpay", event); after(() => dispatchEmails()); }
     return { ok: !!event };
   } catch (e) { console.error("Razorpay confirmation failed; the webhook will complete it", e); return { ok: true }; }
+}
+
+/** Starts the one-time approval for automatic renewals. Nothing is charged for the plan here. */
+export async function startAutopay(_: ActionState, data: FormData): Promise<ActionState> {
+  const user = await requireUser(), slug = String(data.get("slug") ?? "");
+  if (!(await withinRate("autopay", 10, 3600, user.id))) return { error: "Too many attempts. Try again later." };
+  const db = await userClient(), [{ data: t }, { data: me }] = await Promise.all([db.from("tenants").select("id").eq("slug", slug).maybeSingle(), db.from("profiles").select("full_name").eq("id", user.id).single()]);
+  if (!t) return { error: errorMessage({ message: "NOT_FOUND" }) };
+  const r = await openApproval({ user: user.id, tenant: t.id, phone: String(data.get("phone") ?? ""), name: me?.full_name || "Customer", email: user.email ?? "" });
+  if ("error" in r) return { error: r.error };
+  redirect(`/checkout/approve/${r.id}`);
+}
+async function ownApproval(id: string) {
+  const user = await requireUser(); if (!z.uuid().safeParse(id).success) return null;
+  return (await serviceClient().from("autopay_mandates").select("*, tenants(slug)").eq("id", id).eq("user_id", user.id).maybeSingle()).data;
+}
+export async function simulateApproval(data: FormData) {
+  if (env().PAYMENT_PROVIDER !== "sandbox") throw new Error("Sandbox payments are disabled");
+  const m = await ownApproval(String(data.get("mandate"))), how = String(data.get("outcome"));
+  if (!m?.approval_order_id || m.provider !== "sandbox") throw new Error("Approval not found");
+  const back = `/app/${m.tenants!.slug}/billing`; if (how === "no") redirect(`${back}?autopay=no`);
+  const provider = sandbox(), { body, headers } = provider.signedWebhook({ type: "captured", providerOrderId: m.approval_order_id, paymentId: `sbx_pay_${crypto.randomUUID()}`, amountMinor: 100, currency: m.currency, method: "sandbox", token: `sbx_token_${how === "later_fails" ? "declines" : "pays"}_${m.id}`, label: "Test card" });
+  await handleWebhook(provider, body, headers);
+  after(async () => { await runAutopay(); await dispatchEmails(); });
+  redirect(`${back}?autopay=on`);
+}
+export async function confirmApproval(input: { order: string; paymentId: string; signature: string }): Promise<{ ok: boolean }> {
+  const m = await ownApproval(input.order); if (!m?.approval_order_id || m.provider !== "razorpay") return { ok: false };
+  try {
+    const event = await razorpay().confirmCheckout({ providerOrderId: m.approval_order_id, paymentId: input.paymentId, signature: input.signature });
+    if (event) { await applyPaymentEvent("razorpay", event); after(async () => { await runAutopay(); await dispatchEmails(); }); }
+    return { ok: !!event };
+  } catch (e) { console.error("Approval not confirmed; the webhook will complete it", String(e)); return { ok: true }; }
 }

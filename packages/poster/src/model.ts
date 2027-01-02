@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export type Aspect = "tall" | "portrait" | "square" | "wide";
 /** safe = the fraction of each edge that platform interface or print trimming can cover: top, right, bottom, left. */
-type Format = { key: string; name: string; group: string; width: number; height: number; safe: [number, number, number, number]; print?: true };
+export type Format = { key: string; name: string; group: string; width: number; height: number; safe: [number, number, number, number]; print?: true; /** Dots per inch, when it isn’t the usual 300 for print. */ dpi?: number };
 const screen: Format["safe"] = [0.065, 0.065, 0.065, 0.065];
 export const FORMATS: readonly Format[] = [
   { key: "instagram_square", name: "Instagram square", group: "Instagram and WhatsApp", width: 1080, height: 1080, safe: screen },
@@ -16,7 +16,21 @@ export const FORMATS: readonly Format[] = [
   { key: "a4", name: "A4 poster", group: "Print", width: 2480, height: 3508, safe: [0.05, 0.065, 0.05, 0.065], print: true },
   { key: "a3", name: "A3 poster", group: "Print", width: 3508, height: 4961, safe: [0.05, 0.065, 0.05, 0.065], print: true },
 ];
-export const format = (key: string) => FORMATS.find((f) => f.key === key);
+/** Sizes people type in. Screens in pixels, print in millimetres. Larger prints get fewer dots, because they are seen from further away. */
+export const CUSTOM = { px: { min: 300, max: 4000 }, mm: { min: 50, max: 3000 }, ratio: 3 } as const;
+const PRINT_EDGE = 4961; // the long side of A3, the largest file we make
+export function customKey(width: number, height: number, unit: "px" | "mm"): string | null {
+  const { min, max } = CUSTOM[unit]; if (![width, height].every((v) => Number.isInteger(v) && v >= min && v <= max)) return null;
+  return Math.max(width, height) / Math.min(width, height) > CUSTOM.ratio ? null : `${unit === "px" ? "custom" : "print"}_${width}x${height}`;
+}
+function custom(key: string): Format | undefined {
+  const m = key.match(/^(custom|print)_(\d{2,4})x(\d{2,4})$/); if (!m) return undefined;
+  const [w, h] = [Number(m[2]), Number(m[3])] as [number, number], unit = m[1] === "custom" ? "px" : "mm"; if (customKey(w, h, unit) !== key) return undefined;
+  if (unit === "px") return { key, name: `${w} × ${h} pixels`, group: "Your own size", width: w, height: h, safe: screen };
+  const dpi = Math.min(300, Math.floor((PRINT_EDGE * 25.4) / Math.max(w, h))), at = (mm: number) => Math.round((mm / 25.4) * dpi);
+  return { key, name: `${w} × ${h} mm`, group: "Your own size", width: at(w), height: at(h), safe: [0.055, 0.055, 0.055, 0.055], print: true, dpi };
+}
+export const format = (key: string): Format | undefined => FORMATS.find((f) => f.key === key) ?? custom(key);
 export const aspectOf = (w: number, h: number): Aspect => (h / w > 1.55 ? "tall" : h / w > 1.12 ? "portrait" : h / w > 0.85 ? "square" : "wide");
 
 export const OBJECTIVES = { offer: "Offer or sale", product: "Product or service", event: "Event", festival: "Festival greeting", hiring: "Hiring", announcement: "Announcement", awareness: "Brand awareness" } as const;
@@ -57,7 +71,7 @@ const shapeLayer = z.object({
 const imageLayer = z.object({ ...base, type: z.literal("image"), assetId: z.uuid(), fit: z.enum(["cover", "contain"]), radius: n.min(0).max(4000).optional(), anchor: z.enum(["center", "top", "bottom", "left", "right"]).optional() });
 export const layerSchema = z.discriminatedUnion("type", [textLayer, shapeLayer, imageLayer]);
 export const documentSchema = z.object({
-  v: z.literal(1), template: z.string().max(40), width: n.int().min(100).max(8000), height: n.int().min(100).max(8000),
+  v: z.literal(1), template: z.string().max(40), width: n.int().min(100).max(8000), height: n.int().min(100).max(8000), dpi: n.int().min(20).max(300).optional(),
   palette: z.record(z.enum(PALETTE), hex), background: color, layers: z.array(layerSchema).min(1).max(60),
 });
 export type TextLayer = z.infer<typeof textLayer>; export type ShapeLayer = z.infer<typeof shapeLayer>; export type ImageLayer = z.infer<typeof imageLayer>;

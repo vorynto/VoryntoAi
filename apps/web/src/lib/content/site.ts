@@ -28,7 +28,7 @@ export const faqs: [string, string][] = [
   ["Can I change plan later?", "Yes. Upgrades start immediately and you pay only the difference for the time left. Downgrades start at your next renewal."],
   ["Is my data kept separate from other companies?", "Yes. Every record belongs to one company, and the database itself refuses requests from anyone else."],
   ["Does the price include advertising spend?", "No. Ad budgets, WhatsApp charges and call charges are separate from your subscription."],
-  ["Will I be charged automatically?", "No. We email you before the period ends and you choose to renew."],
+  ["Will I be charged automatically?", "Only if you turn that on. Normally we email you before the period ends and you choose to renew. With automatic renewal, we email you the amount and date before each charge, and you can turn it off at any time."],
   ["Do you give GST invoices?", "Yes. Add your GSTIN at checkout and download invoices from Billing."],
 ];
 export const legalVersion = "2026-12-draft-1";

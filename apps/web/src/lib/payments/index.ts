@@ -4,7 +4,7 @@ import { errorMessage } from "@/lib/errors";
 import { serviceClient } from "@/lib/supabase/server";
 import { RazorpayProvider } from "./razorpay";
 import { SandboxProvider } from "./sandbox";
-import type { PaymentEvent, PaymentProvider, RefundReport } from "./types";
+import type { Autopay, PaymentEvent, PaymentProvider, RefundReport } from "./types";
 
 export function razorpay() {
   const e = env();
@@ -14,18 +14,26 @@ export const sandbox = () => new SandboxProvider(env().SANDBOX_WEBHOOK_SECRET!);
 /** Only the configured provider exists. With Razorpay active, the sandbox webhook is a 404. */
 export const activeProvider = (): PaymentProvider => (env().PAYMENT_PROVIDER === "razorpay" ? razorpay() : sandbox());
 
+/** Null while automatic renewals can't be offered. With Razorpay they also need email, because people must hear before each charge. */
+export const autopayGateway = (): (PaymentProvider & Autopay) | null => { const e = env(); return e.PAYMENT_PROVIDER === "sandbox" ? sandbox() : e.RAZORPAY_AUTOPAY === "on" && e.SMTP_URL ? razorpay() : null; };
+
 /** Records what the gateway reported, then provisions. Both steps are idempotent, so callers may repeat this freely. */
 export async function applyPaymentEvent(provider: string, event: PaymentEvent): Promise<"processed" | "ignored"> {
   if (event.type === "ignored") return "ignored";
   const db = serviceClient();
   if (event.type === "refund") return (await saveRefund(provider, event)) === "unknown_payment" ? "ignored" : "processed";
+  if (event.type === "approval_ended") { const { data, error } = await db.rpc("end_autopay_token", { p_provider: provider, p_token: event.token }); if (error) throw new Error(`Ending the approval failed: ${error.message}`); return data === "recorded" ? "processed" : "ignored"; }
   const base = { p_provider: provider, p_provider_order_id: event.providerOrderId, p_provider_payment_id: event.paymentId, p_amount: event.amountMinor, p_currency: event.currency };
   const { data, error } = event.type === "captured"
     ? await db.rpc("record_payment", { ...base, p_method: event.method })
     : await db.rpc("record_payment_failure", { ...base, p_reason: event.reason });
   if (error) throw new Error(`Recording payment failed: ${error.message}`);
   const r = data as { outcome: string; order_id?: string };
-  if (r.outcome === "unknown_order") return "ignored";
+  if (r.outcome === "unknown_order") {
+    if (event.type !== "captured") return "ignored";
+    const a = await db.rpc("record_autopay_approval", { p_provider: provider, p_provider_order_id: event.providerOrderId, p_payment: event.paymentId, p_amount: event.amountMinor, p_token: (event.token ?? null) as string, p_label: (event.label ?? null) as string });
+    if (a.error) throw new Error(`Recording the approval failed: ${a.error.message}`); return a.data === "unknown_order" ? "ignored" : "processed";
+  }
   if (event.type === "captured" && r.order_id && ["recorded", "already_recorded"].includes(r.outcome)) await provisionOrder(r.order_id);
   return "processed";
 }

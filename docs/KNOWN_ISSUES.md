@@ -19,6 +19,7 @@
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
 - **A native speaker should check posters and captions in each Indian language.** Script shaping is tested, wording is not.
 - **Razorpay has never been run against a real account.**
+- **Automatic renewals have only run in practice mode,** and Razorpay's guides leave gaps. Keep `RAZORPAY_AUTOPAY` off until the [checks](BILLING_ARCHITECTURE.md#automatic-renewals-with-razorpay) pass. The terms page needs a line about them, written or approved by a lawyer.
 - **Refunds have only run in practice mode.** The Razorpay part is tested against its published guide, not a real account. Confirm the refund notices (`refund.processed`, `refund.failed`) and a small refund with real keys. A refund doesn't stop a plan: suspend the company for that. An accountant should check the credit note.
 - **Legal pages are drafts**, and GST treatment needs an accountant.
 - **Prices in `seed.sql` are examples.**

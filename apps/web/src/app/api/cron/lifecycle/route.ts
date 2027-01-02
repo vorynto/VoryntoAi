@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { env } from "@/lib/env";
 import { clearOldVideos, clearStaleUploads } from "@/lib/media-store";
+import { runAutopay } from "@/lib/payments/autopay";
 import { serviceClient } from "@/lib/supabase/server";
 const digest = (s: string) => createHash("sha256").update(s).digest();
 /** Call every 5 minutes. Safe to run twice at once. */
@@ -10,6 +11,7 @@ export async function POST(req: Request) {
   if (!timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${env().CRON_SECRET}`))) return new Response(null, { status: 401 });
   const { data, error } = await serviceClient().rpc("run_subscription_lifecycle");
   if (error) console.error("Lifecycle run failed", error);
+  const autopay = await runAutopay().catch((e: Error) => { console.error("Automatic renewals failed", e.message); return "failed" as const; });
   const due = await serviceClient().rpc("run_post_reminders"); if (due.error) console.error("Post reminders failed", due.error);
   const leads = await serviceClient().rpc("run_lead_reminders"); if (leads.error) console.error("Lead reminders failed", leads.error);
   const automations = await serviceClient().rpc("run_automations"); if (automations.error) console.error("Automations failed", automations.error);
@@ -22,5 +24,5 @@ export async function POST(req: Request) {
   const uploads = await clearStaleUploads().catch((e: Error) => { console.error("Unfinished uploads not cleared", e.message); return "failed"; });
   const videos = await clearOldVideos().catch((e: Error) => { console.error("Old videos not cleared", e.message); return "failed"; });
   const email = await dispatchEmails(100);
-  return NextResponse.json({ uploads, videos, lifecycle: error ? "failed" : data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, site_checks: sites.error ? "failed" : sites.data, report_mails: reports.error ? "failed" : reports.data, lead_scores: scores.error ? "failed" : scores.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || due.error || leads.error || tasks.error || automations.error || support.error || sites.error || reports.error ? 500 : 200 });
+  return NextResponse.json({ uploads, videos, lifecycle: error ? "failed" : data, autopay, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, site_checks: sites.error ? "failed" : sites.data, report_mails: reports.error ? "failed" : reports.data, lead_scores: scores.error ? "failed" : scores.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || autopay === "failed" || due.error || leads.error || tasks.error || automations.error || support.error || sites.error || reports.error ? 500 : 200 });
 }

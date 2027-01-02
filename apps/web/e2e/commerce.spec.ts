@@ -185,3 +185,17 @@ test("webhooks and cron reject callers who can’t prove who they are", async ({
   expect((await request.post("/api/cron/lifecycle")).status()).toBe(401);
   expect((await request.post("/api/cron/lifecycle", { headers: { authorization: `Bearer ${envValue("CRON_SECRET")}` } })).status()).toBe(200);
 });
+
+test("a plan renews by itself: approve, hear first, pay once, turn it off", async ({ page }) => {
+  await logIn(page, owner); const t = (await sql("select id from tenants where slug=$1", [slug]))[0]!.id; const cron = async () => expect((await page.request.post("/api/cron/lifecycle", { headers: { authorization: `Bearer ${envValue("CRON_SECRET")}` } })).ok()).toBe(true);
+  await sql("update tenants set status='active' where id=$1", [t]); // an earlier test suspended it
+  const turnOn = async (how: string) => { await page.goto(`/app/${slug}/billing`); await page.getByLabel("Mobile number linked to your card or UPI").fill("98400 12345"); await page.getByRole("button", { name: "Turn on", exact: true }).click(); await expect(page.getByRole("heading", { name: "Approve automatic renewal" })).toBeVisible(); await page.getByRole("button", { name: how }).click(); await page.waitForURL(/\/billing\?autopay=/); };
+  await turnOn("Simulate refusal"); await expect(page.getByText("Not turned on")).toBeVisible();
+  await turnOn("Simulate approval"); await expect(page.getByText("On, using Test card")).toBeVisible();
+  await sql("update subscriptions set current_period_start=now()-interval '28 days', current_period_end=now()+interval '2 days' where tenant_id=$1", [t]); await cron(); await page.reload(); await expect(page.getByText(/will be charged on or after/)).toBeVisible();
+  const invoices = async () => Number((await sql("select count(*)::int n from invoices where tenant_id=$1", [t]))[0]!.n), before = await invoices(); await cron(); expect(await invoices()).toBe(before); // not before its time
+  await sql("update autopay_charges set charge_after=now()-interval '1 minute' where tenant_id=$1 and status='planned'", [t]); await cron(); await cron(); expect(await invoices()).toBe(before + 1);
+  expect(Number((await sql("select extract(day from current_period_end-now())::int n from subscriptions where tenant_id=$1", [t]))[0]!.n)).toBeGreaterThan(27);
+  await page.reload(); page.once("dialog", (d) => d.accept()); await page.getByRole("button", { name: "Turn off" }).click(); await expect(page.getByRole("button", { name: "Turn on", exact: true })).toBeVisible();
+  expect(await sql("select 1 from autopay_mandates where tenant_id=$1 and (not approval_returned or status<>'stopped')", [t])).toHaveLength(0);
+});

@@ -50,6 +50,7 @@ erDiagram
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
+| Automatic renewals | `autopay_mandates` (what the customer approved), `autopay_charges`. The gateway's references to a card or UPI can't be read by signed-in users |
 | Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
 | Website | `site_docs`, `site_doc_versions`, `site_files`, `site_redirects`. No tenant: readable by website staff, and by visitors only through `get_site` and `get_site_doc` |
 | Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |

@@ -1,4 +1,4 @@
-import { date } from "./format";
+import { date, money } from "./format";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
 /** Where the thing an approval is about lives. */
 export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads", video: "video_studio", email: "email" })[type] ?? "social";
@@ -29,6 +29,11 @@ const events: Record<string, (d: Data) => Notice> = {
   payment_received: () => ({ text: "Payment received", detail: "The invoice is in Billing.", path: "billing" }),
   payment_due: () => ({ text: "Your subscription is due for renewal", path: "billing" }),
   renewal_due: (d) => ({ text: `Your subscription renews on ${date(s(d.ends_at))}`, path: "billing" }),
+  autopay_on: () => ({ text: "Automatic renewal is on", path: "billing" }),
+  autopay_soon: (d) => ({ text: `${money(Number(d.total_minor), s(d.currency))} will be charged on ${date(s(d.at ?? d.ends_at))}`, detail: "To renew your subscription", path: "billing" }),
+  autopay_failed: (d) => ({ text: "The automatic renewal payment didn’t go through", detail: d.again ? "We’ll try again in a day or so. You can also pay now." : "We won’t try again. Please pay it yourself.", path: "billing" }),
+  autopay_limit: () => ({ text: "Please renew your subscription yourself this time", detail: "It’s above the limit you approved for automatic charges.", path: "billing" }),
+  autopay_stopped: () => ({ text: "Automatic renewal is off", path: "billing" }),
   subscription_suspended: () => ({ text: "This workspace is now read-only", detail: "Renew to start working again.", path: "billing" }),
   trial_ending: (d) => ({ text: `Your trial ends on ${date(s(d.ends_at))}`, path: "billing" }),
   trial_expired: () => ({ text: "Your trial has ended", path: "billing" }),

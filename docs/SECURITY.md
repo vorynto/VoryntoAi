@@ -10,6 +10,7 @@
 | Staff browse customer work | Brands and projects need a time-limited, reasoned grant the customer can see | `isolation.test.ts`, `commerce.spec.ts` |
 | Forged payment | HMAC on the raw body, amount and currency checked | `payments.test.ts`, `commerce.spec.ts` |
 | Replayed payment | Unique event and payment ids | `billing.test.ts` |
+| A surprise or double automatic charge | Approved limit, notice a day before, one open charge per company, claimed before sending | `autopay.test.ts`, `commerce.spec.ts` |
 | Test payments in production | The app will not start | `lib.test.ts` |
 | Open redirect | Same-site paths only | `lib.test.ts` |
 | Script in customer text sent by email | HTML escaping, single-line subjects | `lib.test.ts` |

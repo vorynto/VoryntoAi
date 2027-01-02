@@ -136,3 +136,15 @@ test("the platform team can see the queue and must set a budget for an outside p
   const claude = page.locator("form").filter({ has: page.locator("#anthropic-model") }); await claude.getByLabel("Daily budget, USD").fill("5"); await claude.getByLabel("Use this provider").check(); await claude.getByRole("button", { name: "Save" }).click();
   await expect(claude.getByRole("alert")).toContainText("Enter the model name");
 });
+
+test("a size someone types, and work that survives a closed tab", async ({ page }) => {
+  await logIn(page, owner); await page.goto(`${home()}/${design}`); await ready(page); const sizes = page.locator("section").filter({ has: page.getByRole("heading", { name: "Other sizes" }) });
+  await sizes.getByText("Type your own size").click(); await sizes.getByLabel("Width").fill("6"); await sizes.getByLabel("Height").fill("1"); await sizes.getByLabel("Measured in").selectOption("ft"); await sizes.getByRole("button", { name: "Make these sizes" }).click(); await expect(sizes.getByRole("alert")).toContainText("at most three times");
+  await sizes.getByLabel("Height").fill("3"); await sizes.getByRole("button", { name: "Make these sizes" }).click(); await expect(sizes.getByText("1829 × 914 mm is ready")).toBeVisible();
+  const [made] = await sql("select d.id, v.document->>'dpi' dpi from designs d join design_versions v on v.id=d.current_version_id where d.size_of=$1 and d.format='print_1829x914'", [design]); expect(made!.dpi).toBe("68");
+  await page.goto(`${home()}/${made!.id}`); await ready(page); await page.getByRole("button", { name: "Add text" }).click(); await page.waitForTimeout(1200); page.on("dialog", (d) => d.accept()); await page.reload(); await ready(page);
+  await expect(page.getByText("You have changes that weren’t saved")).toBeVisible(); await page.getByRole("button", { name: "Bring them back" }).click(); await expect(page.getByText("Not saved")).toBeVisible(); await page.getByRole("button", { name: "Save", exact: true }).click(); await expect(page.getByText("Saved.")).toBeVisible();
+  await page.reload(); await ready(page); await expect(page.getByText("You have changes that weren’t saved")).toBeHidden();
+  await page.goto(`${home()}/new`); await page.getByLabel("Size", { exact: true }).selectOption("own"); await page.getByLabel("Width").fill("820"); await page.getByLabel("Height").fill("312"); await page.getByLabel("Describe it").fill("Coffee for the whole family this weekend"); await page.getByRole("button", { name: "Make three designs" }).click();
+  await page.waitForURL(/poster_design\/[0-9a-f-]{36}$/); await ready(page); await expect(page.getByText("820 × 312 pixels")).toBeVisible();
+});

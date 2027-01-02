@@ -24,7 +24,7 @@ export function resizePoster(d: PosterDocument, key: string): PosterDocument {
   const f = format(key); if (!f) throw new Error(`Unknown format ${key}`);
   const now = read(d); const next = arrange({ ...now, format: key });
   // What the layout would have drawn in the first place shows which colours and type were a person's choice.
-  const from = FORMATS.find((x) => x.width === d.width && x.height === d.height); const plain = from ? arrange({ ...now, format: from.key }) : null;
+  const from = FORMATS.find((x) => x.width === d.width && x.height === d.height) ?? (d.dpi ? format(`print_${Math.round((d.width / d.dpi) * 25.4)}x${Math.round((d.height / d.dpi) * 25.4)}`) : format(`custom_${d.width}x${d.height}`)); const plain = from ? arrange({ ...now, format: from.key }) : null;
   const pair = (l: Layer, list: Layer[]) => (l.type === "text" ? list.find((x) => x.type === "text" && !added(x) && x.role === l.role) : l.type === "shape" && l.name.endsWith(" background") ? list.find((x) => x.type === "shape" && !added(x) && x.name === l.name) : undefined);
   const styled = next.layers.map((l): Layer => {
     const was = plain && pair(l, plain.layers), is = pair(l, d.layers); if (!was || !is) return l;

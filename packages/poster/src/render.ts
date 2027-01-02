@@ -42,17 +42,17 @@ export function renderSvg(d: PosterDocument, image: ImageSource, o: { idPrefix?:
 
 export const FILE_TYPES = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml", pdf: "application/pdf" } as const;
 export type FileType = keyof typeof FILE_TYPES;
-/** Final file. Print sizes are 300 dpi, so an A4 document becomes a true A4 page. Colours are RGB. */
+/** Final file. Print sizes know their dots per inch, so an A4 document becomes a true A4 page. Colours are RGB. */
 export async function exportFile(d: PosterDocument, image: ImageSource, type: FileType): Promise<Uint8Array> {
   const svg = renderSvg(d, image);
   if (type === "svg") return Buffer.from(svg);
-  const print = Math.min(d.width, d.height) >= 2000;
-  const img = sharp(Buffer.from(svg), { unlimited: true }).flatten({ background: resolve(d.background, d.palette) }).withMetadata({ density: print ? 300 : 72 });
+  const dpi = d.dpi ?? (d.width === 2480 || d.width === 3508 ? 300 : 0); // A4 and A3 documents don’t carry it
+  const img = sharp(Buffer.from(svg), { unlimited: true }).flatten({ background: resolve(d.background, d.palette) }).withMetadata({ density: dpi || 72 });
   if (type === "png") return img.png({ compressionLevel: 9 }).toBuffer();
   if (type === "webp") return img.webp({ quality: 92 }).toBuffer();
   const jpeg = await img.jpeg({ quality: 94, chromaSubsampling: "4:4:4" }).toBuffer();
   if (type === "jpeg") return jpeg;
-  const pdf = await PDFDocument.create(); const k = print ? 72 / 300 : 0.75;
+  const pdf = await PDFDocument.create(); const k = dpi ? 72 / dpi : 0.75;
   const page = pdf.addPage([d.width * k, d.height * k]);
   page.drawImage(await pdf.embedJpg(jpeg), { x: 0, y: 0, width: d.width * k, height: d.height * k });
   return pdf.save();

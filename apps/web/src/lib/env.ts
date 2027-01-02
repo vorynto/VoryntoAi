@@ -13,6 +13,8 @@ const schema = z
     RAZORPAY_KEY_ID: z.string().optional(),
     RAZORPAY_KEY_SECRET: z.string().optional(),
     RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+    // Automatic renewals with Razorpay. Turn on only after the checks in docs/BILLING_ARCHITECTURE.md.
+    RAZORPAY_AUTOPAY: z.enum(["on", "off"]).optional(),
     CRON_SECRET: z.string().min(16),
     // Outside production the site runs without email: messages wait in the outbox.
     SMTP_URL: z.string().min(5).optional(),

@@ -355,6 +355,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"autopay_charges": {
+                  Row: {
+                    "amount_minor": number,"charge_after": string,"created_at": string,"currency": string,"done_at": string | null,"failure": string | null,"id": string,"mandate_id": string,"order_id": string | null,"period_end": string,"sent_at": string | null,"status": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"charge_after": string,"created_at"?: string,"currency": string,"done_at"?: string | null,"failure"?: string | null,"id"?: string,"mandate_id": string,"order_id"?: string | null,"period_end": string,"sent_at"?: string | null,"status"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"charge_after"?: string,"created_at"?: string,"currency"?: string,"done_at"?: string | null,"failure"?: string | null,"id"?: string,"mandate_id"?: string,"order_id"?: string | null,"period_end"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "autopay_charges_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "autopay_charges_tenant_id_mandate_id_fkey"
+      columns: ["tenant_id","mandate_id"]
+isOneToOne: false
+      referencedRelation: "autopay_mandates"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"autopay_mandates": {
+                  Row: {
+                    "approval_order_id": string | null,"approval_payment_id": string | null,"approval_returned": boolean,"approved_at": string | null,"billing": NonNullable<Json>,"cleared": boolean,"created_at": string,"currency": string,"customer_ref": string | null,"id": string,"label": string | null,"limit_minor": number,"phone": string,"provider": string,"status": string,"stop_reason": string | null,"stopped_at": string | null,"tenant_id": string,"token_ref": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_order_id"?: string | null,"approval_payment_id"?: string | null,"approval_returned"?: boolean,"approved_at"?: string | null,"billing": NonNullable<Json>,"cleared"?: boolean,"created_at"?: string,"currency": string,"customer_ref"?: string | null,"id"?: string,"label"?: string | null,"limit_minor": number,"phone": string,"provider": string,"status"?: string,"stop_reason"?: string | null,"stopped_at"?: string | null,"tenant_id": string,"token_ref"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "approval_order_id"?: string | null,"approval_payment_id"?: string | null,"approval_returned"?: boolean,"approved_at"?: string | null,"billing"?: NonNullable<Json>,"cleared"?: boolean,"created_at"?: string,"currency"?: string,"customer_ref"?: string | null,"id"?: string,"label"?: string | null,"limit_minor"?: number,"phone"?: string,"provider"?: string,"status"?: string,"stop_reason"?: string | null,"stopped_at"?: string | null,"tenant_id"?: string,"token_ref"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "autopay_mandates_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "autopay_mandates_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"billing_webhook_events": {
                   Row: {
                     "attempts": number,"error": string | null,"event_id": string,"event_type": string,"id": string,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"status": string
@@ -3534,12 +3586,56 @@ isOneToOne: false
 "assign_lead":
 { Args: { "p_lead": string,"p_user": string }; Returns: undefined
                            },
+"attach_autopay_order":
+{ Args: { "p_customer": string,"p_mandate": string,"p_order": string }; Returns: string
+                           },
 "attach_provider_order":
 { Args: { "p_order": string,"p_provider_order_id": string }; Returns: string
                            },
 "authorize_action":
 { Args: { "p_brand"?: string,"p_permission": string,"p_tenant": string }; Returns: Json
                            },
+"autopay_announced":
+{ Args: { "p_after": string,"p_charge": string,"p_provider_order_id": string }; Returns: undefined
+                           },
+"autopay_offer":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
+"autopay_refused":
+{ Args: { "p_charge": string,"p_reason": string }; Returns: undefined
+                           },
+"autopay_tidied":
+{ Args: { "p_mandate": string,"p_what": string }; Returns: undefined
+                           },
+"begin_autopay":
+{ Args: { "p_phone": string,"p_provider": string,"p_tenant": string,"p_user": string }; Returns: {
+              "approval_order_id": string | null,
+"approval_payment_id": string | null,
+"approval_returned": boolean,
+"approved_at": string | null,
+"billing": NonNullable<Json>,
+"cleared": boolean,
+"created_at": string,
+"currency": string,
+"customer_ref": string | null,
+"id": string,
+"label": string | null,
+"limit_minor": number,
+"phone": string,
+"provider": string,
+"status": string,
+"stop_reason": string | null,
+"stopped_at": string | null,
+"tenant_id": string,
+"token_ref": string | null,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "autopay_mandates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "block_number":
 { Args: { "p_note": string,"p_phone": string,"p_tenant": string }; Returns: undefined
                            },
@@ -3578,6 +3674,9 @@ isOneToOne: false
                            },
 "claim_ai_job":
 { Args: { "p_lease_seconds": number,"p_worker": string }; Returns: Json
+                           },
+"claim_autopay":
+{ Args: { "p_charge": string }; Returns: boolean
                            },
 "claim_email_message":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -3773,6 +3872,9 @@ isOneToOne: false
               "bounced": number,"clicked": number,"email_id": string,"failed": number,"people": number,"sent": number,"skipped": number,"stopped": number,"waiting": number
             }[]
                            },
+"end_autopay_token":
+{ Args: { "p_provider": string,"p_token": string }; Returns: string
+                           },
 "end_page_test":
 { Args: { "p_keep": string,"p_test": string }; Returns: undefined
                            },
@@ -3928,6 +4030,9 @@ isOneToOne: false
 "record_ai_run":
 { Args: { "p_agent": string,"p_error": string,"p_input_tokens": number,"p_job": string,"p_latency_ms": number,"p_model": string,"p_output_tokens": number,"p_provider": string,"p_status": string,"p_task": string,"p_tenant": string }; Returns: undefined
                            },
+"record_autopay_approval":
+{ Args: { "p_amount": number,"p_label": string,"p_payment": string,"p_provider": string,"p_provider_order_id": string,"p_token": string }; Returns: string
+                           },
 "record_consent":
 { Args: { "p_document": string,"p_ip"?: unknown,"p_user"?: string,"p_user_agent"?: string,"p_version": string }; Returns: undefined
                            },
@@ -3987,6 +4092,9 @@ isOneToOne: false
                            },
 "run_automations":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"run_autopay":
+{ Args: { "p_provider": string }; Returns: Json
                            },
 "run_command":
 { Args: { "p_command": string,"p_version": number }; Returns: Json
@@ -4193,6 +4301,9 @@ isOneToOne: false
                            },
 "stop_all_calls":
 { Args: { "p_stop": boolean,"p_tenant": string }; Returns: undefined
+                           },
+"stop_autopay":
+{ Args: { "p_tenant": string }; Returns: undefined
                            },
 "submit_ad_plan":
 { Args: { "p_note": string,"p_plan": string,"p_revision": string }; Returns: string

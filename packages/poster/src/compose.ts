@@ -115,6 +115,6 @@ export function arrange(i: Arrangement): PosterDocument {
     return r.layers.map((l) => ({ ...l, y: l.y + top }));
   });
   const round = (v: number) => Math.round(v * 10) / 10;
-  const layers = [...decorations, ...stacks].map((l) => ({ ...l, x: round(l.x), y: round(l.y), w: Math.max(1, round(l.w)), h: Math.max(1, round(l.h)), ...("size" in l ? { size: round(l.size) } : {}) }));
-  return documentSchema.parse({ v: 1, template: t.id, width: W, height: H, palette, background: bg, layers });
+  const layers = [...decorations, ...stacks].map((l) => ({ ...l, x: round(l.x), y: round(l.y), w: Math.max(1, round(l.w)), h: Math.max(1, round(l.h)), ...("size" in l ? { size: Math.max(4, round(l.size)) } : {}) }));
+  return documentSchema.parse({ v: 1, template: t.id, width: W, height: H, ...(f.dpi ? { dpi: f.dpi } : {}), palette, background: bg, layers });
 }

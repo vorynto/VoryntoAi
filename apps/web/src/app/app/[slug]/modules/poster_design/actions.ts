@@ -7,6 +7,7 @@ import { clip } from "@vorynto/poster/copy";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
 import { errorMessage } from "@/lib/errors";
+import { OWN_SIZE_HELP, ownSize } from "@/lib/poster-size";
 import { isRights } from "@/lib/media";
 import { getWorkspace } from "@/lib/session";
 import { BUCKET, parseDocument, prepareImage, UploadError } from "@/lib/studio";
@@ -21,10 +22,11 @@ export async function requestPoster(_: ActionState, data: FormData): Promise<Act
     points: str(data, "points").split("\n").map((p) => p.replace(/^[\s•*-]+/, "").trim()).filter(Boolean), photoId: id(data, "photo"), showLogo: data.get("show_logo") === "on",
   });
   if (!b.success) return { error: b.error.issues[0]!.message };
-  if (!format(str(data, "format"))) return { error: "Choose a size." };
+  const size = str(data, "format") === "own" ? ownSize(str(data, "own_width"), str(data, "own_height"), str(data, "own_unit")) : str(data, "format");
+  if (!size || !format(size)) return { error: str(data, "format") === "own" ? OWN_SIZE_HELP : "Choose a size." };
   const { data: design, error } = await w.db.rpc("request_poster", {
     p_tenant: w.tenant.id, p_brand: brand, p_design: id(data, "design") as string, p_name: str(data, "name").slice(0, 80) || clip(b.data.headline || b.data.message.split(/[.!?।\n]/).find((x) => x.trim()) || b.data.message, 60),
-    p_brief: b.data, p_format: str(data, "format"), p_idempotency_key: id(data, "key") ?? randomUUID(),
+    p_brief: b.data, p_format: size, p_idempotency_key: id(data, "key") ?? randomUUID(),
   });
   if (error) return { error: errorMessage(error) };
   refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/poster_design/${design}`);
@@ -50,7 +52,8 @@ export async function chooseVersion(_: ActionState, data: FormData): Promise<Act
 }
 /** Works from the saved poster, so what the browser shows can't put anything else into the new size. */
 export async function makeSizes(_: ActionState, data: FormData): Promise<ActionState> {
-  const w = await ws(data); const sizes = [...new Set(data.getAll("format").map(String))].map(format).filter((f) => f !== undefined); if (!sizes.length) return { error: "Tick at least one size." };
+  const w = await ws(data); const typed = str(data, "own_width").trim() || str(data, "own_height").trim(), own = typed ? ownSize(str(data, "own_width"), str(data, "own_height"), str(data, "own_unit")) : null; if (typed && !own) return { error: OWN_SIZE_HELP };
+  const sizes = [...new Set([...data.getAll("format").map(String), ...(own ? [own] : [])])].map(format).filter((f) => f !== undefined); if (!sizes.length) return { error: "Tick at least one size." };
   const { data: d } = await w.db.from("designs").select("id, name, current_version_id").eq("id", str(data, "design")).eq("tenant_id", w.tenant.id).maybeSingle();
   const { data: v } = d?.current_version_id ? await w.db.from("design_versions").select("document").eq("id", d.current_version_id).maybeSingle() : { data: null };
   const doc = parseDocument(v?.document); if (!d?.current_version_id || !doc.success) return { error: errorMessage({ message: "NOT_FOUND" }) };
