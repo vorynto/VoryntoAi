@@ -16,7 +16,7 @@ import { readApart } from "./document-thread.ts";
 import { planCommand, type CommandJob } from "./command.ts";
 import { writeEmail, type EmailJob } from "./email.ts";
 import { mailer, type Mail } from "./mail.ts";
-import { fetcher } from "./net.ts";
+import { fetcher, poster } from "./net.ts";
 import { planMonth, type MonthJob } from "./month.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
@@ -26,6 +26,7 @@ import { MediaError, renderVideo, type RenderJob } from "./render-video.ts";
 import { runSchedule } from "./schedule.ts";
 import { BOT, checkSite, SiteError, type SiteJob } from "./site.ts";
 import { writeScript, type ScriptJob } from "./video.ts";
+import { deliver, type Delivery } from "./webhook.ts";
 import { sendWhatsApp, type Outgoing } from "./whatsapp.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
@@ -159,6 +160,16 @@ async function mailSender(send: NonNullable<typeof mail>) {
     } catch (e) { log("email.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
   }
 }
+const postOut = poster({ agent: `Vorynto-Webhook/1.0 (+${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai.vorynto.com"}/help)`, local });
+/** Passes leads on to companies' own systems. Three at a time, so a slow one doesn't hold up everyone else. */
+async function hookSender() {
+  while (!stopping) {
+    try {
+      const d = await rpc<Delivery | null>("claim_webhook", {}); if (!d) { await sleep(2000); continue; }
+      const r = await deliver(d, postOut); await rpc("finish_webhook", { p_delivery: d.id, p_code: r.code, p_error: r.error, p_retry: r.retry }); log(r.error ? "webhook.error" : "webhook.sent", { delivery: d.id, code: r.code, detail: r.error });
+    } catch (e) { log("webhook.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+  }
+}
 const beat = () => rpc("ai_worker_heartbeat", { p_worker: name, p_configured: [...providers.keys(), ...(mail ? ["email"] : [])] }).catch(() => log("heartbeat.error"));
 
 for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { if (!stopping) log("worker.stopping"); stopping = true; wake.abort(); });
@@ -171,5 +182,5 @@ if (process.env.WORKER_RUNS_SCHEDULE === "true") {
   void tick(); schedule = setInterval(tick, 300_000);
 }
 log("worker.started", { slots, providers: [...providers.keys()] });
-await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : [])]);
+await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : []), ...Array.from({ length: 3 }, hookSender)]);
 clearInterval(timer); clearInterval(schedule); log("worker.stopped");

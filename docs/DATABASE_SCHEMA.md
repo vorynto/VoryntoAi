@@ -55,7 +55,7 @@ erDiagram
 | Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |
 | Tasks | `tasks`, `task_activities` |
 | Notifications | `notifications`, `notification_settings` |
-| Automation | `automations`, `automation_versions`, `automation_runs` |
+| Automation | `automations`, `automation_versions`, `automation_runs`, `webhooks`, `webhook_deliveries`. The signing key in `webhooks` can't be read by signed-in users |
 | Email marketing | `email_senders`, `email_contacts`, `email_blocks`, `emails`, `email_messages`. The unsubscribe token in `email_messages` can't be read by signed-in users |
 | Advertising | `ad_plans`. Results are in `ad_spend` |
 | Phone calls | `voice_assistants`, `voice_calls`, `voice_lines`, `voice_blocks`, `voice_stops` |

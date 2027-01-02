@@ -143,6 +143,8 @@ const messages: Record<string, string> = {
   TOO_MANY_TASKS: "This workspace has 5,000 open tasks. Finish or delete some first.",
   COMMENT_REQUIRED: "Write the comment first.",
   AUTOMATION_NAME: "Give the automation a name.",
+  EMAIL_IN_USE: "An automation that’s on sends this email. Turn the automation off, or take the step out, first.", EMAIL_STEP_GONE: "The email in this step isn’t there any more. Choose another.", EMAIL_STEP_NOT_READY: "The email in this step isn’t approved, or is paused.",
+  INVALID_WEBHOOK: "Give it a name and an address that starts with https://.", TOO_MANY_WEBHOOKS: "You can connect 10 systems. Remove one you no longer use.", WEBHOOK_IN_USE: "An automation that’s on uses this. Turn the automation off, or take the step out, first.", WEBHOOK_GONE: "The system in this step was removed. Choose another.", TOO_MANY_TESTS_WEBHOOK: "That’s 50 tests in a day. Try again tomorrow.",
   AUTOMATION_STEPS: "Add between 1 and 20 steps.",
   AUTOMATION_TRIGGER: "Finish choosing when this should start.",
   AUTOMATION_BRAND: "You can only see some brands, so choose one of them.",
@@ -192,8 +194,8 @@ const messages: Record<string, string> = {
   TOO_MANY_FACTS: "This workspace has 1,000 facts. Delete some you no longer need.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none." };
-const features: Record<string, string> = { video_generations: "videos", video_render_minutes: "video rendering minutes", automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
+const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none.", email: "choose an email. It has to be one marked Sent by an automation.", email_ready: "this email isn’t approved yet. Get it approved first.", email_brand: "this email belongs to another brand than the automation.", webhook: "choose a system." };
+const features: Record<string, string> = { email_sends: "marketing emails", video_generations: "videos", video_render_minutes: "video rendering minutes", automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {
   MEDIA_REQUIRED: (n) => `${n} needs a picture. Choose one and save before you send this for approval.`, CAPTION_REQUIRED: (n) => `Write a caption for ${n}, or add a picture.`, CAPTION_TOO_LONG: (n) => `The ${n} caption is too long. Shorten it and save.`,

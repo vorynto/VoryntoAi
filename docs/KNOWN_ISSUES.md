@@ -108,3 +108,5 @@
 - Admin lists stop at 100 rows, except companies and the audit log, which have pages.
 - Marketing emails: bounces and spam complaints that arrive after the email was accepted are not read yet. This has to be added before real sending.
 - One worker sends marketing emails one after another for all companies. At 5 a second, 50,000 emails take about 3 hours.
+- A series of follow-up emails doesn't stop when a lead replies. Staff have to record the contact, and the series needs the step “Only carry on if nobody has contacted them”.
+- Leads passed to another system can arrive twice or out of order. A system that is down for more than about nine hours misses them, and there is no “send again” button.

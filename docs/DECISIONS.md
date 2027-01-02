@@ -101,3 +101,7 @@
 | D97 | An email whose outcome is unknown is marked "unsure" and never sent again | Mail can't be asked whether it arrived. A missing email is better than two | A few people may miss one after a crash |
 | D98 | Pressed links are counted. Opens are not | Apple Mail and others open every email by themselves, and a hidden picture tracks people without telling them | No open rate. Scanners can still inflate link counts |
 | D99 | A "stop" is stored apart from the contact and outlives it | Deleting and importing again must not undo someone's choice | The address is kept after deletion, only to block it |
+| D100 | A follow-up is an approved marketing email sent by an automation step, not a separate kind of series | One place for consent, approval, unsubscribing and limits. Automations already wait, check and keep a record | A series is built from steps, so it can be changed by mistake in the middle |
+| D101 | A follow-up is counted one at a time, when it goes out | Nobody knows in advance how many leads will come | A lead can arrive after the limit is used up. Its run stops and someone is told |
+| D102 | A lead is read when it is sent to another system, not when the step runs, and the record holds no details | Deleting a lead must also stop its details from leaving | A late retry can carry newer details than the step saw |
+| D103 | Passing a lead on may happen twice, unlike an email | The receiver can spot a repeat by its id. A lost lead is worse | The receiving system has to ignore repeats |

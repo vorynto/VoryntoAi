@@ -10,7 +10,7 @@ export default async function Automations({ params }: { params: Promise<{ slug: 
   const [list, stages, brands] = await Promise.all([w.db.from("automations").select("id, name, brand_id, trigger, config, is_on, brands(name), automation_runs(started_at, status)").eq("tenant_id", w.tenant.id).order("name").order("started_at", { referencedTable: "automation_runs", ascending: false }).limit(1, { referencedTable: "automation_runs" }), getStages(w), w.db.from("brands").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id)]);
   if (list.error) throw new Error(list.error.message); const names = { stage: (id: string) => stages.find((s) => s.id === id)?.name ?? "a removed stage" }; const many = (brands.count ?? 0) > 1;
   return (
-    <><PageHeader title="Marketing Automation" description="When something happens, do these steps." action={<ButtonLink href={`${base}/new`}>New automation</ButtonLink>} />
+    <><PageHeader title="Marketing Automation" description="When something happens, do these steps." action={<div className="flex flex-wrap gap-3">{w.can("leads.export") && <ButtonLink variant="secondary" href={`${base}/systems`}>Other systems</ButtonLink>}<ButtonLink href={`${base}/new`}>New automation</ButtonLink></div>} />
       <div className="grid gap-5">
         {!w.feature("module.crm")?.has_access && <Notice>Your plan doesn’t include leads, so only timed automations can run.</Notice>}
         {q && !q.is_unlimited && (q.remaining ?? 0) <= 0 && <Notice tone="warn" title="You’ve used this month’s runs">New runs won’t start until your allowance renews. Leads still arrive as usual.</Notice>}

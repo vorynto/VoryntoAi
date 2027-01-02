@@ -29,9 +29,15 @@ export async function saveEmail(slug: string, email: string, revision: string, v
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { revision: (data as { revision: string }).revision };
 }
 export async function copyEmail(_: ActionState, d: FormData): Promise<ActionState> {
-  const w = await ws(d); const { data: e } = await w.db.from("emails").select("brand_id, name, subject, preview, content, audience, brief").eq("id", str(d, "email")).eq("tenant_id", w.tenant.id).maybeSingle(); if (!e) return { error: errorMessage({ message: "NOT_FOUND" }) };
+  const w = await ws(d); const { data: e } = await w.db.from("emails").select("brand_id, name, subject, preview, content, audience, brief, follow_up").eq("id", str(d, "email")).eq("tenant_id", w.tenant.id).maybeSingle(); if (!e) return { error: errorMessage({ message: "NOT_FOUND" }) };
   const { data, error } = await w.db.rpc("save_email", { p_tenant: w.tenant.id, p_email: none, p_expected: none, p_brand: e.brand_id, p_name: `${e.name.slice(0, 113)} (copy)`, p_subject: e.subject, p_preview: e.preview, p_content: e.content, p_audience: e.audience, p_brief: e.brief, p_write: false, p_idempotency_key: id(d, "key") ?? randomUUID() });
-  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/${(data as { id: string }).id}`);
+  if (error) return { error: errorMessage(error) }; const made = data as { id: string; revision: string };
+  if (e.follow_up) { const r = await w.db.rpc("set_email_use", { p_email: made.id, p_expected: made.revision, p_follow_up: true }); if (r.error) return { error: errorMessage(r.error) }; }
+  refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/${made.id}`);
+}
+/** Whether it goes to a group at a set time, or to one lead at a time from an automation. */
+export async function emailUse(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("set_email_use", { p_email: str(d, "email"), p_expected: str(d, "revision"), p_follow_up: str(d, "use") === "follow_up" }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
 }
 export async function askApproval(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("request_email_approval", { p_email: str(d, "email"), p_expected: str(d, "revision"), p_note: str(d, "note") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Sent for approval." };

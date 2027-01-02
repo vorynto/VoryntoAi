@@ -1,5 +1,16 @@
 # Progress
 
+## 2 January 2027: follow-up emails, and leads to other systems (beta)
+
+- **Follow-up emails:** an email can be marked “Sent by an automation”. The new automation step sends it to one lead at a time, and a starting point has two emails three days apart.
+- **Who gets one:** only a lead with an address who agreed. Never twice, never after they unsubscribe, and only while the email is approved. Each one counts against the plan’s email limit when it goes out.
+- **Other systems:** a step that passes a lead to an address the company gives, signed so the receiver can check it came from us. Six tries over about nine hours, a test button, and a record of what was sent.
+- The email step was run against a local mail server and the other against a local test server, never a real email service or a customer’s system.
+
+**On the hosted database** since 2 January 2027. All thirty migrations match the tested local copy.
+
+**Not built:** different paths for different answers (branches), and moving a series when a lead replies.
+
 ## 1 January 2027: email marketing (beta)
 
 - **People:** typed, uploaded as CSV, or taken from leads who agreed. Every address has a note of how that person agreed. Someone who unsubscribes, declines or can't receive mail is never added back.
@@ -11,7 +22,7 @@
 
 **On the hosted database** since 2 January 2027. All twenty-nine migrations match the tested local copy.
 
-**Not built:** follow-up sequences, bounces and spam complaints that arrive later, each company's own sending domain, tests of two versions.
+**Not built:** bounces and spam complaints that arrive later, each company's own sending domain, tests of two versions.
 
 ## 1 January 2027: plan a month of posts
 
@@ -174,7 +185,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 - **Automations:** five things can start one (new lead, repeat enquiry, a stage, a lead nobody has contacted, a set time) and eight steps can follow. Drafts, versions that can come back, a try-out that changes nothing, and a record of every run.
 - **Fixed:** someone limited to their own leads could change a lead that had no owner, if they had its id.
 
-**Not built:** a drag-and-drop canvas, branches, approvals inside an automation, webhooks to other systems, and WhatsApp, email or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
+**Not built:** a drag-and-drop canvas, branches, approvals inside an automation, and WhatsApp or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
 
 **On the hosted database** since 30 December 2026. All fifteen migrations match the tested local copy.
 

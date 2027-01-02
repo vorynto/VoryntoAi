@@ -23,19 +23,30 @@ export function isPublic(ip: string): boolean {
   return a >= 0x2000 && a <= 0x3fff && a !== 0x2002 && !(a === 0x2001 && (b < 0x200 || b === 0xdb8)) && !(a === 0x3fff && b < 0x1000);
 }
 
+/** Looks a name up and refuses it if any of its addresses is closed: which one gets used is not ours to choose. */
+const finder = (local: boolean): LookupFunction => (name, options, done) => lookup(name, { ...options, all: true }, (e, list) => {
+  if (e) return done(new NetError(["ENOTFOUND", "ENODATA"].includes(e.code ?? "") ? "not_found" : "unreachable"), "", 4);
+  if (!list.length || (!local && !list.every((x) => isPublic(x.address)))) return done(new NetError("private"), "", 4);
+  if (options.all) return (done as (e: null, a: typeof list) => void)(null, list);
+  done(null, list[0]!.address, list[0]!.family);
+});
+const closed = (url: URL, local: boolean) => { const host = url.hostname.replace(/^\[|\]$/g, ""); return !["http:", "https:"].includes(url.protocol) || Boolean(url.username || url.password) || (!local && (Boolean(url.port) || (isIP(host) !== 0 && !isPublic(host)))); };
+/** Posts to an address a customer typed, under the same rules. The answer's text is never read, and redirects are not followed. */
+export function poster({ agent, local = false, timeout = 10_000 }: { agent: string; local?: boolean; timeout?: number }) {
+  return (address: string, body: string, headers: Record<string, string>) => new Promise<number>((resolve, reject) => {
+    const url = new URL(address); if (closed(url, local)) return reject(new NetError("private"));
+    const fail = (e: unknown) => reject(e instanceof NetError ? e : new NetError("unreachable", e instanceof Error ? e.message.slice(0, 200) : ""));
+    const req = (url.protocol === "https:" ? https : http)(url, { method: "POST", lookup: finder(local), signal: AbortSignal.timeout(timeout), agent: false, headers: { ...headers, "user-agent": agent, "content-type": "application/json", "content-length": Buffer.byteLength(body) } }, (res) => { resolve(res.statusCode ?? 0); res.destroy(); });
+    req.on("error", fail); req.end(body);
+  });
+}
+
 const MOST = 3_000_000; // bytes, after unpacking
 /** `local` is only for tests on a developer's machine: it allows any address and port. */
 export function fetcher({ agent, local = false, timeout = 15_000 }: { agent: string; local?: boolean; timeout?: number }): Fetcher {
-  const find: LookupFunction = (name, options, done) => lookup(name, { ...options, all: true }, (e, list) => {
-    if (e) return done(new NetError(["ENOTFOUND", "ENODATA"].includes(e.code ?? "") ? "not_found" : "unreachable"), "", 4);
-    // One closed address is enough to refuse: which one gets used is not ours to choose.
-    if (!list.length || (!local && !list.every((x) => isPublic(x.address)))) return done(new NetError("private"), "", 4);
-    if (options.all) return (done as (e: null, a: typeof list) => void)(null, list);
-    done(null, list[0]!.address, list[0]!.family);
-  });
+  const find = finder(local);
   return (address) => new Promise((resolve, reject) => {
-    const url = new URL(address); const host = url.hostname.replace(/^\[|\]$/g, "");
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || (!local && (url.port || (isIP(host) && !isPublic(host))))) return reject(new NetError("private"));
+    const url = new URL(address); if (closed(url, local)) return reject(new NetError("private"));
     const started = Date.now(); const stop = AbortSignal.timeout(timeout);
     const fail = (e: unknown) => reject(e instanceof NetError ? e : new NetError("unreachable", e instanceof Error ? e.message.slice(0, 200) : ""));
     const req = (url.protocol === "https:" ? https : http)(url, { lookup: find, signal: stop, agent: false, headers: { "user-agent": agent, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8", "accept-encoding": "gzip", "accept-language": "en-IN,en;q=0.8" } }, (res) => {
