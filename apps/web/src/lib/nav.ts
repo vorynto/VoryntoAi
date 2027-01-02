@@ -11,7 +11,7 @@ export const moduleOf = (feature: string) => MODULES[feature.replace("module.", 
 export const servicePath = (s: { feature: string }) => `/service/${moduleOf(s.feature).id}`;
 
 /** Where a short address such as /app/crm leads inside a workspace. */
-const PAGES: Record<string, string> = { dashboard: "", media: "media", calendar: "calendar", tasks: "tasks", team: "team", strategy: "strategy", knowledge: "modules/command_center/facts", integrations: "integrations", billing: "billing", addons: "addons", support: "support", settings: "settings", onboarding: "onboarding" };
+const PAGES: Record<string, string> = { dashboard: "", media: "media", calendar: "calendar", tasks: "tasks", team: "team", strategy: "strategy", playbook: "playbook", knowledge: "modules/command_center/facts", integrations: "integrations", billing: "billing", addons: "addons", support: "support", settings: "settings", onboarding: "onboarding" };
 export function shortcut(id: string): string | null {
   if (Object.hasOwn(PAGES, id)) return PAGES[id]!;
   const m = Object.entries(MODULES).find(([, v]) => v.id === id); return m ? `modules/${m[0]}` : null;
@@ -19,6 +19,6 @@ export function shortcut(id: string): string | null {
 /** The line above a page's title. */
 export function areaOf(path: string): string | null {
   if (path === "/admin" || path.startsWith("/admin/")) return "Platform"; const [, app, slug, a, b] = path.split("/"); if (app !== "app" || !slug) return null;
-  if (a === "modules") return b === "command_center" ? "Workspace" : "Marketing"; if (!a || a === "strategy" || a === "notifications") return "Workspace";
+  if (a === "modules") return b === "command_center" ? "Workspace" : "Marketing"; if (!a || a === "strategy" || a === "playbook" || a === "notifications") return "Workspace";
   return ["support", "settings", "usage", "activity", "addons", "billing"].includes(a) ? "Account" : "Operations";
 }

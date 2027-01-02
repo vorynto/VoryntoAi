@@ -59,6 +59,7 @@
 - The calendar shows up to 1,000 items of each kind for a month, and says when there are more.
 
 - Published website changes can take up to five minutes to reach visitors if the server's cache isn't cleared. Normally they show at once.
+- The industry playbooks were written by us and not checked by someone from each trade. Their legal reminders are general.
 - Website pictures that are no longer used stay in storage.
 - Support reply targets count every hour, including nights and holidays.
 - A ticket shows its first 500 messages. Staff lists show 100 tickets for each view.

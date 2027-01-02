@@ -54,6 +54,7 @@ erDiagram
 | Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation`, `lead_rules`, `lead_rule_people`, `lead_sources`, `lead_receipts`, `lead_fetches` (ids of Meta leads still to be read; server only) |
 | Website | `site_docs`, `site_doc_versions`, `site_files`, `site_redirects`. No tenant: readable by website staff, and by visitors only through `get_site` and `get_site_doc` |
 | Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |
+| Advice | `playbook_items` (written by staff, no company data) |
 | Tasks | `tasks`, `task_activities`, `task_steps`, `task_files` (private bucket `task-files`) |
 | Notifications | `notifications`, `notification_settings`, `push_devices`, `push_messages`, `ad_looks` |
 | Automation | `automations`, `automation_versions`, `automation_runs`, `webhooks`, `webhook_deliveries`. The signing key in `webhooks` can't be read by signed-in users |

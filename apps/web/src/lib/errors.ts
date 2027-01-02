@@ -42,6 +42,8 @@ const messages: Record<string, string> = {
   MODULE_NOT_RELEASED: "This module hasn’t been released yet.",
   BRAND_NOT_ACTIVE: "That brand is archived. Restore it first, or choose another.",
   INVALID_BRIEF: "Describe the poster in 5 to 600 characters.",
+  PLAYBOOK_REQUIRED: "Give it a title, and write the advice before you show it to companies. The advice can be up to 1,000 characters.",
+  PLAYBOOK_SOURCE: "Typical figures need a source and its date, which can’t be in the future.",
   GUIDANCE_REQUIRED: "Give it a title, and write the text before you publish it. The text can be up to 2,000 characters.",
   INVALID_STRATEGY: "Give the strategy a name of up to 120 characters, and choose a goal.",
   INVALID_STRATEGY_DAYS: "Choose real dates, with the end on or after the start and no more than a year apart.",

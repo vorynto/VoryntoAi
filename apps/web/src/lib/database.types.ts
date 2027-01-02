@@ -2291,6 +2291,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"playbook_items": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"id": string,"is_published": boolean,"kind": string,"sort_order": number,"source": string,"source_date": string | null,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"kind": string,"sort_order"?: number,"source"?: string,"source_date"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"kind"?: string,"sort_order"?: number,"source"?: string,"source_date"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "playbook_items_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"post_plan_items": {
                   Row: {
                     "at": string,"decided_at": string | null,"decided_by": string | null,"error": string | null,"id": string,"message": string,"objective": string,"offer": string,"plan_id": string,"position": number,"post_id": string | null,"status": string,"tenant_id": string,"title": string
@@ -4033,6 +4053,9 @@ isOneToOne: false
 "admin_delete_guidance":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"admin_delete_playbook":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "admin_delete_redirect":
 { Args: { "p_from": string }; Returns: undefined
                            },
@@ -4082,6 +4105,9 @@ isOneToOne: false
                            },
 "admin_save_plan":
 { Args: { "p_entitlements": Json,"p_meta": Json,"p_plan": string,"p_prices": Json }; Returns: string
+                           },
+"admin_save_playbook":
+{ Args: { "p_data": Json,"p_id": string,"p_version": number }; Returns: string
                            },
 "admin_save_redirect":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined

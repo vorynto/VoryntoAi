@@ -164,3 +164,6 @@
 | D160 | Rules match whole words, in any capitals | "Salem" shouldn't match part of another name | Other spellings have to be listed |
 | D161 | Task files pass through our server and are at most 4 MB | Each one is checked before it is kept, and our hosting takes no larger requests | Bigger files belong in the media library |
 | D162 | Only people who can open a task can be mentioned on it | A mention carries the words of the comment | Others need access to the brand first |
+| D163 | Playbooks are general advice and come with every plan | They help a new company start, and cost nothing to show | They can't be sold as an extra |
+| D164 | A playbook shows no figures without a source and a date | Invented benchmarks would mislead | The figures part stays empty until staff add some |
+| D165 | An idea only fills in a form. Nothing is made until the person presses the button | Ideas are not facts about the company | One more step |

@@ -1,5 +1,18 @@
 # Progress
 
+## 2 January 2027: industry playbooks
+
+- **Every company gets advice for its own kind of business,** under Workspace, Industry Playbook. There are sixteen kinds, and ideas that suit everyone. It works without AI and comes with every plan.
+- **Each one holds** reminders to be careful with, what works, typical customers, post ideas, a campaign, a design tip, questions for enquiries, questions customers ask, and a number to watch.
+- **An idea turns into work in one step:** a post, a poster, a task, or an answer in the Knowledge Base. The idea fills in the form, and the company adds its own facts.
+- **Staff change all of it** in Super Admin, Industry Playbooks. Entries can be kept as drafts.
+- **Typical figures need a source and its date,** or they can't be shown. None are included, because we have none we can prove.
+- **AI agents that write for a company are given the “Be careful with” notes** for its kind of business.
+
+**Not built:** example designs inside a playbook, playbooks in Tamil or Hindi, and AI agents reading the whole playbook.
+
+**On the hosted database** since 2 January 2027. All fifty-one migrations match the tested local copy.
+
 ## 2 January 2027: sharing rules, files on tasks and mentions
 
 - **Rules decide who gets a new lead,** under Lead CRM, Setup, Sharing rules. A rule can look at the city, what the person wants, the campaign, where the lead came from and the brand. People on a rule take turns. The first rule that fits is used, and a lead that fits none goes to whoever's turn it is.

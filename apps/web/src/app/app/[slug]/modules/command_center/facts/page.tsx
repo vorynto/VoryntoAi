@@ -3,28 +3,29 @@ import { ActionForm, Submit } from "@/components/form";
 import { Badge, Button, ButtonLink, Empty, Field, PageHeader, Panel, SelectField, TextField } from "@/components/ui";
 import { FACT_KINDS, isStale, type FactKind } from "@/lib/command";
 import { date } from "@/lib/format";
+import { ideaFrom } from "@/lib/playbook";
 import { activeBrands } from "../../../tasks/data";
 import { factsFor } from "./data";
 import { confirmFact, deleteFact, saveFact } from "../actions";
 export const metadata = { title: "Facts" };
 const PAGE = 30;
 type Fact = { id: string; kind: string; title: string; body: string; source: string; brand_id: string | null };
-function FactForm({ slug, brands, fact }: { slug: string; brands: { id: string; name: string }[]; fact?: Fact }) {
+function FactForm({ slug, brands, fact, ask }: { ask?: string; slug: string; brands: { id: string; name: string }[]; fact?: Fact }) {
   const at = (n: string) => `${n}-${fact?.id ?? "new"}`;
   return (
     <ActionForm action={saveFact} className="space-y-4" resetOnOk={!fact}><input type="hidden" name="slug" value={slug} />{fact && <input type="hidden" name="fact" value={fact.id} />}
-      <TextField label="Title" name="title" id={at("title")} required maxLength={160} defaultValue={fact?.title} placeholder="Delivery charges" />
+      <TextField label="Title" name="title" id={at("title")} required maxLength={160} defaultValue={fact?.title ?? ask} placeholder="Delivery charges" />
       <Field label="Details" htmlFor={at("body")}><textarea id={at("body")} name="body" rows={4} required maxLength={2000} defaultValue={fact?.body} className="field" /></Field>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1"><SelectField label="Kind" name="kind" id={at("kind")} defaultValue={fact?.kind ?? "product"} options={Object.entries(FACT_KINDS).map(([value, label]) => ({ value, label }))} /><SelectField label="Brand" name="brand" id={at("brand")} defaultValue={fact?.brand_id ?? ""} placeholder="The whole company" options={brands.map((b) => ({ value: b.id, label: b.name }))} /></div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1"><SelectField label="Kind" name="kind" id={at("kind")} defaultValue={fact?.kind ?? (ask ? "question" : "product")} options={Object.entries(FACT_KINDS).map(([value, label]) => ({ value, label }))} /><SelectField label="Brand" name="brand" id={at("brand")} defaultValue={fact?.brand_id ?? ""} placeholder="The whole company" options={brands.map((b) => ({ value: b.id, label: b.name }))} /></div>
       <TextField label="Where it comes from (optional)" name="source" id={at("source")} maxLength={200} defaultValue={fact?.source} placeholder="Price list, January" /><Submit size={fact ? "sm" : "md"}>{fact ? "Save fact" : "Add fact"}</Submit>
     </ActionForm>
   );
 }
-export default async function Facts({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function Facts({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; page?: string; answer?: string }> }) {
   const { slug } = await params; const { w, base, edit, from } = await factsFor(slug);
   const s = await searchParams; const q = (s.q ?? "").trim().slice(0, 100), page = Math.min(100, Math.max(1, Number(s.page) || 1));
   let find = w.db.from("knowledge_facts").select("id, kind, title, body, source, brand_id, checked_at, brands(name)", { count: "exact" }).eq("tenant_id", w.tenant.id); if (q) find = find.textSearch("words", q, { type: "websearch", config: "english" });
-  const [{ data, count, error }, brands] = await Promise.all([find.order("title").range((page - 1) * PAGE, page * PAGE - 1), activeBrands(w)]); if (error && error.code !== "PGRST103") throw new Error(error.message);
+  const [{ data, count, error }, brands, ask] = await Promise.all([find.order("title").range((page - 1) * PAGE, page * PAGE - 1), activeBrands(w), ideaFrom(w.db, s.answer, ["question"])]); if (error && error.code !== "PGRST103") throw new Error(error.message);
   const link = (n: number) => `${base}?${new URLSearchParams({ ...(q ? { q } : {}), page: String(n) })}`;
   return (
     <><p className="mb-3 text-sm"><Link href={from.href} className="text-link underline">{from.name}</Link></p>
@@ -41,7 +42,7 @@ export default async function Facts({ params, searchParams }: { params: Promise<
             : <Empty title={q ? "Nothing matches" : "No facts yet"}>{q ? <Link href={base} className="text-link underline">Show all</Link> : edit ? "Start with what customers ask most often." : "Someone who can edit brands can add them."}</Empty>}
           {(count ?? 0) > PAGE && <nav aria-label="Pages" className="flex justify-between text-sm">{page > 1 ? <Link href={link(page - 1)} className="text-link underline">Previous</Link> : <span />}{page * PAGE < (count ?? 0) && <Link href={link(page + 1)} className="text-link underline">Next</Link>}</nav>}
         </div>
-        {edit && <Panel title="Add a fact" description="Don’t save passwords, bank details or customers’ personal details."><FactForm slug={slug} brands={brands} /></Panel>}
+        {edit && <div id="add"><Panel title="Add a fact" description="Don’t save passwords, bank details or customers’ personal details."><FactForm key={s.answer ?? ""} slug={slug} brands={brands} ask={ask?.title} /></Panel></div>}
       </div></>
   );
 }

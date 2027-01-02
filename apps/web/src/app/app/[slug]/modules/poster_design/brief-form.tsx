@@ -9,8 +9,8 @@ import { requestPoster, uploadAsset } from "./actions";
 import { OwnSize } from "./own-size";
 export type BriefBrand = { id: string; name: string; hasLogo: boolean; photos: { id: string; name: string }[] };
 const options = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
-export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
-  slug: string; brands: BriefBrand[]; initial?: { design: string; brand: string; name: string; format: string; brief: Brief }; requestKey: string; ai: string; blocked?: string;
+export function BriefForm({ slug, brands, initial, idea, requestKey, ai, blocked }: {
+  slug: string; brands: BriefBrand[]; initial?: { design: string; brand: string; name: string; format: string; brief: Brief }; idea?: { name: string; message: string } | null; requestKey: string; ai: string; blocked?: string;
 }) {
   const b = initial?.brief; const [brandId, setBrand] = useState(initial?.brand ?? brands[0]!.id); const [photo, setPhoto] = useState(b?.photoId ?? ""); const brand = brands.find((x) => x.id === brandId) ?? brands[0]!;
   const [size, setSize] = useState(initial?.format ?? "instagram_square");
@@ -24,7 +24,7 @@ export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
             {initial ? <div><p className="text-sm font-medium">Brand</p><p className="mt-2 text-sm">{brand.name}</p></div> : <SelectField label="Brand" name="brand" value={brandId} onChange={(e) => { setBrand(e.target.value); setPhoto(""); }} options={brands.map((x) => ({ value: x.id, label: x.name }))} />}
             <SelectField label="Purpose" name="objective" defaultValue={b?.objective ?? "offer"} options={options(OBJECTIVES)} />
           </div>
-          <Field label="Describe it" hint="A sentence or two is enough. What are you promoting, and why should people care?" htmlFor="message"><textarea id="message" name="message" rows={3} required minLength={5} maxLength={600} defaultValue={b?.message} aria-describedby="message-hint" className="field" /></Field>
+          <Field label="Describe it" hint="A sentence or two is enough. What are you promoting, and why should people care?" htmlFor="message"><textarea id="message" name="message" rows={3} required minLength={5} maxLength={600} defaultValue={b?.message ?? idea?.message} aria-describedby="message-hint" className="field" /></Field>
           <div className="grid gap-4 sm:grid-cols-3"><SelectField label="Language" name="language" defaultValue={b?.language ?? "en"} options={options(LANGUAGES)} /><SelectField label="Style" name="style" defaultValue={b?.style ?? "bold"} options={options(STYLES)} />
             <Field label="Size" htmlFor="format"><select id="format" name="format" value={size} onChange={(e) => setSize(e.target.value)} className="field">{[...new Set(FORMATS.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{FORMATS.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}</optgroup>)}<optgroup label="Your own size">{initial && !FORMATS.some((f) => f.key === initial.format) && <option value={initial.format}>{format(initial.format)?.name}</option>}<option value="own">Type a size…</option></optgroup></select></Field></div>
           {size === "own" && <OwnSize />}
@@ -44,7 +44,7 @@ export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
         <section className="rounded-xl border bg-surface p-5">
           <h2 className="text-lg">Logo and name</h2>
           <label className="mt-3 flex items-start gap-2.5 text-sm"><input type="checkbox" name="show_logo" defaultChecked={b?.showLogo ?? true} className="mt-0.5 size-4" /><span>Show the brand{brand.hasLogo ? "’s logo" : " name"}{!brand.hasLogo && <span className="block text-muted">There’s no logo for {brand.name} yet. <Link href={`/app/${slug}/brands/${brand.id}`} className="text-link underline">Add one</Link></span>}</span></label>
-          <div className="mt-4"><TextField label="Poster name (optional)" name="name" maxLength={80} defaultValue={initial?.name} hint="Only your team sees this." /></div>
+          <div className="mt-4"><TextField label="Poster name (optional)" name="name" maxLength={80} defaultValue={initial?.name ?? idea?.name} hint="Only your team sees this." /></div>
         </section>
         {blocked && <Notice tone="warn">{blocked}</Notice>}
         <div><Submit size="lg" disabled={Boolean(blocked)} pendingLabel="Starting…">Make three designs</Submit><p className="mt-3 max-w-prose text-sm text-muted">{ai} This uses one poster from your allowance. Editing afterwards is free.</p></div>
