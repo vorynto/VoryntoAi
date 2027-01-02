@@ -23,6 +23,7 @@ const events: Record<string, (d: Data) => Notice> = {
   support_reply: (d) => ({ text: `New reply: ${s(d.subject)}`, detail: "From our support team", path: `support/${s(d.ticket)}` }),
   support_solved: (d) => ({ text: `Solved: ${s(d.subject)}`, detail: "Reply within a week if it isn’t.", path: `support/${s(d.ticket)}` }),
   chat_new: (d) => ({ text: `${d.practice ? "Practice: " : ""}${s(d.customer)} wrote on WhatsApp`, path: `modules/whatsapp/${s(d.chat)}` }),
+  post_failed: (d) => ({ text: `“${s(d.title)}” couldn’t go out on ${s(d.channel)} by itself`, path: `modules/social/${s(d.post)}` }),
   template_approved: (d) => ({ text: `WhatsApp approved “${s(d.title)}”`, path: `modules/whatsapp/templates/${s(d.template)}` }),
   template_rejected: (d) => ({ text: `WhatsApp didn’t approve “${s(d.title)}”`, path: `modules/whatsapp/templates/${s(d.template)}` }),
   template_refused: (d) => ({ text: `“${s(d.title)}” couldn’t be sent for approval`, path: `modules/whatsapp/templates/${s(d.template)}` }),

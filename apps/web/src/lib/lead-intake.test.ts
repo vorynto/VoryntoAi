@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromGoogle, fromSystem } from "./lead-intake";
+import { fromGoogle, fromSystem, newLeads } from "./lead-intake";
 const col = (column_id: string, string_value: string, column_name = "") => ({ column_id, string_value, column_name });
 describe("leads from other systems", () => {
   it("reads a Google lead form, keeping every answer", () => {
@@ -11,4 +11,10 @@ describe("leads from other systems", () => {
     for (const bad of [null, [], "x", 1, {}, { user_column_data: "x" }]) expect(fromGoogle(bad)).toBeNull(); expect(fromGoogle({ google_key: {}, user_column_data: [null, 1, col("EMAIL", "")] })).toMatchObject({ key: "", lead: { name: "" } });
     for (const bad of [null, [], "x"]) expect(fromSystem(bad)).toBeNull(); expect(fromSystem({ name: { a: 1 }, phone: 9840012345, test: "true", id: 7 })).toMatchObject({ external: "7", test: false, consent: "", lead: { name: "", phone: "9840012345" } });
   });
+});
+
+it("reads which Meta leads are new, and nothing else", () => {
+  const body = (field: string, value: object, object = "page") => ({ object, entry: [{ id: "111", time: 1, changes: [{ field, value }] }] });
+  expect(newLeads(body("leadgen", { leadgen_id: "5", page_id: "111", form_id: "9", created_time: 1 }))).toEqual([{ page: "111", lead: "5" }]); expect(newLeads(body("leadgen", { leadgen_id: 5 }))).toEqual([{ page: "111", lead: "5" }]);
+  for (const b of [null, [], {}, body("feed", { leadgen_id: "5" }), body("leadgen", { leadgen_id: "5" }, "user"), body("leadgen", { leadgen_id: "x';" })]) expect(newLeads(b)).toEqual([]);
 });

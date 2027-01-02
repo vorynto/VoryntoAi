@@ -15,7 +15,7 @@
 - **Google sign-in would also pass through supabase.co.** It is off. Turning it on needs a Supabase custom domain first.
 - **No advertising account is connected.** Ads are planned here and run by hand. The Google Ads Editor file has never been imported. Follow [INTEGRATIONS.md](INTEGRATIONS.md#advertising).
 - **A native speaker should check the assistant’s fixed Tamil and Hindi greetings**, and its replies in every language.
-- **Nothing is published automatically.** People post by hand and mark it done. See [social publishing](INTEGRATIONS.md#social-publishing).
+- **Automatic posting has never run with Meta.** Only practice works until our business is approved. LinkedIn, X and WhatsApp status stay manual. See [social publishing](INTEGRATIONS.md#social-publishing).
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
 - **A native speaker should check posters and captions in each Indian language.** Script shaping is tested, wording is not.
 - **Razorpay has never been run against a real account.**
@@ -89,7 +89,8 @@
 - The worker runs on Vercel daemons, which are in public beta. The same image runs on any container host.
 - On Vercel the site and worker share one set of variables, so the site’s server can see AI keys. It never reads them, and browsers never receive them.
 - Numbers written as words ("fifty percent") are not caught by the copy check. Digits in Latin and Indian scripts are.
-- "Posted" means a person said so. Vorynto does not check the social account.
+- "Posted" means a person said so, or Meta accepted the post. Vorynto does not check later whether it is still there.
+- Instagram refuses tall pictures such as stories. Those are posted by hand.
 - Due reminders go out when the scheduler runs, so up to 5 minutes late, and only to whoever set the date.
 - The calendar uses India time for everyone.
 - X captions over 280 characters get a warning but are allowed, because paid X accounts can post longer ones.
@@ -98,6 +99,7 @@
 - The daily AI budget is checked when a job starts, so jobs already running can go slightly over it.
 - PDFs are 300 dpi RGB images. Text in them can't be selected, and a press that needs CMYK must convert them.
 - Exports run inside the web app, two at a time per server. A3 takes 2 to 5 seconds.
+- **Facebook and Instagram lead forms have never been run with Meta.** See the same page.
 - **Google lead forms have never been run with a real Google Ads account.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
 - A page test's visitors are counted once per browser tab, so someone who comes back later counts again. Both versions are counted the same way.
 - Reports by email start when `SMTP_URL` is set. Ones that came due before that go out once, for the latest week or month.

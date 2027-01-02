@@ -44,14 +44,14 @@ erDiagram
 | Command Center | `knowledge_facts`, `commands`, `command_steps`. Plans are made by `command.plan` jobs in `ai_jobs` |
 | Media library | `media_folders`, and the files in `brand_assets` |
 | Videos | `videos` (the scenes), `video_renders` (one row for each finished file). Made by `video.write` and `video.render` jobs in `ai_jobs` |
-| Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries`. `post_plans` and `post_plan_items` hold month plans, made by `post.plan` jobs in `ai_jobs` |
+| Social | `social_channels`, `social_posts`, `social_post_versions`, `social_deliveries` (one row per channel; `state` says where automatic posting stands), `social_accounts` (practice or a real Page; no tokens). `post_plans` and `post_plan_items` hold month plans, made by `post.plan` jobs in `ai_jobs` |
 | AI | `ai_jobs`, `ai_runs`, `ai_providers`, `ai_workers`, `tenant_ai_settings` |
 | Catalogue | `features`, `plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, `addons`, `coupons` |
 | Subscription | `subscriptions`, `subscription_addons`, `subscription_events`, `entitlement_overrides` |
 | Usage | `usage_counters`, `usage_reservations`, `usage_ledger` |
 | Commerce | `orders`, `payments`, `invoices`, `coupon_redemptions`, `billing_webhook_events`, `tenant_provisioning_jobs` |
 | Automatic renewals | `autopay_mandates` (what the customer approved), `autopay_charges`. The gateway's references to a card or UPI can't be read by signed-in users |
-| Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation` |
+| Leads | `leads`, `lead_stages`, `lead_activities`, `lead_forms`, `lead_rotation`, `lead_sources`, `lead_receipts`, `lead_fetches` (ids of Meta leads still to be read; server only) |
 | Website | `site_docs`, `site_doc_versions`, `site_files`, `site_redirects`. No tenant: readable by website staff, and by visitors only through `get_site` and `get_site_doc` |
 | Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |
 | Tasks | `tasks`, `task_activities` |

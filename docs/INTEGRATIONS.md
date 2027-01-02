@@ -7,7 +7,7 @@
 | Sandbox gateway | Sandbox | Nothing |
 | Razorpay | Adapter written, never run against Razorpay | [Steps](BILLING_ARCHITECTURE.md#razorpay-going-live) |
 | Google sign-in | Written, hidden, never run | OAuth client in Supabase Auth, then `NEXT_PUBLIC_GOOGLE_AUTH=true` |
-| Facebook and Instagram publishing | Not built. People post by hand | [Steps](#social-publishing) |
+| Facebook and Instagram publishing | Written from Meta’s documentation, tested against a stand-in, never run with Meta. Practice works | [Steps](#social-publishing) |
 | Meta Ads | Not connected. Plans are run by hand | [Steps](#advertising) |
 | Google Ads | Not connected. Plans are run by hand. The Google Ads Editor file is untested | [Steps](#advertising) |
 | Search Console, Analytics, Business Profile | Planned | OAuth verification |
@@ -23,17 +23,20 @@ Meta, Google Ads and WhatsApp approvals can take weeks. Apply before the code is
 
 ## Social publishing
 
-Nothing below has been tested. Platforms rename permissions, so check their current documentation first.
+**Facebook Pages and Instagram** are built from Meta's documentation and tested against a stand-in. They have never run with Meta. Practice works today without an account.
 
-1. **Apply.**
-   - Meta: verify the business, create an app, and request review for posting to Pages (`pages_manage_posts`) and Instagram professional accounts (`instagram_content_publish` or its current name).
-   - LinkedIn: request access to post for organisations (`w_organization_social`).
-   - X: a developer plan with write access (`tweet.write`). It is charged by X.
-   - WhatsApp status: we know of no official way to publish it. It stays manual.
-2. **Build account connection** with each platform's official sign-in. Store tokens encrypted and readable only by the worker. Never ask for a customer's password.
-3. **Build the publisher** as a new `ai_jobs` kind. It takes posts that are approved and due, sends each pending row in `social_deliveries`, and records the result and link there. Allow a new `method` beside `manual`. A retry must not post twice.
-4. **Keep the rules.** Only the approved version goes out, and a company chooses automatic publishing for each account.
-5. **Test** with a private test account per platform, then update the table above and set `social_accounts` to available.
+1. **Apply.** Verify the business with Meta, create an app, and request review for `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic` and `instagram_content_publish`. For lead forms, also `leads_retrieval`, `pages_manage_metadata` and `pages_manage_ads`. Names change, so check Meta's current list.
+2. **Create a system user** in our Meta business, and a token for it. Set it as `META_TOKEN` for the **worker** and restart it. No customer's token or password is ever asked for.
+3. **The company shares its Page** and its Instagram professional account with our Meta business as a partner. Give the system user access to both.
+4. **Connect it** in Super Admin: open the company, open access to its details, then "Connect a Facebook Page" with the ids from Meta Business settings.
+5. **The company switches it on** under Social media, Automatic posting.
+6. **Check with our own test Page first:**
+   - Words alone, then a picture. Does the caption appear under the picture? Meta's guide doesn't show the name of that field. We send `message`.
+   - Instagram with a square poster. Does the link open the post?
+   - Take the Page's access away. The post should say that it is no longer shared.
+7. Then change both entries to `works` in `apps/web/src/lib/content/integrations.ts`, update the table above, and decide about `social_accounts` in the plans.
+
+**LinkedIn and X** are not built. LinkedIn needs access to post for organisations (`w_organization_social`), X a paid developer plan (`tweet.write`). They would be new channels beside the two in `apps/worker/src/meta.ts`. **WhatsApp status** has no official way that we know of.
 
 ## Marketing email
 
@@ -64,9 +67,17 @@ Working now: enquiry forms, CSV import, adding by hand, and any website or syste
 4. Fill in the form once from a phone. A lead should appear within a minute, with every answer.
 5. Then change “Google lead forms” to `works` in `apps/web/src/lib/content/integrations.ts`.
 
-**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp). Meta leads should then go through `receive_lead`, like the others.
+**Facebook and Instagram lead forms** are built and have never run with Meta. To check, after [connecting a Page](#social-publishing):
 
-Until then, Zapier or Make can send Meta leads to a connection, or use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
+1. Set `META_APP_SECRET` and `META_VERIFY_TOKEN` (any long random text) for the **site**, and deploy.
+2. In the Meta app, add the address `https://ai.vorynto.com/api/meta` for Pages, with the same verify token, and subscribe to `leadgen`.
+3. Subscribe the Page to the app (`POST /{page}/subscribed_apps` with `leadgen`). Meta's guide didn't list that value when this was written.
+4. Under Leads, Connections, add "Facebook and Instagram lead forms" for the brand.
+5. Send a lead from Meta's Lead Ads Testing Tool. It should appear within a minute, with every answer.
+
+**WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp).
+
+Until a Page is connected, Zapier or Make can send Meta leads to a connection, or use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
 
 ## Advertising
 

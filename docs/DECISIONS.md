@@ -135,3 +135,6 @@
 | D131 | WhatsApp templates go to one person at a time, with their agreement, and once in 24 hours | WhatsApp's rules and ours forbid unasked bulk messages | No campaigns on WhatsApp. An automation step can come later, under the same rules |
 | D132 | A template's words are fixed once it is sent for approval. Changing them means making a copy | What was approved is always what goes out | Meta would allow some edits, and we don't offer them |
 | D133 | Practising on a real lead uses a separate chat that isn't linked to the lead | Practising STOP must not change what the real person agreed to | The practice chat isn't shown on the lead |
+| D134 | Companies share their Page with our Meta business. We keep no customer tokens | Nothing to steal or renew for each company, and only the worker holds one key | Our staff connect each Page. Customers can't do it alone yet |
+| D135 | When a Facebook post may have gone out, it is never sent again by itself | Posting twice looks worse than asking someone to look | A person has to check now and then |
+| D136 | Posts dated before an account was switched on, or over six hours late, stay with people | Switching it on must not release a backlog, and a stale offer can do harm | A long stop of the worker means posting by hand |

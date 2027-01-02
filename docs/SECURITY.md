@@ -45,6 +45,7 @@ Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitati
 - AI keys live in the worker's environment, never in the database or the web app.
 - Platform staff are appointed with `pnpm admin:grant`, which needs direct database access.
 - `WHATSAPP_TOKEN` is used only by the worker. It covers numbers in Vorynto’s own account.
+- `META_TOKEN` is used only by the worker. It reaches every Page shared with our Meta business, so each post and lead is tied to the Page staff connected for that company. Page keys stay in memory for ten minutes.
 - `MARKETING_SMTP_URL` is used only by the worker.
 - Advertising, telephony and customers’ own WhatsApp tokens must be encrypted in their own server-only table when those modules arrive.
 

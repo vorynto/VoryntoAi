@@ -25,6 +25,11 @@ export function fromSystem(body: unknown): Inbound | null {
   const b = obj(body); if (!b) return null; const f = (k: string, max: number) => text(b[k], max);
   return { external: f("id", 200), from: f("source", 20), test: b.test === true, message: f("message", 2000), consent: f("consent", 500), lead: { name: f("name", 120), phone: f("phone", 30), email: f("email", 254), city: f("city", 120), interest: f("interest", 200), campaign: f("campaign", 120) } };
 }
+/** Which leads Meta says are new. It sends only their ids. */
+export function newLeads(body: unknown): { page: string; lead: string }[] {
+  const b = obj(body), list = (v: unknown) => (Array.isArray(v) ? v.map(obj).filter((x) => x !== null) : []); if (b?.object !== "page") return [];
+  return list(b.entry).flatMap((e) => list(e.changes).filter((c) => c.field === "leadgen").map((c) => obj(c.value)).filter((v) => v !== null).map((v) => ({ page: text(v.page_id, 30) || text(e.id, 30), lead: text(v.leadgen_id, 40) }))).filter((l) => /^\d+$/.test(l.page) && /^\d+$/.test(l.lead));
+}
 /** What the sender is told. Only "limit" asks them to try again later. */
 export const ANSWERS: Record<string, [status: number, message: string]> = {
   ok: [200, ""], same: [200, ""], test: [200, ""], unknown: [401, "The address or key is wrong."], closed: [403, "This connection is closed."],

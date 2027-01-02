@@ -1,5 +1,19 @@
 # Progress
 
+## 2 January 2027: automatic posting and Facebook lead forms
+
+- **Automatic posting:** approved posts with a date can go out by themselves on Facebook and Instagram. Our staff connect the Page, and the company switches it on. Only the approved version goes out.
+- **Never twice:** if we can't tell whether a post went out, a person is asked to look. Failures say why, and the person can try again or post by hand.
+- **Practice:** works today without any account. It publishes nothing and never marks a post as posted.
+- **Facebook and Instagram lead forms:** leads arrive by themselves once a Page is connected.
+- **Fixed:** sending a post for approval right after saving no longer says that someone else changed it.
+
+**Not verified:** a real Page, Instagram account or lead form. See [INTEGRATIONS.md](INTEGRATIONS.md#social-publishing).
+
+**On the hosted database** since 2 January 2027. All forty-four migrations match the tested local copy.
+
+**Next:** white labelling.
+
 ## 2 January 2027: WhatsApp templates
 
 - **Templates:** messages WhatsApp approves in advance. A company writes one with blanks, sends it for approval, and then uses it from a chat or a lead.
@@ -7,8 +21,6 @@
 - **Practice:** everything can be tried without a WhatsApp account. Practising never changes a real lead.
 
 **Not verified:** approval and sending with a real WhatsApp account. See [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
-
-**Next:** scheduled social publishing and Meta lead forms with practice versions, then white labelling.
 
 ## 2 January 2027: reported pages, a check on public forms, website errors
 

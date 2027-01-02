@@ -23,10 +23,14 @@ const schema = z
     EMAIL_EVENTS_TOPIC: z.string().regex(/^arn:aws:sns:[a-z0-9-]+:\d{12}:[\w-]+$/).optional(),
     WHATSAPP_APP_SECRET: z.string().min(16).optional(),
     WHATSAPP_VERIFY_TOKEN: z.string().min(16).optional(),
+    // The same for Facebook Pages, whose forms send leads.
+    META_APP_SECRET: z.string().min(16).optional(),
+    META_VERIFY_TOKEN: z.string().min(16).optional(),
   })
   .superRefine((e, ctx) => {
     if (!e.SMTP_URL !== !e.EMAIL_FROM) ctx.addIssue("Set SMTP_URL and EMAIL_FROM together");
     if (!e.WHATSAPP_APP_SECRET !== !e.WHATSAPP_VERIFY_TOKEN) ctx.addIssue("Set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN together");
+    if (!e.META_APP_SECRET !== !e.META_VERIFY_TOKEN) ctx.addIssue("Set META_APP_SECRET and META_VERIFY_TOKEN together");
     if (e.APP_ENV === "production" && !e.SMTP_URL) ctx.addIssue("SMTP_URL and EMAIL_FROM are required when APP_ENV=production");
     if (e.PAYMENT_PROVIDER === "sandbox") {
       if (e.APP_ENV === "production") ctx.addIssue("PAYMENT_PROVIDER=sandbox is not allowed when APP_ENV=production");

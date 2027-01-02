@@ -73,7 +73,7 @@ export async function saveForm(_: ActionState, d: FormData): Promise<ActionState
 /* Connections that bring leads in. A key is shown once, straight after it is made. */
 export async function saveSource(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const source = id(d, "source"); const { data, error } = await w.db.rpc("save_lead_source", { p_tenant: w.tenant.id, p_source: source as string, p_brand: id(d, "brand") as string, p_kind: str(d, "kind"), p_name: str(d, "name"), p_assign_to: id(d, "assigned_to") as string, p_open: d.get("open") === "on" });
-  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: source ? "Saved." : `Added. Copy the key now, it isn’t shown again: ${(data as { key: string }).key}` };
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); const key = (data as { key: string | null }).key; return { ok: source ? "Saved." : !key ? "Added. New leads arrive by themselves." : `Added. Copy the key now, it isn’t shown again: ${key}` };
 }
 export async function newSourceKey(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { data, error } = await w.db.rpc("new_lead_source_key", { p_source: id(d, "source") as string }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: `New key, shown only now: ${data}` };

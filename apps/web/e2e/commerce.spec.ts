@@ -158,7 +158,7 @@ test("Super Admin publishes a plan, creates a company, and suspends another", as
   await expect(page.getByText("Kaveri Coffee")).toHaveCount(0); // private until support access is opened
   await page.getByLabel("Reason").nth(1).fill("Ticket 42: checking brand setup");
   await page.getByRole("button", { name: "Open for 60 minutes" }).click();
-  await expect(page.getByText("Kaveri Coffee")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Kaveri Coffee" })).toBeVisible();
   await page.getByRole("button", { name: "End access now" }).click();
   await expect(page.getByText("Kaveri Coffee")).toHaveCount(0);
   await page.locator("#reason-suspended").fill("Payment dispute");

@@ -39,6 +39,10 @@ export async function connectWhatsApp(_: ActionState, data: FormData): Promise<A
   const { db } = await getStaff(); const { error } = await db.rpc("admin_connect_whatsapp", { p_tenant: str(data, "tenant"), p_brand: str(data, "brand"), p_name: str(data, "name"), p_phone: str(data, "phone"), p_phone_number_id: str(data, "phone_number_id"), p_waba_id: str(data, "waba_id") });
   return error ? { error: errorMessage(error) } : done("/admin", "Connected. The company can now choose who answers.");
 }
+export async function connectPage(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_connect_page", { p_tenant: str(data, "tenant"), p_brand: str(data, "brand"), p_name: str(data, "name"), p_page_id: str(data, "page_id"), p_instagram_id: str(data, "instagram_id") });
+  return error ? { error: errorMessage(error) } : done("/admin", "Connected. The company can now switch automatic posting on.");
+}
 export async function assignSubscription(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const s = subscriptionInput(data); if ("error" in s) return s;
   const { error } = await db.rpc("admin_assign_subscription", { p_tenant: str(data, "tenant"), p_plan_version: s.value.version, p_interval: s.value.interval, p_mode: s.value.mode, p_amount: s.value.amount as number, p_ends_at: s.value.end, p_note: str(data, "note") });

@@ -53,3 +53,8 @@ export async function archivePost(_: ActionState, data: FormData): Promise<Actio
   const w = await ws(data); const { error } = await w.db.rpc("archive_post", { p_post: str(data, "post") });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/social`);
 }
+/* ---- automatic posting ---- */
+export async function startPractice(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("start_social_practice", { p_tenant: w.tenant.id, p_brand: str(data, "brand") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Practice is on." }; }
+export async function setAccount(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const on = str(data, "on") === "yes"; const { error } = await w.db.rpc("set_social_account", { p_account: str(data, "account"), p_on: on }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: on ? "Switched on." : "Switched off." }; }
+export async function removeAccount(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("remove_social_account", { p_account: str(data, "account") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined; }
+export async function sendNow(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("send_post_now", { p_post: str(data, "post"), p_channel: str(data, "channel") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined; }

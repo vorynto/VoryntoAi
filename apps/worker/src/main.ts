@@ -17,6 +17,7 @@ import { planCommand, type CommandJob } from "./command.ts";
 import { writeEmail, type EmailJob } from "./email.ts";
 import { mailer, type Mail } from "./mail.ts";
 import { fetcher, poster } from "./net.ts";
+import { caller, pageKeys, publish, readLead, type LeadWork, type PostOut } from "./meta.ts";
 import { planMonth, type MonthJob } from "./month.ts";
 import { writePost, type PostJob } from "./post.ts";
 import { makePoster, type PosterJob } from "./poster.ts";
@@ -158,6 +159,29 @@ async function sender(token: string) {
     } catch (e) { log("whatsapp.queue_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
   }
 }
+/** Publishes approved posts that are due, and reads new leads, on Pages shared with our Meta business. Runs only where Meta's token is set. */
+function metaWork(token: string) {
+  const call = caller(process.env.META_API_URL), keys = pageKeys(call, token), files = db.storage.from("brand-assets");
+  const share = async (path: string, file: Buffer) => { const up = await files.upload(path, file, { contentType: "image/jpeg", upsert: true }); if (up.error) throw new Error(up.error.message); const { data, error } = await files.createSignedUrl(path, 3600); if (error || !data) throw new Error("asset_unavailable"); return data.signedUrl; };
+  const posts = async () => {
+    while (!stopping) {
+      try {
+        const p = await rpc<PostOut | null>("claim_social_post", {}); if (!p) { await sleep(5000); continue; } const lock = { p_delivery: p.id, p_token: p.token };
+        const r = await publish(p, { call, keys, load, share, unshare: async (path) => { await files.remove([path]); }, note: (c) => rpc<boolean>("note_post_container", { ...lock, p_container: c }) });
+        await rpc("finish_social_post", { ...lock, p_outcome: r.outcome, p_url: r.url, p_error: r.error }); log("social.post", { delivery: p.id, channel: p.channel, outcome: r.outcome, detail: r.error });
+      } catch (e) { log("social.error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+    }
+  };
+  const leads = async () => {
+    while (!stopping) {
+      try {
+        const w = await rpc<LeadWork | null>("claim_meta_lead", {}); if (!w) { await sleep(5000); continue; }
+        const r = await readLead(w, { call, keys }), kept = await rpc<string>("finish_meta_lead", { p_source: w.source, p_external: w.lead, p_token: w.token, p_outcome: r.outcome, p_lead: r.lead, p_message: r.message, p_error: r.error }); log("meta.lead", { source: w.source, outcome: kept, detail: r.error });
+      } catch (e) { log("meta.lead_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+    }
+  };
+  return [posts(), leads()];
+}
 const mail = process.env.MARKETING_SMTP_URL && process.env.MARKETING_EMAIL_FROM ? mailer(process.env.MARKETING_SMTP_URL, process.env.MARKETING_EMAIL_FROM, need("NEXT_PUBLIC_SITE_URL").replace(/\/$/, "")) : null;
 /** Sends marketing emails one at a time, no faster than the service allows. */
 async function mailSender(send: NonNullable<typeof mail>) {
@@ -192,5 +216,5 @@ if (process.env.WORKER_RUNS_SCHEDULE === "true") {
   void tick(); schedule = setInterval(tick, 300_000);
 }
 log("worker.started", { slots, providers: [...providers.keys()] });
-await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN), templates(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : []), ...Array.from({ length: 3 }, hookSender)]);
+await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN), templates(process.env.WHATSAPP_TOKEN)] : []), ...(process.env.META_TOKEN ? metaWork(process.env.META_TOKEN) : []), ...(mail ? [mailSender(mail)] : []), ...Array.from({ length: 3 }, hookSender)]);
 clearInterval(timer); clearInterval(schedule); log("worker.stopped");
