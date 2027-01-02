@@ -159,6 +159,13 @@ export async function saveProvider(_: ActionState, data: FormData): Promise<Acti
   const { error } = await db.rpc("admin_save_ai_provider", { p_key: key, p_enabled: data.get("enabled") === "on", p_model: str(data, "model"), p_priority: priority, p_input_price_micros: input, p_output_price_micros: output, p_daily_budget_micros: budget as number });
   return error ? { error: errorMessage(error) } : done("/admin/ai", "Saved. It applies to the next poster.");
 }
+export async function reviewPage(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const what = str(data, "do"), { error } = await db.rpc("review_landing_page", { p_page: str(data, "page"), p_do: what, p_note: str(data, "note") }); if (error) return { error: errorMessage(error) };
+  after(() => dispatchEmails()); return done("/admin/pages", what === "take_down" ? "Taken down. We told the company why." : what === "allow" ? "They can publish it again." : "Closed. The page stays online.");
+}
+export async function fixError(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_fix_site_error", { p_fingerprint: str(data, "error") }); return error ? { error: errorMessage(error) } : done("/admin/system", "Removed from the list.");
+}
 export async function setAgent(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const on = str(data, "on") === "1", { error } = await db.rpc("admin_set_agent", { p_key: str(data, "key"), p_enabled: on });
   return error ? { error: errorMessage(error) } : done("/admin/agents", on ? "On." : "Off. Work already started will finish.");

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/form";
+import { HumanCheck } from "@/components/human-check";
 import { TextField } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
 import { safeNext } from "@/lib/format";
@@ -21,6 +22,7 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
         <TextField label="Mobile number (optional)" name="phone" type="tel" autoComplete="tel" maxLength={20} />
         <TextField label="Password" name="password" type="password" autoComplete="new-password" required minLength={10} hint="At least 10 characters, with a letter and a number." />
         <label className="flex gap-3 text-sm"><input type="checkbox" name="terms" required className="mt-0.5 size-4 accent-brand" /><span>I accept the <Link href="/terms-and-conditions" target="_blank" className="text-link underline">Terms</Link> and <Link href="/privacy-policy" target="_blank" className="text-link underline">Privacy Policy</Link></span></label>
+        <HumanCheck />
         <Submit className="w-full" pendingLabel="Creating account…">Create account</Submit>
       </ActionForm>
       <p className="mt-6 border-t pt-5 text-sm text-muted">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-link">Log in</Link></p>

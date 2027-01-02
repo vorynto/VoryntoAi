@@ -7,6 +7,7 @@ import { getLegalVersion } from "@/lib/site";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { readEmailLink, safeNext } from "@/lib/format";
+import { isHuman, NOT_HUMAN } from "@/lib/human";
 import { clientInfo, withinRate } from "@/lib/request";
 import { stepPending } from "@/lib/second-step";
 import { serviceClient, userClient } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ const link = (path: string, next: string) => `${env().NEXT_PUBLIC_SITE_URL}${pat
 export async function signUp(_: ActionState, data: FormData): Promise<ActionState> {
   const r = z.object({ full_name: z.string().trim().min(2, "Enter your full name.").max(120), email, phone: z.string().trim().regex(/^(\+?[0-9 ()-]{6,20})?$/, "Enter a valid phone number."), password, terms: z.literal("on", "Accept the terms to continue.") }).safeParse(Object.fromEntries(data));
   if (!r.success) return { error: r.error.issues[0]!.message };
-  if (!(await withinRate("signup", 10, 3600))) return slow;
+  if (!(await withinRate("signup", 10, 3600))) return slow; if (!(await isHuman(data))) return NOT_HUMAN;
   const next = safeNext(data.get("next"));
   const db = await userClient();
   const { data: res, error } = await db.auth.signUp({ email: r.data.email, password: r.data.password, options: { data: { full_name: r.data.full_name, phone: r.data.phone }, emailRedirectTo: link("/auth/confirm", next) } });

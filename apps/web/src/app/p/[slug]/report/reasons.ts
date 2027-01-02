@@ -1,0 +1,1 @@
+export const REASONS: Record<string, string> = { scam: "It’s a scam or asks for money unfairly", pretends: "It pretends to be another person or business", harmful: "It’s dangerous, hateful or illegal", private: "It shows someone’s private information", copyright: "It uses my pictures or words without permission", other: "Something else" };

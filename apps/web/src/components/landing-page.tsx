@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { buttonHref, fullNumber, inkOn, pageColor, type PageContent, type Section } from "@/lib/landing";
 import { cx } from "./ui";
 /** The page a visitor sees. The editor's preview draws the same thing, so its layout follows its own width, not the window's. */
-export function LandingPage({ content, brand, picture, form }: { content: PageContent; brand: { name: string; company: string; color: string | null; logo: string | null }; picture: (id: string, width: number) => string; form: ReactNode }) {
+export function LandingPage({ content, brand, picture, form, report }: { content: PageContent; brand: { name: string; company: string; color: string | null; logo: string | null }; picture: (id: string, width: number) => string; form: ReactNode; /** Where visitors report it. Left out in the editor. */ report?: string }) {
   const color = pageColor(content.color, brand.color); const ink = inkOn(color);
   const button = (s: Section, inverse?: boolean) => { const href = buttonHref(s); return s.button && href && <a href={href} data-track={s.action === "form" ? undefined : ""} {...(s.action === "link" || s.action === "whatsapp" ? { target: "_blank", rel: "noreferrer noopener" } : {})} className={cx("inline-flex max-w-full items-center justify-center rounded-lg px-6 py-3.5 text-center font-semibold break-words hover:opacity-90", !inverse && "bg-action text-on-action")} style={inverse ? { background: ink, color: ink === "#ffffff" ? "#16191d" : "#ffffff" } : undefined}>{s.button}</a>; };
   const words = (t: string, c = "") => t && <p className={cx("max-w-[65ch] break-words whitespace-pre-line", c)}>{t}</p>;
@@ -30,7 +30,7 @@ export function LandingPage({ content, brand, picture, form }: { content: PageCo
     <div className="customer-page @container min-h-full" style={{ "--brand": color, "--action": color, "--on-action": ink } as CSSProperties}>
       <header className={cx(wrap, "flex items-center justify-between gap-4 py-4")}>{brand.logo ? <img src={picture(brand.logo, 480)} alt={brand.name} className="max-h-12 max-w-[60%] object-contain" /> : <span className="text-lg font-bold break-words">{brand.name}</span>}{content.phone && <a href={`tel:+${fullNumber(content.phone)}`} data-track="" className="font-semibold whitespace-nowrap">{content.phone}</a>}</header>
       <main>{content.sections.map((s, i) => <section key={i}>{draw(s, i)}</section>)}</main>
-      <footer className="border-t"><div className={cx(wrap, "py-8 text-sm break-words text-muted")}>{brand.name}{brand.company !== brand.name && `, ${brand.company}`}</div></footer>
+      <footer className="border-t"><div className={cx(wrap, "py-8 text-sm break-words text-muted")}>{brand.name}{brand.company !== brand.name && `, ${brand.company}`}{report && <a href={report} rel="nofollow" className="mt-2 block w-fit underline">Report this page</a>}</div></footer>
       {content.whatsapp && <div className="pointer-events-none sticky bottom-0 flex justify-end p-4"><a href={`https://wa.me/${fullNumber(content.whatsapp)}`} target="_blank" rel="noreferrer noopener" data-track="" className="pointer-events-auto rounded-full bg-[#0b6b3a] px-5 py-3 font-semibold text-white shadow-lg">Chat on WhatsApp</a></div>}
     </div>
   );

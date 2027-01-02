@@ -19,7 +19,7 @@ export default async function PublicLandingPage({ params, searchParams }: P) {
   if (!p.live) return <main className="grid min-h-dvh place-items-center p-6 text-center"><div><h1 className="text-3xl">This page isn’t available right now</h1><p className="mt-2 text-muted">Please contact the business directly.</p></div></main>;
   const q = await searchParams; const utm = Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].flatMap((k) => { const v = q[k]; return typeof v === "string" && v ? [[k, v.slice(0, 120)]] : []; })); const f = p.form;
   return (
-    <div className="grid min-h-dvh"><LandingPage content={p.content} brand={{ name: p.brand, company: p.company, color: p.color, logo: p.logo }} picture={photo(slug)}
+    <div className="grid min-h-dvh"><LandingPage content={p.content} brand={{ name: p.brand, company: p.company, color: p.color, logo: p.logo }} picture={photo(slug)} report={`/p/${slug}/report`}
       form={f?.open ? <Enquiry token={f.token} page={slug} variant={p.variant} options={f.options} consent={consentText(f)} utm={utm} /> : <Notice title="This form is closed">It isn’t taking enquiries at the moment. Please contact {p.brand} directly.</Notice>} /><Track slug={slug} test={p.variant && p.test?.id} variant={p.variant} /></div>
   );
 }

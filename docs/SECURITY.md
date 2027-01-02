@@ -54,7 +54,7 @@ Codes come from an authenticator app, through Supabase Auth. `public.second_step
 
 ## Known gaps
 
-No CAPTCHA, and the content policy still allows inline scripts. No outside penetration test has been done. Details in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+No full CAPTCHA (public forms use a signed browser puzzle that works once), and the content policy still allows inline scripts. No outside penetration test has been done. Details in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Company permission matrix
 

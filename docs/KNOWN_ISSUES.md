@@ -24,9 +24,9 @@
 - **Legal pages are drafts**, and GST treatment needs an accountant.
 - **Prices in `seed.sql` are examples.**
 - **Super Admin accounts should turn on the second sign-in step before launch,** then require it in Settings. Someone who loses both their phone and recovery codes can only be helped from the Supabase dashboard. There is one app for each person, and no text-message codes.
-- **No CAPTCHA** on sign-up, contact, trial or enquiry forms. Forms have a hidden trap field and hourly limits, but a determined sender could use up a company’s monthly leads.
+- **Public forms have our own check, not a full CAPTCHA.** The browser solves a small puzzle before the form is sent, so sending thousands is slow and costly. It doesn't prove a person is there. The sign-up address of Supabase itself can still be called directly, because its key is public: turn on CAPTCHA protection in Supabase before launch. The forms now need JavaScript.
 
-- **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.
+- **Landing pages are public pages on our own domain.** Nobody reviews them before they go live. Visitors can report one, and staff can take it down in Super Admin, Reported Pages. Someone has to look at the reports.
 
 ## Accepted for now
 
@@ -116,3 +116,4 @@
 - One worker sends marketing emails one after another for all companies. At 5 a second, 50,000 emails take about 3 hours.
 - A series of follow-up emails doesn't stop when a lead replies. Staff have to record the contact, and the series needs the step “Only carry on if nobody has contacted them”.
 - Leads passed to another system can arrive twice or out of order. A system that is down for more than about nine hours misses them, and there is no “send again” button.
+- Website errors are listed in System Health, without an alert. An error that happens because the database is down can't be kept.

@@ -30,9 +30,9 @@
 **Before launch**
 1. Razorpay in test mode, then live
 2. Two-factor for staff, then for everyone (done)
-3. CAPTCHA
+3. CAPTCHA (our own check on public forms is done; also turn it on in Supabase)
 4. Refunds and credit notes (done, in practice mode)
-5. Error tracking and uptime alerts
+5. Error tracking (done) and uptime alerts
 
 **Start now, because approval takes weeks**
 1. Meta business verification and app review, for publishing and ads

@@ -34,6 +34,8 @@ const events: Record<string, (d: Data) => Notice> = {
   autopay_failed: (d) => ({ text: "The automatic renewal payment didn’t go through", detail: d.again ? "We’ll try again in a day or so. You can also pay now." : "We won’t try again. Please pay it yourself.", path: "billing" }),
   autopay_limit: () => ({ text: "Please renew your subscription yourself this time", detail: "It’s above the limit you approved for automatic charges.", path: "billing" }),
   autopay_stopped: () => ({ text: "Automatic renewal is off", path: "billing" }),
+  page_taken_down: (d) => ({ text: `We took a landing page down: ${s(d.title)}`, detail: s(d.note), path: `modules/landing_pages/${s(d.page)}` }),
+  page_allowed: (d) => ({ text: `You can publish this page again: ${s(d.title)}`, path: `modules/landing_pages/${s(d.page)}` }),
   subscription_suspended: () => ({ text: "This workspace is now read-only", detail: "Renew to start working again.", path: "billing" }),
   trial_ending: (d) => ({ text: `Your trial ends on ${date(s(d.ends_at))}`, path: "billing" }),
   trial_expired: () => ({ text: "Your trial has ended", path: "billing" }),

@@ -1279,14 +1279,14 @@ isOneToOne: false
                   ]
                 },"landing_pages": {
                   Row: {
-                    "asset_ids": (string)[],"brand_id": string,"created_at": string,"created_by": string | null,"draft": NonNullable<Json>,"id": string,"name": string,"published_at": string | null,"published_draft": number | null,"published_version_id": string | null,"slug": string,"tenant_id": string,"updated_at": string,"version": number
+                    "asset_ids": (string)[],"blocked_at": string | null,"blocked_note": string | null,"brand_id": string,"created_at": string,"created_by": string | null,"draft": NonNullable<Json>,"id": string,"name": string,"published_at": string | null,"published_draft": number | null,"published_version_id": string | null,"slug": string,"tenant_id": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "asset_ids"?: (string)[],"brand_id": string,"created_at"?: string,"created_by"?: string | null,"draft": NonNullable<Json>,"id"?: string,"name": string,"published_at"?: string | null,"published_draft"?: number | null,"published_version_id"?: string | null,"slug": string,"tenant_id": string,"updated_at"?: string,"version"?: number
+                    "asset_ids"?: (string)[],"blocked_at"?: string | null,"blocked_note"?: string | null,"brand_id": string,"created_at"?: string,"created_by"?: string | null,"draft": NonNullable<Json>,"id"?: string,"name": string,"published_at"?: string | null,"published_draft"?: number | null,"published_version_id"?: string | null,"slug": string,"tenant_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "asset_ids"?: (string)[],"brand_id"?: string,"created_at"?: string,"created_by"?: string | null,"draft"?: NonNullable<Json>,"id"?: string,"name"?: string,"published_at"?: string | null,"published_draft"?: number | null,"published_version_id"?: string | null,"slug"?: string,"tenant_id"?: string,"updated_at"?: string,"version"?: number
+                    "asset_ids"?: (string)[],"blocked_at"?: string | null,"blocked_note"?: string | null,"brand_id"?: string,"created_at"?: string,"created_by"?: string | null,"draft"?: NonNullable<Json>,"id"?: string,"name"?: string,"published_at"?: string | null,"published_draft"?: number | null,"published_version_id"?: string | null,"slug"?: string,"tenant_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -1737,6 +1737,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"page_reports": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"details": string,"email": string | null,"id": string,"note": string | null,"page_id": string,"reason": string,"status": string,"tenant_id": string,"version_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"details": string,"email"?: string | null,"id"?: string,"note"?: string | null,"page_id": string,"reason": string,"status"?: string,"tenant_id": string,"version_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"details"?: string,"email"?: string | null,"id"?: string,"note"?: string | null,"page_id"?: string,"reason"?: string,"status"?: string,"tenant_id"?: string,"version_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_reports_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_reports_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_reports_tenant_id_page_id_fkey"
+      columns: ["tenant_id","page_id"]
+isOneToOne: false
+      referencedRelation: "landing_pages"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"payments": {
@@ -3483,6 +3515,9 @@ isOneToOne: false
 "admin_end_support_access":
 { Args: { "p_tenant": string }; Returns: undefined
                            },
+"admin_fix_site_error":
+{ Args: { "p_fingerprint": string }; Returns: undefined
+                           },
 "admin_grant_support_access":
 { Args: { "p_minutes"?: number,"p_reason": string,"p_tenant": string }; Returns: string
                            },
@@ -3538,6 +3573,9 @@ isOneToOne: false
                            },
 "admin_set_release_status":
 { Args: { "p_feature": string,"p_status": string }; Returns: undefined
+                           },
+"admin_site_errors":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_support_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -4000,6 +4038,9 @@ isOneToOne: false
 "open_ticket":
 { Args: { "p_body": string,"p_category": string,"p_priority": string,"p_subject": string,"p_tenant": string }; Returns: Json
                            },
+"page_report_queue":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -4048,6 +4089,9 @@ isOneToOne: false
 "record_refund":
 { Args: { "p_amount": number,"p_currency": string,"p_failure"?: string,"p_provider": string,"p_provider_payment_id": string,"p_provider_refund_id": string,"p_refund": string,"p_status": string }; Returns: string
                            },
+"record_site_error":
+{ Args: { "p_digest": string,"p_message": string,"p_path": string,"p_place": string,"p_release": string }; Returns: undefined
+                           },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
                            },
@@ -4056,6 +4100,9 @@ isOneToOne: false
                            },
 "reply_to_ticket":
 { Args: { "p_body": string,"p_ticket": string }; Returns: string
+                           },
+"report_landing_page":
+{ Args: { "p_details": string,"p_email": string,"p_reason": string,"p_slug": string }; Returns: boolean
                            },
 "request_command":
 { Args: { "p_brand": string,"p_idempotency_key": string,"p_request": string,"p_tenant": string }; Returns: string
@@ -4086,6 +4133,9 @@ isOneToOne: false
                            },
 "restore_landing_page":
 { Args: { "p_from": string,"p_page": string }; Returns: undefined
+                           },
+"review_landing_page":
+{ Args: { "p_do": string,"p_note": string,"p_page": string }; Returns: undefined
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined

@@ -216,6 +216,8 @@ const messages: Record<string, string> = {
   TOO_MANY_REPORT_MAILS: "You have 20 reports by email. Delete one first.",
   SOURCE_NAME_REQUIRED: "Give the connection a name of up to 80 characters.",
   TOO_MANY_SOURCES: "You have 30 connections. Delete one first.",
+  PAGE_TAKEN_DOWN: "Our team took this page down. Write to support once it is put right.",
+  REPORT_DETAILS: "Tell us a little more, so our team knows what to look for.",
   PAGE_TEST_RUNNING: "Two versions of this page are being tested. End the test before you publish.",
   PAGE_NOT_LIVE: "Publish the page first. Then change it and test the changes.",
   PAGE_TEST_SAME: "The draft is the same as the live page. Change something and save it first.",

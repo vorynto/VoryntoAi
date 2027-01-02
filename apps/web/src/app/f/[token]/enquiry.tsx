@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ActionForm, Submit } from "@/components/form";
+import { HumanCheck } from "@/components/human-check";
 import { Field, SelectField, TextField } from "@/components/ui";
 import { sendEnquiry } from "./action";
 export function Enquiry({ token, page, variant, options, consent, utm }: { token: string; page?: string; variant?: string; options: string[]; consent: string; utm: Record<string, string> }) {
@@ -12,7 +13,7 @@ export function Enquiry({ token, page, variant, options, consent, utm }: { token
       <TextField label="Your name" name="name" required maxLength={120} autoComplete="name" /><TextField label="Phone" name="phone" type="tel" required maxLength={30} autoComplete="tel" /><TextField label="Email (optional)" name="email" type="email" maxLength={254} autoComplete="email" /><TextField label="City (optional)" name="city" maxLength={120} autoComplete="address-level2" />
       {options.length ? <SelectField label="What are you interested in?" name="interest" placeholder="Choose one" options={options} /> : <TextField label="What are you interested in? (optional)" name="interest" maxLength={200} />}
       <Field label="Message (optional)" htmlFor="message"><textarea id="message" name="message" rows={3} maxLength={2000} className="field" /></Field>
-      <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0" />{consent}</label><Submit size="lg" className="w-full" pendingLabel="Sending…">Send enquiry</Submit>
+      <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0" />{consent}</label><HumanCheck /><Submit size="lg" className="w-full" pendingLabel="Sending…">Send enquiry</Submit>
     </ActionForm>
   );
 }

@@ -1,5 +1,15 @@
 # Progress
 
+## 2 January 2027: reported pages, a check on public forms, website errors
+
+- **Report this page:** every landing page has the link. Staff read the reports in Super Admin, keep the page or take it down, and the company is told why. It can't go live again until staff allow it.
+- **A check on public forms:** sign-up, enquiries, contact, demo and page reports. The visitor's browser does a small sum in the background. Nothing to click, no outside account.
+- **Errors on the website** are listed in System Health, with email addresses, phone numbers and links taken out, and can be marked as fixed.
+
+**On the hosted database** since 2 January 2027. All forty-two migrations match the tested local copy.
+
+**Next:** WhatsApp templates, scheduled social publishing and Meta lead forms with practice versions, then white labelling.
+
 ## 2 January 2027: automatic renewals, your own poster sizes, unsaved work kept safe
 
 - **Automatic renewals:** a company approves its card or UPI once. Every charge is announced by email at least a day before, stays under the limit they approved, and can be turned off in Billing. Practice mode only.
@@ -7,8 +17,6 @@
 - **Unsaved poster changes are kept** on the same device for 14 days, and offered back.
 
 **Not verified:** automatic renewals with Razorpay. Parts of its guide are incomplete. See [BILLING_ARCHITECTURE.md](BILLING_ARCHITECTURE.md#automatic-renewals-with-razorpay).
-
-**Next:** a way to report a landing page, protection against automated sign-ups, then the connections that need outside accounts.
 
 ## 2 January 2027: reports by email, task steps, leads that arrive by themselves, page tests
 
