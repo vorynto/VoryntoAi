@@ -131,3 +131,15 @@ Practice calls need none of this. No code for a phone company exists yet, becaus
 5. Check the cost against the provider's own bill, then update the table above.
 
 New adapters follow the payment one: an interface, a stand-in, tests with recorded responses, and a state in this table that changes only after a run with real credentials.
+
+## Companies' own web addresses for landing pages
+
+Works without any key. Staff do the last step by hand:
+
+1. The company adds a TXT and a CNAME record, then presses Check my records.
+2. Staff get an email. In Vercel, open the website's project, then Settings, Domains, and add the name.
+3. Once Vercel shows it as valid, press "I've added it to our hosting" in Super Admin, Reported Pages.
+
+If Vercel shows a different CNAME target for our project, set it as `PAGES_TARGET` for the **site** and deploy.
+
+To skip steps 2 and 3, set `HOSTING_TOKEN` (a Vercel access token limited to our team), `HOSTING_PROJECT` and `HOSTING_TEAM` (their ids) for the **site**. This has been tested against a stand-in only. Try it with a name of ours before telling customers.

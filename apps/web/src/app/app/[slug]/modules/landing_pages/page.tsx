@@ -9,7 +9,7 @@ export default async function LandingPages({ params }: { params: Promise<{ slug:
   const { slug } = await params; const w = await getWorkspace(slug); const f = w.feature("module.landing_pages");
   if (!f?.has_access || f.release_status === "in_development") return <Locked params={Promise.resolve({ slug, key: "landing_pages" })} />;
   const manage = w.can("landing_pages.manage"); const base = `/app/${slug}/modules/landing_pages`; const quota = w.feature("landing_pages");
-  const title = <PageHeader title="Landing pages" description="One page for each campaign, with enquiries going straight into your leads." action={<div className="flex flex-wrap items-center gap-3"><ReleaseBadge status={f.release_status} />{manage && <ButtonLink href={`${base}/new`}>New page</ButtonLink>}</div>} />;
+  const title = <PageHeader title="Landing pages" description="One page for each campaign, with enquiries going straight into your leads." action={<div className="flex flex-wrap items-center gap-3"><ReleaseBadge status={f.release_status} />{manage && <><ButtonLink variant="secondary" href={`${base}/address`}>Your own web address</ButtonLink><ButtonLink href={`${base}/new`}>New page</ButtonLink></>}</div>} />;
   if (!manage) return <>{title}<Panel><Empty title="Your role doesn’t include landing pages">Ask an administrator if you need them.</Empty></Panel></>;
   const [{ data, error }, totals] = await Promise.all([w.db.from("landing_pages").select("id, name, slug, version, published_draft, published_version_id, blocked_at, brands(name)").eq("tenant_id", w.tenant.id).order("updated_at", { ascending: false }).limit(200), getTotals(w)]); if (error) throw new Error(error.message);
   return (

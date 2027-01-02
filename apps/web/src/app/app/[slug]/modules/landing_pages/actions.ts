@@ -1,12 +1,16 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
 import type { Json } from "@/lib/database.types";
+import { dispatchEmails } from "@/lib/email/dispatch";
 import { errorMessage } from "@/lib/errors";
 import { starter, toAddress } from "@/lib/landing";
+import { hasProof, host, toHost, unhost } from "@/lib/page-address";
 import { getWorkspace } from "@/lib/session";
 import { UUID } from "@/lib/studio";
+import { serviceClient } from "@/lib/supabase/server";
 
 /* The database checks permission, brand access, every field and the plan's limit for each call here. */
 const home = (slug: string) => `/app/${slug}/modules/landing_pages`;
@@ -51,4 +55,30 @@ export async function startTest(_: ActionState, d: FormData): Promise<ActionStat
 export async function endTest(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("end_page_test", { p_test: str(d, "test"), p_keep: str(d, "keep") });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+/* ---------- the company's own web address */
+export async function addAddress(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const brand = id(d, "brand"); if (!brand) return { error: "Choose a brand." };
+  // A brand with one live page almost certainly wants it first. They can change it below.
+  const { data: live } = await w.db.from("landing_pages").select("id").eq("tenant_id", w.tenant.id).eq("brand_id", brand).not("published_version_id", "is", null).limit(2);
+  const { error } = await w.db.rpc("add_page_domain", { p_tenant: w.tenant.id, p_brand: brand, p_host: toHost(str(d, "host")), p_home: (live?.length === 1 ? live[0]!.id : null) as string });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Added. Now add the two records shown for it." };
+}
+/** The person’s right to ask is checked first. Then our server reads DNS, and only it may say what it found. */
+export async function checkAddress(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { data, error } = await w.db.rpc("check_page_domain", { p_domain: id(d, "domain")! }); if (error) return { error: errorMessage(error) }; const a = data as { id: string; host: string; token: string };
+  const found = await hasProof(a.host, a.token); if (found === null) return { error: "We couldn’t look up your records just now. Try again in a minute." };
+  if (!found) return { error: "We can’t see the TXT record yet. Check its name and value, then give it some time. It can take up to a day." };
+  const db = serviceClient(), r = await db.rpc("page_domain_checked", { p_domain: a.id, p_found: true }); if (r.error) return { error: errorMessage(r.error) };
+  if (r.data === "proven") { const done = await host(a.host), h = await db.rpc("page_domain_hosted", { p_domain: a.id, p_done: done }); if (h.error) console.error("Page address not moved on", h.error.code); after(() => dispatchEmails()); }
+  refresh(w.tenant.slug); return undefined;
+}
+export async function setFirstPage(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("set_page_domain_home", { p_domain: id(d, "domain")!, p_home: id(d, "home") as string });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved." };
+}
+export async function removeAddress(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { data, error } = await w.db.rpc("remove_page_domain", { p_domain: id(d, "domain")! }); if (error) return { error: errorMessage(error) };
+  const r = data as { id: string; host: string; hosted: boolean }; if (r.hosted && (await unhost(r.host))) await serviceClient().rpc("page_domain_hosted", { p_domain: r.id, p_done: true });
+  refresh(w.tenant.slug); return undefined;
 }

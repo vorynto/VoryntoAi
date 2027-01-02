@@ -26,10 +26,16 @@ const schema = z
     // The same for Facebook Pages, whose forms send leads.
     META_APP_SECRET: z.string().min(16).optional(),
     META_VERIFY_TOKEN: z.string().min(16).optional(),
+    // Companies' own addresses for landing pages: where their DNS points, and (optional) letting our hosting accept them without staff.
+    PAGES_TARGET: z.string().regex(/^[a-z0-9.-]+$/).optional(),
+    HOSTING_TOKEN: z.string().min(10).optional(),
+    HOSTING_PROJECT: z.string().min(3).optional(),
+    HOSTING_TEAM: z.string().min(3).optional(),
   })
   .superRefine((e, ctx) => {
     if (!e.SMTP_URL !== !e.EMAIL_FROM) ctx.addIssue("Set SMTP_URL and EMAIL_FROM together");
     if (!e.WHATSAPP_APP_SECRET !== !e.WHATSAPP_VERIFY_TOKEN) ctx.addIssue("Set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN together");
+    if (new Set([!e.HOSTING_TOKEN, !e.HOSTING_PROJECT, !e.HOSTING_TEAM]).size > 1) ctx.addIssue("Set HOSTING_TOKEN, HOSTING_PROJECT and HOSTING_TEAM together");
     if (!e.META_APP_SECRET !== !e.META_VERIFY_TOKEN) ctx.addIssue("Set META_APP_SECRET and META_VERIFY_TOKEN together");
     if (e.APP_ENV === "production" && !e.SMTP_URL) ctx.addIssue("SMTP_URL and EMAIL_FROM are required when APP_ENV=production");
     if (e.PAYMENT_PROVIDER === "sandbox") {

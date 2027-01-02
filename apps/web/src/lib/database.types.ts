@@ -1797,6 +1797,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"page_domains": {
+                  Row: {
+                    "brand_id": string,"checked_at": string | null,"created_at": string,"created_by": string | null,"home_page_id": string | null,"host": string,"id": string,"note": string | null,"proven_at": string | null,"seen_at": string | null,"status": string,"tenant_id": string,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"checked_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"home_page_id"?: string | null,"host": string,"id"?: string,"note"?: string | null,"proven_at"?: string | null,"seen_at"?: string | null,"status"?: string,"tenant_id": string,"token"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string,"checked_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"home_page_id"?: string | null,"host"?: string,"id"?: string,"note"?: string | null,"proven_at"?: string | null,"seen_at"?: string | null,"status"?: string,"tenant_id"?: string,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_domains_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_domains_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "page_domains_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_domains_tenant_id_home_page_id_fkey"
+      columns: ["tenant_id","home_page_id"]
+isOneToOne: false
+      referencedRelation: "landing_pages"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"page_reports": {
                   Row: {
                     "created_at": string,"decided_at": string | null,"decided_by": string | null,"details": string,"email": string | null,"id": string,"note": string | null,"page_id": string,"reason": string,"status": string,"tenant_id": string,"version_id": string | null
@@ -3636,6 +3674,9 @@ isOneToOne: false
 "add_leads_to_emails":
 { Args: { "p_brand": string,"p_group": string,"p_tenant": string }; Returns: number
                            },
+"add_page_domain":
+{ Args: { "p_brand": string,"p_home": string,"p_host": string,"p_tenant": string }; Returns: string
+                           },
 "add_site":
 { Args: { "p_brand": string,"p_confirmed": boolean,"p_tenant": string,"p_url": string }; Returns: string
                            },
@@ -3694,6 +3735,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "asked_at": string,"question": string,"status": string
             }[]
+                           },
+"admin_page_domain":
+{ Args: { "p_do": string,"p_domain": string,"p_note": string }; Returns: undefined
+                           },
+"admin_page_domains":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_publish_site_doc":
 { Args: { "p_doc": string,"p_version": number }; Returns: undefined
@@ -3872,6 +3919,9 @@ isOneToOne: false
                            },
 "change_email_contact":
 { Args: { "p_action": string,"p_contact": string,"p_group": string }; Returns: undefined
+                           },
+"check_page_domain":
+{ Args: { "p_domain": string }; Returns: Json
                            },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
@@ -4162,6 +4212,9 @@ isOneToOne: false
 "get_lead_form":
 { Args: { "p_token": string }; Returns: Json
                            },
+"get_page_at":
+{ Args: { "p_host": string,"p_path": string }; Returns: string
+                           },
 "get_public_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -4237,6 +4290,12 @@ isOneToOne: false
 "open_ticket":
 { Args: { "p_body": string,"p_category": string,"p_priority": string,"p_subject": string,"p_tenant": string }; Returns: Json
                            },
+"page_domain_checked":
+{ Args: { "p_domain": string,"p_found": boolean }; Returns: string
+                           },
+"page_domain_hosted":
+{ Args: { "p_domain": string,"p_done": boolean }; Returns: undefined
+                           },
 "page_report_queue":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -4293,6 +4352,9 @@ isOneToOne: false
                            },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
+                           },
+"remove_page_domain":
+{ Args: { "p_domain": string }; Returns: Json
                            },
 "remove_social_account":
 { Args: { "p_account": string }; Returns: undefined
@@ -4541,6 +4603,9 @@ isOneToOne: false
                            },
 "set_lead_rotation":
 { Args: { "p_tenant": string,"p_users": (string)[] }; Returns: undefined
+                           },
+"set_page_domain_home":
+{ Args: { "p_domain": string,"p_home": string }; Returns: undefined
                            },
 "set_second_step_rule":
 { Args: { "p_on": boolean,"p_tenant": string }; Returns: undefined

@@ -143,3 +143,6 @@
 | D139 | Autopilot covers social posts only | Ads spend money, and emails, messages and calls reach people who must have agreed. Those stay with a person | Less automatic than some customers may ask for |
 | D140 | Autopilot runs as the person who switched it on, through the same functions people use | Every permission, allowance and approval rule applies without a second copy | It stops when that person leaves, until someone else switches it on |
 | D141 | A post that anyone edits or moves is theirs from then on | Autopilot must not approve words or dates a person is still working on | They send it for approval themselves |
+| D142 | The newest proof of a web address wins | Names are sold and lapse. Control of DNS today is the only fair test | A company that lets a name go loses it here without our help |
+| D143 | Every name that isn't ours is sent to one page, `app/own`, by a rule in `next.config.ts` | Sign-in and the workspace must never open at a customer's address, where they could be used for phishing | New public parts of a landing page must be added to the rule |
+| D144 | Staff add names to the hosting unless a token is set | A Vercel token can change much more than names, so it stays optional | Connecting takes as long as staff take |

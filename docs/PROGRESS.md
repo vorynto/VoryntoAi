@@ -1,5 +1,18 @@
 # Progress
 
+## 2 January 2027: a company's own web address
+
+- **Landing pages can open at a name the company owns**, such as offers.theirshop.com. It sits under Landing Page Builder, Your own web address.
+- **A DNS record proves the name is theirs.** Only our server reads it. Whoever proves a name last has it, so a name that was sold moves on.
+- **Our hosting has to accept each name.** By default staff add it in Vercel and mark it in Super Admin, Reported Pages. With an access token it can happen by itself. That path is tested against a stand-in only, never with a real token.
+- **Nothing of ours opens at such an address.** No sign-in, no workspace, and no other company's pages.
+- **Staff can stop an address**, and the company sees the reason.
+- **It needs a plan or add-on that includes Own web addresses.** It has not been tried with a real customer name yet.
+
+**On the hosted database** since 2 January 2027. All forty-seven migrations match the tested local copy.
+
+**Next:** the phone app.
+
 ## 2 January 2027: controlled autopilot
 
 - **Autopilot plans and writes a brand's posts every week**, on the days, time and channels a person chose. It sits under Social Media, Autopilot.
@@ -9,8 +22,6 @@
 - **It needs a plan or add-on that includes Controlled AI autopilot.** It never touches ads, emails, videos or customer messages.
 
 **On the hosted database** since 2 January 2027. All forty-six migrations match the tested local copy.
-
-**Next:** a company's own web address for landing pages.
 
 ## 2 January 2027: white labelling
 
@@ -301,7 +312,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Built and tested:** five starting points, nine kinds of section, an editor with a live preview, brand photos and colour, call, WhatsApp, link and enquiry buttons, page title and description, publishing with version history, taking a page offline, copies, and daily totals of views, button presses and enquiries. Enquiries become leads, with the page name as the campaign when the link has none. Plans limit how many pages are live at once.
 
-**Not built:** customers' own domains, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
+**Not built:** appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
 
 **On the hosted database** since 29 December 2026. Plans that include the module also need a number of published landing pages.
 

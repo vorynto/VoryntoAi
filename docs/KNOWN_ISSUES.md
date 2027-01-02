@@ -27,6 +27,7 @@
 - **Public forms have our own check, not a full CAPTCHA.** The browser solves a small puzzle before the form is sent, so sending thousands is slow and costly. It doesn't prove a person is there. The sign-up address of Supabase itself can still be called directly, because its key is public: turn on CAPTCHA protection in Supabase before launch. The forms now need JavaScript.
 
 - **Landing pages are public pages on our own domain.** Nobody reviews them before they go live. Visitors can report one, and staff can take it down in Super Admin, Reported Pages. Someone has to look at the reports.
+- **Companies' own web addresses have not been tried with a real name.** Try one of ours first. Vercel's free plan also limits how many names a project can have. We don't check again later that the records are still there: if they go, the address just stops answering.
 
 ## Accepted for now
 

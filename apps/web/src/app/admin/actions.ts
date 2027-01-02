@@ -181,3 +181,7 @@ export async function saveGuidance(_: ActionState, data: FormData): Promise<Acti
 export async function deleteGuidance(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const { error } = await db.rpc("admin_delete_guidance", { p_id: str(data, "id") }); if (error) return { error: errorMessage(error) }; revalidatePath("/admin/knowledge", "layout"); redirect("/admin/knowledge");
 }
+export async function reviewAddress(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const what = str(data, "do"), { error } = await db.rpc("admin_page_domain", { p_domain: str(data, "domain"), p_do: what, p_note: str(data, "note") }); if (error) return { error: errorMessage(error) };
+  after(() => dispatchEmails()); return done("/admin/pages", what === "connected" ? "Marked as connected. We told the company." : what === "cleared" ? "Cleared." : what === "stop" ? "Stopped. We told the company why. Take it out of our hosting too if it shouldn’t come back." : "They can use it again. Mark it as connected to switch it on.");
+}

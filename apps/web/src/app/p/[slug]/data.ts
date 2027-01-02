@@ -4,7 +4,7 @@ import { cache } from "react";
 import type { PublicForm } from "@/app/f/[token]/data";
 import { PAGE_SLUG, type PageContent } from "@/lib/landing";
 import { serviceClient } from "@/lib/supabase/server";
-export type PublicPage = { live: false } | { live: true; content: PageContent; brand: string; company: string; color: string | null; logo: string | null; form: (PublicForm & { token: string }) | null; test: { id: string; content: PageContent; form: (PublicForm & { token: string }) | null } | null; variant?: "a" | "b" };
+export type PublicPage = { live: false } | { live: true; address: string | null; content: PageContent; brand: string; company: string; color: string | null; logo: string | null; form: (PublicForm & { token: string }) | null; test: { id: string; content: PageContent; form: (PublicForm & { token: string }) | null } | null; variant?: "a" | "b" };
 export const TEST_COOKIE = "page-test";
 /** Visitors have no account, so the server asks. The database only ever answers with a published copy. */
 export const getPage = cache(async (slug: string) => {
