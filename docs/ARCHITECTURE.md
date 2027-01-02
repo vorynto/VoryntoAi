@@ -26,7 +26,7 @@ flowchart LR
 
 ## The main decision
 
-Prices, entitlements, payments, provisioning and authorization are Postgres functions, not TypeScript. The web app, the future mobile app and the future AI workers must all obey the same rules, and the database is the only place none of them can skip. See [DECISIONS.md](DECISIONS.md) D1.
+Prices, entitlements, payments, provisioning and authorization are Postgres functions, not TypeScript. The web app, the phone app and the future AI workers must all obey the same rules, and the database is the only place none of them can skip. See [DECISIONS.md](DECISIONS.md) D1.
 
 - `public` schema: tables with row level security, plus the functions callers may run.
 - `app` schema: internals. Not exposed through the API.
@@ -60,7 +60,6 @@ Prices, entitlements, payments, provisioning and authorization are Postgres func
 | `apps/web/src/lib/payments` | Gateway adapters |
 | `apps/worker` | Background jobs and AI providers |
 | `packages/poster` | Poster and post models, templates, drawing and copy checks, used by web and worker |
+| `apps/mobile` | The phone app, in Flutter. It reaches us through `/mobile` on the site: see [PHONE_APP.md](PHONE_APP.md) |
 | `supabase/migrations` | Schema and business rules |
 | `supabase/tests` | Isolation, billing and concurrency tests |
-
-`apps/mobile` is created when its first code is written.

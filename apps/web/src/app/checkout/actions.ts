@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { ActionState } from "@/components/form";
 import { CATEGORIES, GSTIN, STATES } from "@/lib/content/places";
 import { getLegalVersion } from "@/lib/site";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { openApproval, runAutopay } from "@/lib/payments/autopay";
@@ -74,7 +74,7 @@ export async function startTrial(_: ActionState, data: FormData): Promise<Action
   const db = serviceClient();
   const { data: id, error } = await db.rpc("start_trial", { p_user: user.id, p_version: p.data.version, p_interval: p.data.interval, p_company: { name: c.data.company_name, business_category: c.data.business_category, city: c.data.city, website: c.data.website, state: c.data.state, country: "IN" } });
   if (error) return { error: errorMessage(error) };
-  after(() => dispatchEmails());
+  after(() => sendNotices());
   const { data: t } = await db.from("tenants").select("slug").eq("id", id).single();
   redirect(`/app/${t!.slug}/onboarding`);
 }
@@ -92,7 +92,7 @@ export async function simulatePayment(data: FormData) {
   const provider = sandbox();
   const { body, headers } = provider.signedWebhook(data.get("outcome") === "success" ? { type: "captured", ...base, method: "sandbox" } : { type: "failed", ...base, reason: "Declined by the test bank" });
   await handleWebhook(provider, body, headers);
-  after(() => dispatchEmails());
+  after(() => sendNotices());
   redirect(data.get("outcome") === "success" ? `/checkout/status/${o.id}` : `/checkout/pay/${o.id}?failed=1`);
 }
 export async function confirmRazorpay(input: { order: string; paymentId: string; signature: string }): Promise<{ ok: boolean }> {
@@ -100,7 +100,7 @@ export async function confirmRazorpay(input: { order: string; paymentId: string;
   if (!o?.provider_order_id || o.provider !== "razorpay") return { ok: false };
   try {
     const event = await razorpay().confirmCheckout({ providerOrderId: o.provider_order_id, paymentId: input.paymentId, signature: input.signature });
-    if (event) { await applyPaymentEvent("razorpay", event); after(() => dispatchEmails()); }
+    if (event) { await applyPaymentEvent("razorpay", event); after(() => sendNotices()); }
     return { ok: !!event };
   } catch (e) { console.error("Razorpay confirmation failed; the webhook will complete it", e); return { ok: true }; }
 }
@@ -126,14 +126,14 @@ export async function simulateApproval(data: FormData) {
   const back = `/app/${m.tenants!.slug}/billing`; if (how === "no") redirect(`${back}?autopay=no`);
   const provider = sandbox(), { body, headers } = provider.signedWebhook({ type: "captured", providerOrderId: m.approval_order_id, paymentId: `sbx_pay_${crypto.randomUUID()}`, amountMinor: 100, currency: m.currency, method: "sandbox", token: `sbx_token_${how === "later_fails" ? "declines" : "pays"}_${m.id}`, label: "Test card" });
   await handleWebhook(provider, body, headers);
-  after(async () => { await runAutopay(); await dispatchEmails(); });
+  after(async () => { await runAutopay(); await sendNotices(); });
   redirect(`${back}?autopay=on`);
 }
 export async function confirmApproval(input: { order: string; paymentId: string; signature: string }): Promise<{ ok: boolean }> {
   const m = await ownApproval(input.order); if (!m?.approval_order_id || m.provider !== "razorpay") return { ok: false };
   try {
     const event = await razorpay().confirmCheckout({ providerOrderId: m.approval_order_id, paymentId: input.paymentId, signature: input.signature });
-    if (event) { await applyPaymentEvent("razorpay", event); after(async () => { await runAutopay(); await dispatchEmails(); }); }
+    if (event) { await applyPaymentEvent("razorpay", event); after(async () => { await runAutopay(); await sendNotices(); }); }
     return { ok: !!event };
   } catch (e) { console.error("Approval not confirmed; the webhook will complete it", String(e)); return { ok: true }; }
 }

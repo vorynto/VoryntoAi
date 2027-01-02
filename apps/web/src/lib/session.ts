@@ -4,9 +4,9 @@ import { cache } from "react";
 import type { Look } from "./look";
 import { shortcut } from "./nav";
 import { stepDone, stepPending, type StepState } from "./second-step";
-import { userClient } from "./supabase/server";
+import { phoneToken, userClient } from "./supabase/server";
 
-export const getUser = cache(async () => (await (await userClient()).auth.getUser()).data.user);
+export const getUser = cache(async () => (await (await userClient()).auth.getUser((await phoneToken()) ?? undefined)).data.user);
 export async function requireUser(back = "/app") {
   const user = (await getUser()) ?? redirect("/login");
   if (await stepPending(await userClient(), user)) redirect(`/second-step?next=${encodeURIComponent(back)}`);

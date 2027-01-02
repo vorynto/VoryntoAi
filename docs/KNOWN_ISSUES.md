@@ -2,6 +2,10 @@
 
 ## Before launch
 
+- **The phone app has never run on a real phone,** and the iPhone version has never been built. Try every screen on both before it goes in the stores.
+- **Phone alerts have only run against a stand-in for Firebase.** Follow [PHONE_APP.md](PHONE_APP.md#turn-on-alerts).
+- **The app shows our name and colours,** also to companies with their own branding. Alerts carry the company's name.
+
 - **Only the Command Center, posters, videos, social posts, leads, landing pages, analytics, automations, the SEO website check, WhatsApp practice chats, practice phone calls and ad planning work, and all are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
 - **WhatsApp has never been run with a real number.** Only practice chats and practice templates work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).

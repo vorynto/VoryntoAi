@@ -4,7 +4,7 @@ import { after } from "next/server";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
 import type { Json } from "@/lib/database.types";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { errorMessage } from "@/lib/errors";
 import { starter, toAddress } from "@/lib/landing";
 import { hasProof, host, toHost, unhost } from "@/lib/page-address";
@@ -70,7 +70,7 @@ export async function checkAddress(_: ActionState, d: FormData): Promise<ActionS
   const found = await hasProof(a.host, a.token); if (found === null) return { error: "We couldn’t look up your records just now. Try again in a minute." };
   if (!found) return { error: "We can’t see the TXT record yet. Check its name and value, then give it some time. It can take up to a day." };
   const db = serviceClient(), r = await db.rpc("page_domain_checked", { p_domain: a.id, p_found: true }); if (r.error) return { error: errorMessage(r.error) };
-  if (r.data === "proven") { const done = await host(a.host), h = await db.rpc("page_domain_hosted", { p_domain: a.id, p_done: done }); if (h.error) console.error("Page address not moved on", h.error.code); after(() => dispatchEmails()); }
+  if (r.data === "proven") { const done = await host(a.host), h = await db.rpc("page_domain_hosted", { p_domain: a.id, p_done: done }); if (h.error) console.error("Page address not moved on", h.error.code); after(() => sendNotices()); }
   refresh(w.tenant.slug); return undefined;
 }
 export async function setFirstPage(_: ActionState, d: FormData): Promise<ActionState> {

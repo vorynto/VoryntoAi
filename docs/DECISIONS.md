@@ -146,3 +146,11 @@
 | D142 | The newest proof of a web address wins | Names are sold and lapse. Control of DNS today is the only fair test | A company that lets a name go loses it here without our help |
 | D143 | Every name that isn't ours is sent to one page, `app/own`, by a rule in `next.config.ts` | Sign-in and the workspace must never open at a customer's address, where they could be used for phishing | New public parts of a landing page must be added to the rule |
 | D144 | Staff add names to the hosting unless a token is set | A Vercel token can change much more than names, so it stays optional | Connecting takes as long as staff take |
+| D145 | The phone app talks to our site at `/mobile`, never to Supabase | Some Indian networks block supabase.co, sign-in limits and error words stay the same as on the website, and the app holds no keys | Each request takes one more step |
+| D146 | `/mobile` passes on a fixed list of calls | A new database function is no wider open than before, and nothing for administrators or files gets through | A new kind of call needs a line in `phone.ts` |
+| D147 | The app sells nothing, shows no prices and has no link to buy | Both stores have their own rules for payments, and they change | People upgrade on the website |
+| D148 | Chats, calls and money are never kept on the phone | Phones get lost | Those screens need a connection |
+| D149 | Alerts stop when the sign-in on that phone ends, checked in the database before each one is sent | Signing out without a connection, or a changed password, must not leave alerts arriving | None |
+| D150 | An alert is one sentence without phone numbers, notes or messages | Google and Apple carry it, and a locked screen shows it | People open the app for the rest |
+| D151 | Alerts are addressed by Firebase installation ID, not the older registration token | Google has deprecated the token | Needs a recent Firebase library |
+| D152 | The site sends alerts, not the worker | It already sends emails right after each action, and alerts are as light | Notices the worker makes wait up to five minutes |

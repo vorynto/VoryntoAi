@@ -11,7 +11,7 @@
 | 7 | Meta Ads and Google Ads | Planning in beta, run by hand. Connections wait for Meta and Google |
 | 8 | SEO, email, landing pages, reporting | Landing pages, reporting and the SEO website check in beta. Email in beta, sending waits for an email service. Search Console planned |
 | 9 | Voice, workflow automation | Automations, tasks and notifications in beta. Practice calls in beta, real calls planned |
-| 10 | Flutter app | Planned |
+| 10 | Flutter app | Built. Alerts wait for Firebase, and the stores for accounts. See [PHONE_APP.md](PHONE_APP.md) |
 | 11 | Security audit, load tests, recovery, launch | Planned |
 
 ## Recommended order

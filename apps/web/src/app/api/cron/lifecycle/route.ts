@@ -4,6 +4,7 @@ import { dispatchEmails } from "@/lib/email/dispatch";
 import { env } from "@/lib/env";
 import { clearOldVideos, clearStaleUploads } from "@/lib/media-store";
 import { runAutopay } from "@/lib/payments/autopay";
+import { dispatchPushes } from "@/lib/push";
 import { serviceClient } from "@/lib/supabase/server";
 const digest = (s: string) => createHash("sha256").update(s).digest();
 /** Call every 5 minutes. Safe to run twice at once. */
@@ -20,11 +21,12 @@ export async function POST(req: Request) {
   const tasks = await serviceClient().rpc("run_task_reminders"); if (tasks.error) console.error("Task reminders failed", tasks.error);
   const support = await serviceClient().rpc("run_support"); if (support.error) console.error("Support run failed", support.error);
   const sites = await serviceClient().rpc("run_site_checks"); if (sites.error) console.error("Website checks not started", sites.error);
+  const ads = await serviceClient().rpc("run_ad_alerts"); if (ads.error) console.error("Ad alerts failed", ads.error);
   const scores = await serviceClient().rpc("run_lead_scores"); if (scores.error) console.error("Lead scores failed", scores.error); // a stale score is no reason to report the run as failed
   // Without an email service, reports wait instead of piling up unsent.
   const reports = env().SMTP_URL ? await serviceClient().rpc("run_report_mails") : { data: 0, error: null }; if (reports.error) console.error("Reports by email failed", reports.error);
   const uploads = await clearStaleUploads().catch((e: Error) => { console.error("Unfinished uploads not cleared", e.message); return "failed"; });
   const videos = await clearOldVideos().catch((e: Error) => { console.error("Old videos not cleared", e.message); return "failed"; });
-  const email = await dispatchEmails(100);
-  return NextResponse.json({ uploads, videos, lifecycle: error ? "failed" : data, autopay, auto_posts: posts.error ? "failed" : posts.data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, site_checks: sites.error ? "failed" : sites.data, report_mails: reports.error ? "failed" : reports.data, lead_scores: scores.error ? "failed" : scores.data, automations: automations.error ? "failed" : automations.data, email }, { status: error || autopay === "failed" || posts.error || due.error || leads.error || tasks.error || automations.error || support.error || sites.error || reports.error ? 500 : 200 });
+  const [email, push] = await Promise.all([dispatchEmails(100), dispatchPushes(500).catch((e: Error) => { console.error("Alerts on phones failed", e.message); return "failed" as const; })]);
+  return NextResponse.json({ uploads, videos, lifecycle: error ? "failed" : data, autopay, auto_posts: posts.error ? "failed" : posts.data, reminders: due.error ? "failed" : due.data, lead_reminders: leads.error ? "failed" : leads.data, task_reminders: tasks.error ? "failed" : tasks.data, support: support.error ? "failed" : support.data, site_checks: sites.error ? "failed" : sites.data, report_mails: reports.error ? "failed" : reports.data, lead_scores: scores.error ? "failed" : scores.data, automations: automations.error ? "failed" : automations.data, ad_alerts: ads.error ? "failed" : ads.data, email, push }, { status: error || autopay === "failed" || posts.error || due.error || leads.error || tasks.error || automations.error || support.error || sites.error || reports.error || ads.error || push === "failed" ? 500 : 200 });
 }

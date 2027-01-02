@@ -4,7 +4,7 @@ import { after } from "next/server";
 import type { ActionState } from "@/components/form";
 import { id, refresh, str, ws } from "@/lib/action";
 import { fromIndia } from "@/lib/calendar";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { errorMessage } from "@/lib/errors";
 import { toPaise } from "@/lib/leads";
 import { getWorkspace } from "@/lib/session";
@@ -17,7 +17,7 @@ export async function createLead(_: ActionState, d: FormData): Promise<ActionSta
   const w = await ws(d); const brand = id(d, "brand"); if (!brand) return { error: "Choose a brand." }; const lead = fields(d); if (!lead) return badValue;
   const { data, error } = await w.db.rpc("create_lead", { p_tenant: w.tenant.id, p_brand: brand, p_lead: lead, p_source: str(d, "source"), p_consent: str(d, "consent"), p_note: str(d, "note").slice(0, 2000), p_assign_to: id(d, "assigned_to") as string });
   if (error) return { error: errorMessage(error) };
-  const r = data as { id: string; existing: boolean }; after(() => dispatchEmails()); refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/crm/${r.id}${r.existing ? "?existing=1" : ""}`);
+  const r = data as { id: string; existing: boolean }; after(() => sendNotices()); refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/modules/crm/${r.id}${r.existing ? "?existing=1" : ""}`);
 }
 export async function updateLead(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const lead = fields(d); if (!lead) return badValue;
@@ -26,11 +26,11 @@ export async function updateLead(_: ActionState, d: FormData): Promise<ActionSta
 }
 export async function moveLead(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("move_lead", { p_lead: str(d, "lead"), p_stage: str(d, "stage"), p_reason: str(d, "reason") });
-  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); refresh(w.tenant.slug); return { ok: "Moved." };
+  if (error) return { error: errorMessage(error) }; after(() => sendNotices()); refresh(w.tenant.slug); return { ok: "Moved." };
 }
 export async function assignLead(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("assign_lead", { p_lead: str(d, "lead"), p_user: id(d, "assigned_to") as string });
-  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); refresh(w.tenant.slug); return { ok: "Owner changed." };
+  if (error) return { error: errorMessage(error) }; after(() => sendNotices()); refresh(w.tenant.slug); return { ok: "Owner changed." };
 }
 export async function logActivity(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("log_lead_activity", { p_lead: str(d, "lead"), p_kind: str(d, "kind"), p_body: str(d, "body").slice(0, 2000), p_done: d.get("done") === "on" });

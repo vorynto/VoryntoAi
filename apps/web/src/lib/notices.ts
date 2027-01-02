@@ -1,9 +1,11 @@
 import { date, money } from "./format";
 import { HELD, STOPPED } from "./autopilot";
 /* Turns a stored notification into a sentence and a link. The database keeps only what happened. */
+/** Why a running ad needs someone. Each is a code from the database. */
+export const AD_TROUBLE: Record<string, string> = { past_end: "Its dates have passed. Stop it if it’s still on, because it’s still spending.", over_total: "More has been spent than was approved.", fast: "It’s spending faster than planned.", nothing: "Money is being spent without a result.", dear: "Results cost more than you wanted.", clicks_only: "People click, but nothing comes of it.", tired: "People are clicking less than before." };
 /** Where the thing an approval is about lives. */
 export const approvalModule = (type: string) => ({ design: "poster_design", meta_ad: "meta_ads", google_ad: "google_ads", video: "video_studio", email: "email" })[type] ?? "social";
-export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], post: ["Social posts", "An approved post is due"], site: ["Website checks", "A check that runs by itself finds something urgent"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
+export const NOTICE_KINDS = { lead: ["Leads", "A lead is given to you, or a follow-up is due"], task: ["Tasks", "You get a task, it’s due, or someone comments"], approval: ["Approvals", "Something needs your approval, or yours was answered"], ad: ["Ads", "A running ad spends too much or stops working"], post: ["Social posts", "An approved post is due"], site: ["Website checks", "A check that runs by itself finds something urgent"], automation: ["Automations", "A message from an automation, or one that stopped working"], support: ["Support", "We answered one of your tickets"], chat: ["WhatsApp chats", "A customer writes, needs a person, or a chat is given to you"] } as const;
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 type Data = Record<string, string | number | boolean | null | undefined>;
 type Notice = { text: string; detail?: string; path: string };
@@ -23,6 +25,7 @@ const events: Record<string, (d: Data) => Notice> = {
   autopilot_held: (d) => ({ text: d.post ? `“${s(d.title)}” needs you` : `Autopilot needs you for ${s(d.brand)}`, detail: HELD[s(d.why)], path: d.post ? `modules/social/${s(d.post)}` : `modules/social/plan/${s(d.plan)}` }),
   autopilot_stopped: (d) => ({ text: `Autopilot stopped for ${s(d.brand)}`, detail: STOPPED[s(d.why)], path: "modules/social/autopilot" }),
   automation_failed: (d) => ({ text: `An automation needs attention: ${s(d.automation)}`, detail: "One of its runs didn’t finish.", path: `modules/automation/${s(d.id)}` }),
+  ad_attention: (d) => ({ text: `An ad needs a look: ${s(d.name)}`, detail: `${AD_TROUBLE[s(d.why)] ?? ""} From the results your team entered.`.trim(), path: `modules/${s(d.platform)}/${s(d.plan)}` }),
   site_problems: (d) => ({ text: `${d.count === 1 ? "Something new to fix" : `${s(d.count)} new things to fix`} on ${s(d.address)}`, detail: "From the website check", path: `modules/seo/${s(d.site)}` }),
   support_reply: (d) => ({ text: `New reply: ${s(d.subject)}`, detail: "From our support team", path: `support/${s(d.ticket)}` }),
   support_solved: (d) => ({ text: `Solved: ${s(d.subject)}`, detail: "Reply within a week if it isn’t.", path: `support/${s(d.ticket)}` }),

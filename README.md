@@ -27,8 +27,9 @@ To open `/admin`, sign up, confirm the email, then run `pnpm admin:grant you@exa
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm test:db
 pnpm build && pnpm test:e2e   # stop pnpm worker first
+cd apps/mobile && flutter analyze && flutter test   # the phone app
 ```
 
 ## Read next
 
-[Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE_SCHEMA.md) · [Entitlements](docs/SUBSCRIPTION_ENGINE.md) · [Billing](docs/BILLING_ARCHITECTURE.md) · [Provisioning](docs/TENANT_PROVISIONING.md) · [Security](docs/SECURITY.md) · [API](docs/API_CONTRACTS.md) · [Integrations](docs/INTEGRATIONS.md) · [AI design](docs/AI_ARCHITECTURE.md) · [Website](docs/WEBSITE_CMS.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) · [Decisions](docs/DECISIONS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Design](docs/DESIGN_ROADMAP.md) · [Original requirements](docs/PRODUCT_REQUIREMENTS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE_SCHEMA.md) · [Entitlements](docs/SUBSCRIPTION_ENGINE.md) · [Billing](docs/BILLING_ARCHITECTURE.md) · [Provisioning](docs/TENANT_PROVISIONING.md) · [Security](docs/SECURITY.md) · [API](docs/API_CONTRACTS.md) · [Integrations](docs/INTEGRATIONS.md) · [AI design](docs/AI_ARCHITECTURE.md) · [Website](docs/WEBSITE_CMS.md) · [Phone app](docs/PHONE_APP.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) · [Decisions](docs/DECISIONS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Design](docs/DESIGN_ROADMAP.md) · [Original requirements](docs/PRODUCT_REQUIREMENTS.md)

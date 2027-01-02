@@ -145,6 +145,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "read_document",
   "record_ad_running",
   "record_delivery",
+  "register_device",
   "remove_page_domain",
   "remove_social_account",
   "remove_whatsapp_template",

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { readAccount } from "./firebase";
 
 const schema = z
   .object({
@@ -31,12 +32,16 @@ const schema = z
     HOSTING_TOKEN: z.string().min(10).optional(),
     HOSTING_PROJECT: z.string().min(3).optional(),
     HOSTING_TEAM: z.string().min(3).optional(),
+    // Alerts on phones: the key file from Firebase, pasted whole. The address is only for tests.
+    FIREBASE_SERVICE_ACCOUNT: z.string().refine((s) => readAccount(s) !== null, "This isn’t a Firebase key file").optional(),
+    FIREBASE_API_URL: z.url().optional(),
   })
   .superRefine((e, ctx) => {
     if (!e.SMTP_URL !== !e.EMAIL_FROM) ctx.addIssue("Set SMTP_URL and EMAIL_FROM together");
     if (!e.WHATSAPP_APP_SECRET !== !e.WHATSAPP_VERIFY_TOKEN) ctx.addIssue("Set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN together");
     if (new Set([!e.HOSTING_TOKEN, !e.HOSTING_PROJECT, !e.HOSTING_TEAM]).size > 1) ctx.addIssue("Set HOSTING_TOKEN, HOSTING_PROJECT and HOSTING_TEAM together");
     if (!e.META_APP_SECRET !== !e.META_VERIFY_TOKEN) ctx.addIssue("Set META_APP_SECRET and META_VERIFY_TOKEN together");
+    if (e.APP_ENV === "production" && e.FIREBASE_API_URL) ctx.addIssue("FIREBASE_API_URL is only for tests");
     if (e.APP_ENV === "production" && !e.SMTP_URL) ctx.addIssue("SMTP_URL and EMAIL_FROM are required when APP_ENV=production");
     if (e.PAYMENT_PROVIDER === "sandbox") {
       if (e.APP_ENV === "production") ctx.addIssue("PAYMENT_PROVIDER=sandbox is not allowed when APP_ENV=production");

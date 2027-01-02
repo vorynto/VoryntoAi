@@ -132,6 +132,10 @@ Practice calls need none of this. No code for a phone company exists yet, becaus
 
 New adapters follow the payment one: an interface, a stand-in, tests with recorded responses, and a state in this table that changes only after a run with real credentials.
 
+## Alerts on phones
+
+Firebase Cloud Messaging, sent by the **site** (`apps/web/src/lib/firebase.ts`). State: written from Google's documentation and tested with a stand-in, never with a real project. The steps are in [PHONE_APP.md](PHONE_APP.md#turn-on-alerts).
+
 ## Companies' own web addresses for landing pages
 
 Works without any key. Staff do the last step by hand:

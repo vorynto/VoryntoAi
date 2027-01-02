@@ -55,7 +55,7 @@ erDiagram
 | Website | `site_docs`, `site_doc_versions`, `site_files`, `site_redirects`. No tenant: readable by website staff, and by visitors only through `get_site` and `get_site_doc` |
 | Support | `support_tickets`, `support_messages`, `support_files`, `help_articles`, `help_questions` |
 | Tasks | `tasks`, `task_activities` |
-| Notifications | `notifications`, `notification_settings` |
+| Notifications | `notifications`, `notification_settings`, `push_devices`, `push_messages`, `ad_looks` |
 | Automation | `automations`, `automation_versions`, `automation_runs`, `webhooks`, `webhook_deliveries`. The signing key in `webhooks` can't be read by signed-in users |
 | Email marketing | `email_senders`, `email_contacts`, `email_blocks`, `emails`, `email_messages`. The unsubscribe token in `email_messages` can't be read by signed-in users |
 | Advertising | `ad_plans`. Results are in `ad_spend` |

@@ -1,5 +1,19 @@
 # Progress
 
+## 2 January 2027: the phone app
+
+- **One app for Android and iPhone,** with the same accounts, companies, roles and plans as the website. [PHONE_APP.md](PHONE_APP.md) lists what it does.
+- **It talks only to our own site,** which passes on a short list of calls. The app holds no keys, and works where supabase.co is blocked.
+- **Leads, tasks and the calendar can be read without a connection.** Logging out removes the copies.
+- **Alerts are built and not connected.** They cover leads, tasks, approvals, chats, ads and the plan. They need a Firebase project, and have only run against a stand-in.
+- **A running ad that needs someone is now pointed out once a morning,** on the website, by email and on phones: overspending, no results, costly results, or dates that have passed. It reads the numbers the team typed in and changes no ad.
+- **People can choose which notices reach their phone,** under Notifications on the website.
+- **Tried on a computer, with the Android file built.** It hasn't run on a real phone yet, and the iPhone version has never been built, because that needs a Mac.
+
+**On the hosted database** since 2 January 2027. All forty-eight migrations match the tested local copy.
+
+**Next:** connecting Firebase and putting the app in the stores, which need accounts of yours.
+
 ## 2 January 2027: a company's own web address
 
 - **Landing pages can open at a name the company owns**, such as offers.theirshop.com. It sits under Landing Page Builder, Your own web address.
@@ -11,7 +25,6 @@
 
 **On the hosted database** since 2 January 2027. All forty-seven migrations match the tested local copy.
 
-**Next:** the phone app.
 
 ## 2 January 2027: controlled autopilot
 

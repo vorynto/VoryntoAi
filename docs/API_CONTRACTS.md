@@ -22,7 +22,8 @@
 | `GET /api/ads/{id}/status` | Someone who may view that plan | Whether AI is still writing |
 | `GET /f/{token}` | Anyone with the link | A company’s enquiry form |
 | `GET /api/analytics/export` | Signed in, with permission to export reports | The marketing report as CSV |
-| `GET /api/notifications?workspace={slug}` | Signed in | How many of your notifications are unread. With `open={id}`, marks one read and goes to what it is about |
+| `GET /api/notifications?workspace={slug}` | Signed in | How many of your notifications are unread. With `open={id}`, marks one read and goes to what it is about. With `list=1`, the latest hundred in words, for the phone app |
+| `/mobile/…` | The phone app, with its build number and the person’s sign-in | Passed on to sign-in and the database, for a fixed list of calls. 426 when the app is too old. See [PHONE_APP.md](PHONE_APP.md) |
 | `GET /p/{address}` | Anyone | A company’s published landing page |
 | `GET /p/{address}/image/{id}` | Anyone, while the page is live | A picture on that page, or the brand’s logo |
 | `POST /p/{address}/event?kind=view` or `click` | Anyone, 300 an hour per connection | Adds to the page’s daily totals |

@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { ANSWERS, fromGoogle, fromSystem } from "@/lib/lead-intake";
 import { withinRate } from "@/lib/request";
 import { UUID } from "@/lib/studio";
@@ -17,6 +17,6 @@ export async function takeLead(req: Request, source: string, kind: "google_ads" 
   const key = google ? google.key : (/^Bearer\s+(\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1] ?? "");
   const { data, error } = await serviceClient().rpc("receive_lead", { p_source: source, p_kind: kind, p_key: key, p_external: lead.external, p_lead: lead.lead, p_from: lead.from, p_message: lead.message, p_consent: lead.consent, p_test: lead.test });
   if (error) { console.error("Lead not taken in", error.code); return say(500, "Something went wrong. Try again."); }
-  if (data === "ok" || data === "limit") after(() => dispatchEmails());
+  if (data === "ok" || data === "limit") after(() => sendNotices());
   const [status, message] = ANSWERS[data] ?? [500, "Something went wrong. Try again."]; return say(status, message);
 }

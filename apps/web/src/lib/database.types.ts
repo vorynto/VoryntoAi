@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "ad_plans": {
+            "ad_looks": {
+                  Row: {
+                    "day": string,"plan_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"plan_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "day"?: string,"plan_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_looks_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_looks_tenant_id_plan_id_fkey"
+      columns: ["tenant_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "ad_plans"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"ad_plans": {
                   Row: {
                     "brand_id": string,"brief": NonNullable<Json>,"content": NonNullable<Json>,"created_at": string,"created_by": string | null,"daily_budget_minor": number,"design_id": string | null,"details": NonNullable<Json>,"ended_at": string | null,"failure": string | null,"from_day": string,"goal": string,"id": string,"idempotency_key": string,"live_at": string | null,"made_with": string,"name": string,"platform": string,"revision": string,"status": string,"target_cost_minor": number | null,"tenant_id": string,"to_day": string,"updated_at": string,"url": string
                   }
@@ -1677,14 +1703,14 @@ isOneToOne: false
                   ]
                 },"notification_settings": {
                   Row: {
-                    "email": boolean,"in_app": boolean,"kind": string,"tenant_id": string,"user_id": string
+                    "email": boolean,"in_app": boolean,"kind": string,"push": boolean,"tenant_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": boolean,"in_app": boolean,"kind": string,"tenant_id": string,"user_id": string
+                    "email": boolean,"in_app": boolean,"kind": string,"push"?: boolean,"tenant_id": string,"user_id": string
                   }
                   Update: {
-                    "email"?: boolean,"in_app"?: boolean,"kind"?: string,"tenant_id"?: string,"user_id"?: string
+                    "email"?: boolean,"in_app"?: boolean,"kind"?: string,"push"?: boolean,"tenant_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2180,6 +2206,64 @@ isOneToOne: false
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_devices": {
+                  Row: {
+                    "address": string,"created_at": string,"id": string,"platform": string,"seen_at": string,"session_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"created_at"?: string,"id"?: string,"platform": string,"seen_at"?: string,"session_id": string,"user_id": string
+                  }
+                  Update: {
+                    "address"?: string,"created_at"?: string,"id"?: string,"platform"?: string,"seen_at"?: string,"session_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_devices_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_messages": {
+                  Row: {
+                    "attempts": number,"created_at": string,"data": NonNullable<Json>,"dedupe_key": string,"device_id": string,"error": string | null,"event": string,"id": number,"next_attempt_at": string,"notification_id": number | null,"status": string,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"data"?: NonNullable<Json>,"dedupe_key": string,"device_id": string,"error"?: string | null,"event": string,"id"?: never,"next_attempt_at"?: string,"notification_id"?: number | null,"status"?: string,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"data"?: NonNullable<Json>,"dedupe_key"?: string,"device_id"?: string,"error"?: string | null,"event"?: string,"id"?: never,"next_attempt_at"?: string,"notification_id"?: number | null,"status"?: string,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_messages_device_id_fkey"
+      columns: ["device_id"]
+isOneToOne: false
+      referencedRelation: "push_devices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_messages_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_messages_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -3941,6 +4025,9 @@ isOneToOne: false
 "claim_meta_lead":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"claim_pushes":
+{ Args: { "p_limit": number }; Returns: Json
+                           },
 "claim_social_post":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -4174,6 +4261,9 @@ isOneToOne: false
 "finish_meta_lead":
 { Args: { "p_error": string,"p_external": string,"p_lead": Json,"p_message": string,"p_outcome": string,"p_source": string,"p_token": string }; Returns: string
                            },
+"finish_push":
+{ Args: { "p_error": string,"p_id": number,"p_outcome": string }; Returns: undefined
+                           },
 "finish_social_post":
 { Args: { "p_delivery": string,"p_error": string,"p_outcome": string,"p_token": string,"p_url": string }; Returns: boolean
                            },
@@ -4350,6 +4440,9 @@ isOneToOne: false
 "record_site_error":
 { Args: { "p_digest": string,"p_message": string,"p_path": string,"p_place": string,"p_release": string }; Returns: undefined
                            },
+"register_device":
+{ Args: { "p_address": string,"p_platform": string }; Returns: undefined
+                           },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
                            },
@@ -4406,6 +4499,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation": string }; Returns: undefined
+                           },
+"run_ad_alerts":
+{ Args: { "p_now"?: string }; Returns: number
                            },
 "run_auto_posts":
 { Args: Record<PropertyKey, never>; Returns: number

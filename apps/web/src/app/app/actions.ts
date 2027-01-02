@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import type { ActionState } from "@/components/form";
 import { CATEGORIES, GSTIN, STATES } from "@/lib/content/places";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { errorMessage } from "@/lib/errors";
 import { isInterval } from "@/lib/format";
 import { runAutopay } from "@/lib/payments/autopay";
@@ -64,7 +64,7 @@ export async function inviteMember(_: ActionState, data: FormData): Promise<Acti
   if (brands && !brands.length) return { error: "Choose at least one brand, or give access to all brands." };
   const { error } = await w.db.rpc("invite_member", { p_tenant: w.tenant.id, p_email: email.data, p_role: str(data, "role"), p_brand_ids: brands });
   if (error) return { error: errorMessage(error) };
-  after(() => dispatchEmails()); refresh(w.tenant.slug); return { ok: `Invitation sent to ${email.data}.` };
+  after(() => sendNotices()); refresh(w.tenant.slug); return { ok: `Invitation sent to ${email.data}.` };
 }
 export async function revokeInvitation(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("revoke_invitation", { p_invitation: str(data, "id") });
@@ -109,7 +109,7 @@ export async function saveProfile(_: ActionState, data: FormData): Promise<Actio
 
 export async function requestUpgrade(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("request_upgrade", { p_tenant: w.tenant.id, p_feature: str(data, "feature") });
-  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); return { ok: "We’ve asked your company owner by email." };
+  if (error) return { error: errorMessage(error) }; after(() => sendNotices()); return { ok: "We’ve asked your company owner by email." };
 }
 export async function scheduleChange(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const interval = data.get("interval"); if (!isInterval(interval)) return { error: "Choose a billing period." };
@@ -126,7 +126,7 @@ export async function setCancellation(_: ActionState, data: FormData): Promise<A
 }
 export async function stopAutopay(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("stop_autopay", { p_tenant: w.tenant.id });
-  if (error) return { error: errorMessage(error) }; after(async () => { await runAutopay(); await dispatchEmails(); }); refresh(w.tenant.slug); return { ok: "Automatic renewal is off. Nothing more will be charged by itself." };
+  if (error) return { error: errorMessage(error) }; after(async () => { await runAutopay(); await sendNotices(); }); refresh(w.tenant.slug); return { ok: "Automatic renewal is off. Nothing more will be charged by itself." };
 }
 export async function cancelAddon(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("cancel_addon", { p_subscription_addon: str(data, "id") });

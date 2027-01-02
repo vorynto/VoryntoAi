@@ -1,6 +1,6 @@
 import { STOPPED } from "../autopilot";
 import { date, money, number } from "@/lib/format";
-import { approvalModule } from "@/lib/notices";
+import { AD_TROUBLE, approvalModule } from "@/lib/notices";
 import { change, type Totals } from "@/lib/report";
 
 type Payload = Record<string, string | number | boolean | null | undefined>;
@@ -39,6 +39,7 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   chat_needs_person: (p) => ({ subject: `${p.customer} is waiting on WhatsApp`, heading: "A customer needs a person", body: [`${p.customer} wrote to you on WhatsApp and needs an answer from your team.`], cta: { label: "Open the chat", path: `/app/${p.slug}/modules/whatsapp/${p.chat}` } }),
   approval_requested: (p) => ({ subject: `Approval needed: ${p.title}`, heading: "Something needs your approval", body: [`“${p.title}” is waiting for you.`], cta: { label: "Review it", path: `/app/${p.slug}/approvals` } }),
   approval_decided: (p) => ({ subject: `${p.approved ? "Approved" : "Changes needed"}: ${p.title}`, heading: p.approved ? "It’s approved" : "Changes needed", body: [`“${p.title}” ${p.approved ? "was approved." : "needs changes."}`, ...(p.note ? [`Note: ${p.note}`] : [])], cta: { label: "Open it", path: `/app/${p.slug}/modules/${approvalModule(String(p.type))}/${p.entity}` } }),
+  ad_attention: (p) => ({ subject: `An ad needs a look: ${p.name}`, heading: `“${p.name}” needs a look`, body: [AD_TROUBLE[String(p.why)] ?? "Something in its results stands out.", "This comes from the results your team entered. We haven’t changed the ad."], cta: { label: "See the numbers", path: `/app/${p.slug}/modules/${p.platform}/${p.plan}` } }),
   site_problems: (p) => ({ subject: `${p.count === 1 ? "Something new to fix" : `${p.count} new things to fix`} on ${p.address}`, heading: "Your website needs a look", body: [`The latest check of ${p.address} found ${p.count === 1 ? "something urgent that wasn’t" : `${p.count} urgent things that weren’t`} there last time.`], cta: { label: "See what to fix", path: `/app/${p.slug}/modules/seo/${p.site}` } }),
   report_ready: (p) => { const d = (v: unknown) => date(`${v}T06:00:00Z`); const name = p.brand ? `${p.brand}, ${p.company}` : String(p.company); return { subject: `${p.every === "month" ? "Monthly" : "Weekly"} report for ${name}`, heading: `${d(p.from)} to ${d(p.to)}`, body: [`The marketing figures for ${name}, compared with the ${p.every === "month" ? "period" : "week"} before.`], rows: reportRows(p.now as unknown as Totals, p.before as unknown as Totals), cta: { label: "Open the full report", path: `/app/${p.slug}/modules/analytics?from=${p.from}&to=${p.to}${p.brand_id ? `&brand=${p.brand_id}` : ""}` } }; },
   page_reported: (p) => ({ subject: `A landing page was reported: ${p.title}`, heading: "Someone reported a landing page", body: [`A visitor told us something is wrong with “${p.title}” (/p/${p.address}). Please look at it soon.`], cta: { label: "See the report", path: "/admin/pages" } }),

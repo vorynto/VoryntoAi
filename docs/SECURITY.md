@@ -89,6 +89,10 @@ A finished video is served only after row level security has shown the person it
 
 No ads role can change budgets by default (`ad_budgets.manage`). An ad plan can't be approved without that right, and any change to its money, dates or words needs a new approval. No advertising token is stored, because no account is connected.
 
+The phone app reaches the database only through `/mobile` on the site, which allows a fixed list of calls and adds its own key. Row level security and the functions' own checks apply as they do on the website. Sign-in has the same limits. The sign-in is kept in the phone's protected storage, and Android backups are off.
+
+Phone alerts are queued in two server-only tables. Before each one is sent, the database checks that the person is still signed in on that phone, still in the company, and has passed the second step where the company asks for it.
+
 ## Platform permission matrix
 
 | Role | Companies | Support access | Plans | Finance | Operations | Leads | Audit | Settings | Website |

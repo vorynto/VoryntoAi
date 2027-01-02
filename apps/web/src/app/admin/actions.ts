@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { ActionState } from "@/components/form";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { STATES } from "@/lib/content/places";
-import { dispatchEmails } from "@/lib/email/dispatch";
+import { sendNotices } from "@/lib/send-notices";
 import { errorMessage } from "@/lib/errors";
 import { isInterval, INTERVALS, toCode } from "@/lib/format";
 import { sendRefund } from "@/lib/payments";
@@ -33,7 +33,7 @@ export async function createCompany(_: ActionState, data: FormData): Promise<Act
   if (str(data, "name").length < 2) return { error: "Enter the company name." };
   const { data: id, error } = await db.rpc("admin_create_company", { p_company: { name: str(data, "name"), business_category: str(data, "business_category"), state: str(data, "state"), city: str(data, "city"), gstin: str(data, "gstin"), country: "IN" }, p_owner_email: email.data, p_plan_version: s.value.version, p_interval: s.value.interval, p_mode: s.value.mode, p_amount: s.value.amount as number, p_ends_at: s.value.end, p_note: str(data, "note") });
   if (error) return { error: errorMessage(error) };
-  after(() => dispatchEmails()); revalidatePath("/admin", "layout"); redirect(`/admin/companies/${id}`);
+  after(() => sendNotices()); revalidatePath("/admin", "layout"); redirect(`/admin/companies/${id}`);
 }
 export async function connectWhatsApp(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const { error } = await db.rpc("admin_connect_whatsapp", { p_tenant: str(data, "tenant"), p_brand: str(data, "brand"), p_name: str(data, "name"), p_phone: str(data, "phone"), p_phone_number_id: str(data, "phone_number_id"), p_waba_id: str(data, "waba_id") });
@@ -119,7 +119,7 @@ export async function setRelease(_: ActionState, data: FormData): Promise<Action
 }
 export async function retryProvisioning(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const { data: r, error } = await db.rpc("admin_retry_provisioning", { p_order: str(data, "order") });
-  if (error) return { error: errorMessage(error) }; after(() => dispatchEmails()); revalidatePath("/admin", "layout");
+  if (error) return { error: errorMessage(error) }; after(() => sendNotices()); revalidatePath("/admin", "layout");
   const x = r as { status: string; error?: string }; return x.status === "succeeded" ? { ok: "Provisioned." } : { error: `Still failing: ${x.error}` };
 }
 export async function setLeadStatus(_: ActionState, data: FormData): Promise<ActionState> {
@@ -141,7 +141,7 @@ export async function checkRefund(_: ActionState, data: FormData): Promise<Actio
   const s = await getStaff(); if (!s.can("finance.refund")) return { error: errorMessage({ message: "FORBIDDEN" }) }; const { data: r } = await s.db.from("refunds").select("id").eq("id", str(data, "refund")).maybeSingle(); return r ? pushRefund(r.id) : { error: errorMessage({ message: "NOT_FOUND" }) };
 }
 async function pushRefund(id: string): Promise<ActionState> {
-  const r = await sendRefund(id); revalidatePath("/admin", "layout"); if ("error" in r) return r; after(() => dispatchEmails()); return r.status === "failed" ? { error: "The gateway says this refund failed." } : { ok: r.status === "done" ? "Refunded." : "Sent. The gateway is still working on it." };
+  const r = await sendRefund(id); revalidatePath("/admin", "layout"); if ("error" in r) return r; after(() => sendNotices()); return r.status === "failed" ? { error: "The gateway says this refund failed." } : { ok: r.status === "done" ? "Refunded." : "Sent. The gateway is still working on it." };
 }
 export async function saveStaffStep(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const { error } = await db.rpc("admin_save_setting", { p_key: "security", p_value: { staff_second_step: data.get("on") === "on" } }); return error ? { error: errorMessage(error) } : done("/admin", "Saved.");
@@ -165,7 +165,7 @@ export async function saveProvider(_: ActionState, data: FormData): Promise<Acti
 }
 export async function reviewPage(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const what = str(data, "do"), { error } = await db.rpc("review_landing_page", { p_page: str(data, "page"), p_do: what, p_note: str(data, "note") }); if (error) return { error: errorMessage(error) };
-  after(() => dispatchEmails()); return done("/admin/pages", what === "take_down" ? "Taken down. We told the company why." : what === "allow" ? "They can publish it again." : "Closed. The page stays online.");
+  after(() => sendNotices()); return done("/admin/pages", what === "take_down" ? "Taken down. We told the company why." : what === "allow" ? "They can publish it again." : "Closed. The page stays online.");
 }
 export async function fixError(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const { error } = await db.rpc("admin_fix_site_error", { p_fingerprint: str(data, "error") }); return error ? { error: errorMessage(error) } : done("/admin/system", "Removed from the list.");
@@ -183,5 +183,5 @@ export async function deleteGuidance(_: ActionState, data: FormData): Promise<Ac
 }
 export async function reviewAddress(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const what = str(data, "do"), { error } = await db.rpc("admin_page_domain", { p_domain: str(data, "domain"), p_do: what, p_note: str(data, "note") }); if (error) return { error: errorMessage(error) };
-  after(() => dispatchEmails()); return done("/admin/pages", what === "connected" ? "Marked as connected. We told the company." : what === "cleared" ? "Cleared." : what === "stop" ? "Stopped. We told the company why. Take it out of our hosting too if it shouldn’t come back." : "They can use it again. Mark it as connected to switch it on.");
+  after(() => sendNotices()); return done("/admin/pages", what === "connected" ? "Marked as connected. We told the company." : what === "cleared" ? "Cleared." : what === "stop" ? "Stopped. We told the company why. Take it out of our hosting too if it shouldn’t come back." : "They can use it again. Mark it as connected to switch it on.");
 }
