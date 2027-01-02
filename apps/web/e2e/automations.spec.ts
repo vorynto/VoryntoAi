@@ -19,3 +19,10 @@ test("a timed automation offers only what works without a lead, and salespeople 
   await logIn(page, owner); await page.goto(at("automation/new?from=weekly")); await expect(page.getByLabel("Add a step").locator("option")).toHaveText(["Choose what to do", "Create a task", "Tell someone", "Wait"]); await page.getByRole("button", { name: "Save without turning on" }).click(); await page.waitForURL(/automation\/[0-9a-f-]{36}/); await page.goto(at("automation")); await expect(page.getByText("Every Monday at 09:30")).toBeVisible();
   await page.context().clearCookies(); await logIn(page, seller); await page.goto(at("automation")); await expect(page.getByRole("heading", { name: "Marketing Automation", level: 1 })).toHaveCount(0);
 });
+test("two paths, chosen by what the lead says", async ({ page }) => {
+  page.on("dialog", (d) => d.accept()); await logIn(page, owner); await page.goto(at("automation/new?from=paths")); await expect(page.getByLabel("Step 1, if so").or(page.getByLabel("Step 2, if so")).first()).toBeVisible(); const other = page.getByLabel("Add a step otherwise").first(); await other.selectOption({ label: "Create a task" }); await page.getByLabel("What needs doing").last().fill("Slow lane task");
+  for (const s of await page.getByLabel("Give it to").all()) await s.selectOption({ label: "Selvi Sales" });
+  await page.getByRole("button", { name: "Save and turn on" }).click(); await expect(page.getByRole("button", { name: "Turn off" })).toBeVisible(); const url = page.url();
+  await page.goto(at("crm/new")); await page.getByLabel("Name", { exact: true }).fill("Walk-in Mani"); await page.getByLabel("Phone").fill("9840033333"); await page.getByRole("button", { name: /Add lead|Save lead/ }).click(); await page.waitForURL(/crm\/[0-9a-f-]{36}/); await expect(page.getByRole("link", { name: "Slow lane task" })).toBeVisible();
+  await page.goto(url); await expect(page.getByLabel("Add a step otherwise")).toHaveCount(1); await page.setViewportSize({ width: 360, height: 740 }); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

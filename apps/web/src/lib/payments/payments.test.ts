@@ -22,6 +22,17 @@ describe("Razorpay adapter", () => {
     expect(rp.verifyWebhook(...hook("payment.failed"))?.event.type).toBe("failed");
     expect(rp.verifyWebhook(...hook("refund.created"))?.event.type).toBe("ignored");
   });
+  const back = { id: "rfnd_1", payment_id: "pay_1", amount: 500, currency: "INR", status: "processed", receipt: "6a1d3a52-1111-4222-8333-444455556666" }, want = { id: back.receipt, paymentId: "pay_1", amountMinor: 500 };
+  it("reads refund notices, with our own id only when it is one", () => {
+    const send = (r: object) => { const body = JSON.stringify({ event: "refund.processed", payload: { payment: { entity }, refund: { entity: { ...back, ...r } } } }); return rp.verifyWebhook(body, new Headers({ "x-razorpay-signature": hmac(cfg.webhookSecret, body) }))?.event; };
+    expect(send({})).toEqual({ type: "refund", paymentId: "pay_1", refundId: "rfnd_1", ours: back.receipt, amountMinor: 500, currency: "INR", status: "done" }); expect(send({ receipt: "typed by hand", status: "pending" })).toMatchObject({ ours: null, status: "processing" });
+  });
+  it("looks for a refund it already sent before sending one, and tells a refusal from a lost answer", async () => {
+    const steps = (...r: [unknown, number?][]) => vi.fn(async () => { const [j, st] = r.shift()!; return new Response(JSON.stringify(j), { status: st ?? 200 }); }), run = (f: ReturnType<typeof steps>) => new RazorpayProvider(cfg, f as unknown as typeof fetch).refund(want);
+    const found = steps([{ items: [back] }]); expect(await run(found)).toMatchObject({ refundId: "rfnd_1", status: "done" }); expect(found).toHaveBeenCalledTimes(1);
+    const made = steps([{ items: [{ ...back, receipt: null }] }], [back]); expect(await run(made)).toMatchObject({ status: "done" }); expect(JSON.parse((made.mock.calls as unknown as [string, RequestInit][])[1]![1].body as string)).toEqual({ amount: 500, speed: "normal", receipt: back.receipt });
+    expect(await run(steps([{ items: [] }], [{ error: { description: "Too old" } }, 400], [{ items: [] }]))).toEqual({ refused: "Too old" }); expect(await run(steps([{ items: [] }], [{}, 400], [{ items: [back] }]))).toMatchObject({ refundId: "rfnd_1" }); await expect(run(steps([{ items: [] }], [{}, 502]))).rejects.toThrow(/502/);
+  });
   it("rejects a wrong secret and survives malformed JSON", () => {
     expect(rp.verifyWebhook(...hook("payment.captured", "other"))).toBeNull();
     expect(rp.verifyWebhook("{", new Headers({ "x-razorpay-signature": hmac(cfg.webhookSecret, "{") }))).toBeNull();

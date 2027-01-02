@@ -29,9 +29,9 @@
 
 **Before launch**
 1. Razorpay in test mode, then live
-2. Two-factor for staff, then for everyone
+2. Two-factor for staff, then for everyone (done)
 3. CAPTCHA
-4. Refunds and credit notes
+4. Refunds and credit notes (done, in practice mode)
 5. Error tracking and uptime alerts
 
 **Start now, because approval takes weeks**

@@ -1,4 +1,5 @@
 "use server";
+import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/components/form";
@@ -7,11 +8,14 @@ import { env } from "@/lib/env";
 import { errorMessage } from "@/lib/errors";
 import { readEmailLink, safeNext } from "@/lib/format";
 import { clientInfo, withinRate } from "@/lib/request";
+import { stepPending } from "@/lib/second-step";
 import { serviceClient, userClient } from "@/lib/supabase/server";
 
 const email = z.email("Enter a valid email address.").max(254).transform((v) => v.toLowerCase());
 const password = z.string().min(10, "Use at least 10 characters.").max(72, "Use 72 characters or fewer.").regex(/[A-Za-z]/, "Include at least one letter.").regex(/\d/, "Include at least one number.");
 const slow = { error: "Too many attempts. Wait a few minutes and try again." };
+/** Straight to the code page when this person uses a second step, so the address and the page always match. */
+const enter = async (db: Awaited<ReturnType<typeof userClient>>, user: User | null, next: string): Promise<never> => redirect(user && (await stepPending(db, user)) ? `/second-step?next=${encodeURIComponent(next)}` : next);
 const link = (path: string, next: string) => `${env().NEXT_PUBLIC_SITE_URL}${path}?next=${encodeURIComponent(next)}`;
 
 export async function signUp(_: ActionState, data: FormData): Promise<ActionState> {
@@ -46,10 +50,10 @@ export async function signIn(_: ActionState, data: FormData): Promise<ActionStat
   const r = z.object({ email, password: z.string().min(1, "Enter your password.") }).safeParse(Object.fromEntries(data));
   if (!r.success) return { error: r.error.issues[0]!.message };
   if (!(await withinRate("login", 10, 600, r.data.email)) || !(await withinRate("login-ip", 60, 600))) return slow;
-  const { error } = await (await userClient()).auth.signInWithPassword(r.data);
+  const db = await userClient(), { data: got, error } = await db.auth.signInWithPassword(r.data);
   if (error?.code === "email_not_confirmed") return { error: "Confirm your email first. Check your inbox for the link." };
   if (error) return { error: "That email and password don’t match." };
-  redirect(safeNext(data.get("next")));
+  return enter(db, got.user, safeNext(data.get("next")));
 }
 export async function sendMagicLink(_: ActionState, data: FormData): Promise<ActionState> {
   const r = email.safeParse(data.get("email"));
@@ -82,9 +86,9 @@ export async function updatePassword(_: ActionState, data: FormData): Promise<Ac
 export async function confirmLink(_: ActionState, data: FormData): Promise<ActionState> {
   const r = z.object({ token_hash: z.string().min(10), type: z.enum(["signup", "magiclink", "recovery"]) }).safeParse(Object.fromEntries(data));
   if (!r.success) return { error: "This link is incomplete. Open it again from the email." };
-  const { error } = await (await userClient()).auth.verifyOtp(r.data);
+  const db = await userClient(), { data: got, error } = await db.auth.verifyOtp(r.data);
   if (error) return { error: "This link has expired or was already used. Ask for a new one." };
-  redirect(safeNext(data.get("next")));
+  return enter(db, got.user, safeNext(data.get("next")));
 }
 /** For a link that won't open because the reader's network blocks its address. The same one-time token, checked the same way. */
 export async function usePastedLink(state: ActionState, data: FormData): Promise<ActionState> {

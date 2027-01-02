@@ -4,7 +4,7 @@ import { errorMessage } from "@/lib/errors";
 import { serviceClient } from "@/lib/supabase/server";
 import { RazorpayProvider } from "./razorpay";
 import { SandboxProvider } from "./sandbox";
-import type { PaymentEvent, PaymentProvider } from "./types";
+import type { PaymentEvent, PaymentProvider, RefundReport } from "./types";
 
 export function razorpay() {
   const e = env();
@@ -18,6 +18,7 @@ export const activeProvider = (): PaymentProvider => (env().PAYMENT_PROVIDER ===
 export async function applyPaymentEvent(provider: string, event: PaymentEvent): Promise<"processed" | "ignored"> {
   if (event.type === "ignored") return "ignored";
   const db = serviceClient();
+  if (event.type === "refund") return (await saveRefund(provider, event)) === "unknown_payment" ? "ignored" : "processed";
   const base = { p_provider: provider, p_provider_order_id: event.providerOrderId, p_provider_payment_id: event.paymentId, p_amount: event.amountMinor, p_currency: event.currency };
   const { data, error } = event.type === "captured"
     ? await db.rpc("record_payment", { ...base, p_method: event.method })
@@ -27,6 +28,22 @@ export async function applyPaymentEvent(provider: string, event: PaymentEvent): 
   if (r.outcome === "unknown_order") return "ignored";
   if (event.type === "captured" && r.order_id && ["recorded", "already_recorded"].includes(r.outcome)) await provisionOrder(r.order_id);
   return "processed";
+}
+
+async function saveRefund(provider: string, r: RefundReport) {
+  const { data, error } = await serviceClient().rpc("record_refund", { p_provider: provider, p_provider_payment_id: r.paymentId, p_provider_refund_id: r.refundId, p_refund: r.ours as string, p_amount: r.amountMinor, p_currency: r.currency, p_status: r.status });
+  if (error) throw new Error(`Recording refund failed: ${error.message}`); return data;
+}
+/** Sends a refund staff asked for, or asks the gateway how it is going. Safe to repeat: the gateway knows our refund id. */
+export async function sendRefund(refundId: string): Promise<{ error: string } | { status: "processing" | "done" | "failed" }> {
+  const db = serviceClient(); const { data: r } = await db.from("refunds").select("id, amount_minor, currency, provider, status, payments(provider_payment_id)").eq("id", refundId).maybeSingle(); if (!r?.payments) return { error: errorMessage({ message: "NOT_FOUND" }) };
+  if (r.status === "done" || r.status === "failed") return { status: r.status }; const gateway = activeProvider(), payment = r.payments.provider_payment_id;
+  if (gateway.name !== r.provider) return { error: "This was paid through a different gateway. Refund it there." };
+  try {
+    const a = await gateway.refund({ id: r.id, paymentId: payment, amountMinor: r.amount_minor, currency: r.currency });
+    if ("refused" in a) { const { error } = await db.rpc("record_refund", { p_provider: r.provider, p_provider_payment_id: payment, p_provider_refund_id: null as unknown as string, p_refund: r.id, p_amount: r.amount_minor, p_currency: r.currency, p_status: "failed", p_failure: a.refused }); if (error) throw new Error(error.message); return { error: `The gateway refused it: ${a.refused}` }; }
+    await saveRefund(r.provider, a); return { status: a.status };
+  } catch (e) { console.error("Refund not confirmed", { refundId, error: String(e) }); return { error: "The gateway didn’t confirm this refund. Press “Check again” on it below. It can’t be refunded twice." }; }
 }
 
 /** A failure is stored on the job and retried by the lifecycle cron, so it is logged rather than thrown. */

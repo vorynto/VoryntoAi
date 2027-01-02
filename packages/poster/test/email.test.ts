@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailBlock, emailBriefSchema, emailByRules, emailProblems, personal, renderEmailCampaign } from "../src/email.ts";
+import { EMAIL_DESIGNS, emailBlock, emailBriefSchema, emailByRules, emailProblems, personal, renderEmailCampaign } from "../src/email.ts";
 const at = { picture: (id: string) => `https://x.in/p/${id}`, link: (n: number) => `https://x.in/go/${n}`, stop: "https://x.in/stop" };
 const base = { subject: "For {name}", preview: "", name: "Priya Raman", brand: { name: "Tea & Co", color: "#ffcc00" }, address: "12 Anna Salai\nChennai", logo: null };
 describe("emails", () => {
@@ -16,5 +16,10 @@ describe("emails", () => {
   it("starts from the person's own words, with offer and link as typed", () => {
     const b = emailBriefSchema.parse({ about: "New beans from Coorg. Come and taste them this week.", offer: "₹499 for 500 g", link: "https://k.in/beans", language: "en" }); const e = emailByRules(b); expect(e.subject).toBe("New beans from Coorg"); expect(e.content.blocks.map((x) => [x.type, x.text])).toEqual([["heading", "New beans from Coorg"], ["text", "Come and taste them this week."], ["offer", "₹499 for 500 g"], ["button", "See more"]]);
     expect(emailByRules({ ...b, about: "Diwali sale" }).content.blocks[1]!.text).toBe("Diwali sale"); expect(emailBriefSchema.safeParse({ ...b, link: "javascript:x" }).success).toBe(false); expect(emailProblems(e, true)).toEqual([]); expect(emailProblems({ subject: "", content: { blocks: [emailBlock("image"), emailBlock("button")] } }, false)).toHaveLength(5);
+  });
+  it("fills each ready-made design from the same words, leaving pictures to choose", () => {
+    const b = emailBriefSchema.parse({ about: "New beans from Coorg. Come and taste them this week.", offer: "₹499", link: "https://k.in", language: "en" }), types = (design: keyof typeof EMAIL_DESIGNS, x = {}) => emailByRules({ ...b, ...x, design }).content.blocks.map((v) => v.type);
+    expect(b.design).toBe("simple"); expect(types("offer")).toEqual(["offer", "button", "divider", "heading", "text"]); expect(emailByRules({ ...b, design: "letter" }).content.blocks[0]!.text).toBe("Hi {name},"); expect(emailByRules({ ...b, design: "letter" }).content.blocks[1]!.text).toBe(b.about); expect(types("letter", { language: "ta" })).toEqual(["text", "offer", "button"]); expect(types("news", { offer: "", link: "" })).toEqual(["image", "heading", "text", "divider", "heading", "text", "divider", "heading", "text"]);
+    for (const d of Object.keys(EMAIL_DESIGNS) as (keyof typeof EMAIL_DESIGNS)[]) expect(emailByRules({ ...b, design: d }).content.blocks.length).toBeLessThanOrEqual(20);
   });
 });

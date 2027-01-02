@@ -19,10 +19,10 @@
 - **Do not use the small test model for Indian languages.** Its Hindi captions were often nonsense, and the copy check cannot judge meaning. Compare larger models first.
 - **A native speaker should check posters and captions in each Indian language.** Script shaping is tested, wording is not.
 - **Razorpay has never been run against a real account.**
-- **Refunds are manual.** Duplicate and mismatched payments are flagged in Finance; refund them in the gateway dashboard. There are no credit notes.
+- **Refunds have only run in practice mode.** The Razorpay part is tested against its published guide, not a real account. Confirm the refund notices (`refund.processed`, `refund.failed`) and a small refund with real keys. A refund doesn't stop a plan: suspend the company for that. An accountant should check the credit note.
 - **Legal pages are drafts**, and GST treatment needs an accountant.
 - **Prices in `seed.sql` are examples.**
-- **No two-factor screen.** Supabase has it enabled, but the app cannot enrol anyone. Super Admin accounts should not go live without it.
+- **Super Admin accounts should turn on the second sign-in step before launch,** then require it in Settings. Someone who loses both their phone and recovery codes can only be helped from the Supabase dashboard. There is one app for each person, and no text-message codes.
 - **No CAPTCHA** on sign-up, contact, trial or enquiry forms. Forms have a hidden trap field and hourly limits, but a determined sender could use up a company’s monthly leads.
 
 - **Landing pages are public pages on our own domain.** Nobody reviews them. Suspending a workspace takes its pages down, but there is no way for visitors to report one.

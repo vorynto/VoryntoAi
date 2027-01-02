@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { stepPending } from "@/lib/second-step";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Refreshes the session cookie and sends signed-out visitors to login. Authorization itself happens in pages, actions and the database. */
@@ -24,6 +25,11 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
+  }
+  // Form actions go through: each one checks for itself, and the database refuses them until the code is entered.
+  if (!request.headers.has("next-action") && (await stepPending(supabase, data.user))) {
+    const url = request.nextUrl.clone(); url.pathname = "/second-step"; url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(url); response.cookies.getAll().forEach((c) => redirect.cookies.set(c)); return redirect;
   }
   return response;
 }

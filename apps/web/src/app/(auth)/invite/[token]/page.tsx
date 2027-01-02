@@ -1,6 +1,6 @@
 import { ActionForm, Submit } from "@/components/form";
 import { ButtonLink, Notice } from "@/components/ui";
-import { getUser } from "@/lib/session";
+import { getUser, requireUser } from "@/lib/session";
 import { anonClient } from "@/lib/supabase/server";
 import { acceptInvite, signOut } from "../../actions";
 export const metadata = { title: "Invitation" };
@@ -8,7 +8,7 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
   const { token } = await params;
   const { data } = await anonClient().rpc("preview_invitation", { p_token: token });
   const inv = data as { company: string; email: string; status: string } | null;
-  const user = await getUser();
+  const user = await getUser(); if (user) await requireUser(`/invite/${token}`);
   if (!inv || !["pending", "accepted"].includes(inv.status)) return <><h1 className="text-[27px]">This invitation isn’t valid</h1><p className="mt-2 text-muted">It may have expired or been withdrawn. Ask the person who invited you to send a new one.</p></>;
   const next = encodeURIComponent(`/invite/${token}`);
   return (

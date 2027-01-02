@@ -1,5 +1,14 @@
 # Progress
 
+## 2 January 2027: two paths, email designs, a second sign-in step and refunds
+
+- **Automations can take one of two paths,** such as calling ad leads in 15 minutes and everyone else the next day. Both paths join again below.
+- **Six ready-made email designs** to start from. The words, offer and link are the customer's own.
+- **Second sign-in step:** a code from a phone app, with recovery codes. A company can require it for everyone, and so can Vorynto for its staff.
+- **Refunds and credit notes:** staff refund all or part of a payment in Finance. The customer gets an email and a credit note in Billing. Practice mode only until Razorpay is connected.
+
+**Next:** automatic renewals, scheduled reports, subtasks, landing page tests, then the connections that need outside accounts.
+
 ## 2 January 2027: the supplied design, first part
 
 - **The new look is everywhere:** dark and light themes, type, icons, buttons, cards, website header and footer, and the workspace and Super Admin frame.
@@ -37,7 +46,7 @@
 
 **On the hosted database** since 2 January 2027. All thirty migrations match the tested local copy.
 
-**Not built:** different paths for different answers (branches), and moving a series when a lead replies.
+**Not built:** moving a series when a lead replies.
 
 ## 1 January 2027: email marketing (beta)
 
@@ -213,7 +222,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 - **Automations:** five things can start one (new lead, repeat enquiry, a stage, a lead nobody has contacted, a set time) and eight steps can follow. Drafts, versions that can come back, a try-out that changes nothing, and a record of every run.
 - **Fixed:** someone limited to their own leads could change a lead that had no owner, if they had its id.
 
-**Not built:** a drag-and-drop canvas, branches, approvals inside an automation, and WhatsApp or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
+**Not built:** a drag-and-drop canvas, paths inside paths, approvals inside an automation, and WhatsApp or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
 
 **On the hosted database** since 30 December 2026. All fifteen migrations match the tested local copy.
 

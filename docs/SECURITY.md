@@ -45,9 +45,13 @@ Also: content security policy, HSTS, no framing, HTTP-only cookies, and invitati
 - `MARKETING_SMTP_URL` is used only by the worker.
 - Advertising, telephony and customers’ own WhatsApp tokens must be encrypted in their own server-only table when those modules arrive.
 
+## Second sign-in step
+
+Codes come from an authenticator app, through Supabase Auth. `public.second_step_gate()` runs before every request to the database API and refuses anyone who has set up a second step and not passed it. A company, or Vorynto for its staff, can require it: `app.is_member()` and `app.platform_can()` then say no without it. Recovery codes are stored as hashes, work once, and turn the second step off. The gate is set on the `authenticator` role (`pgrst.db_pre_request`), so restoring to a new project needs that line of `20270126000100_second_step.sql` again.
+
 ## Known gaps
 
-No two-factor screen, no CAPTCHA, and the content policy still allows inline scripts. No outside penetration test has been done. Details in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+No CAPTCHA, and the content policy still allows inline scripts. No outside penetration test has been done. Details in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Company permission matrix
 

@@ -16,7 +16,7 @@ const home = (slug: string) => `/app/${slug}/modules/email`;
 const none = null as unknown as string;
 export async function createEmail(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const brand = id(d, "brand"); if (!brand) return { error: "Choose a brand." };
-  const b = emailBriefSchema.safeParse({ about: str(d, "about"), offer: str(d, "offer"), button: str(d, "button"), link: str(d, "link"), language: str(d, "language") }); if (!b.success) return { error: b.error.issues[0]!.message };
+  const b = emailBriefSchema.safeParse({ about: str(d, "about"), offer: str(d, "offer"), button: str(d, "button"), link: str(d, "link"), language: str(d, "language"), design: str(d, "design") || undefined }); if (!b.success) return { error: b.error.issues[0]!.message };
   const own = emailByRules(b.data);
   const { data, error } = await w.db.rpc("save_email", { p_tenant: w.tenant.id, p_email: none, p_expected: none, p_brand: brand, p_name: str(d, "name") || own.subject, p_subject: own.subject, p_preview: own.preview, p_content: own.content, p_audience: "", p_brief: b.data, p_write: str(d, "ai") === "yes", p_idempotency_key: id(d, "key") ?? randomUUID() });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/${(data as { id: string }).id}`);

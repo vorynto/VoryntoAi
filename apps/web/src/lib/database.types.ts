@@ -595,6 +595,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"credit_notes": {
+                  Row: {
+                    "buyer": NonNullable<Json>,"currency": string,"id": string,"invoice_date": string,"invoice_id": string,"invoice_number": string,"issued_at": string,"number": string,"refund_id": string,"seller": NonNullable<Json>,"tax_breakdown": NonNullable<Json>,"tax_minor": number,"taxable_minor": number,"tenant_id": string,"total_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer": NonNullable<Json>,"currency": string,"id"?: string,"invoice_date": string,"invoice_id": string,"invoice_number": string,"issued_at"?: string,"number": string,"refund_id": string,"seller": NonNullable<Json>,"tax_breakdown"?: NonNullable<Json>,"tax_minor": number,"taxable_minor": number,"tenant_id": string,"total_minor": number
+                  }
+                  Update: {
+                    "buyer"?: NonNullable<Json>,"currency"?: string,"id"?: string,"invoice_date"?: string,"invoice_id"?: string,"invoice_number"?: string,"issued_at"?: string,"number"?: string,"refund_id"?: string,"seller"?: NonNullable<Json>,"tax_breakdown"?: NonNullable<Json>,"tax_minor"?: number,"taxable_minor"?: number,"tenant_id"?: string,"total_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_notes_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_refund_id_fkey"
+      columns: ["refund_id"]
+isOneToOne: true
+      referencedRelation: "refunds"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"design_versions": {
                   Row: {
                     "asset_ids": (string)[],"batch_id": string | null,"created_at": string,"created_by": string | null,"design_id": string,"document": NonNullable<Json>,"id": string,"made_with": string,"name": string,"number": number,"tenant_id": string
@@ -1863,6 +1895,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"recovery_codes": {
+                  Row: {
+                    "code_hash": string,"created_at": string,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_at"?: string,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_at"?: string,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"created_by": string | null,"currency": string,"done_at": string | null,"failure": string | null,"id": string,"order_id": string,"payment_id": string,"provider": string,"provider_refund_id": string | null,"reason": string,"status": string,"tenant_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"created_by"?: string | null,"currency": string,"done_at"?: string | null,"failure"?: string | null,"id"?: string,"order_id": string,"payment_id": string,"provider": string,"provider_refund_id"?: string | null,"reason"?: string,"status"?: string,"tenant_id"?: string | null
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"done_at"?: string | null,"failure"?: string | null,"id"?: string,"order_id"?: string,"payment_id"?: string,"provider"?: string,"provider_refund_id"?: string | null,"reason"?: string,"status"?: string,"tenant_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission_key": string,"role_id": string,"tenant_id": string
@@ -2637,14 +2721,14 @@ isOneToOne: false
                   ]
                 },"tenants": {
                   Row: {
-                    "business_category": string | null,"business_profile": NonNullable<Json>,"city": string | null,"country": string,"created_at": string,"created_by": string | null,"gstin": string | null,"id": string,"name": string,"onboarding_completed_at": string | null,"slug": string,"source": string,"state": string | null,"status": string,"status_reason": string | null,"updated_at": string,"website": string | null
+                    "business_category": string | null,"business_profile": NonNullable<Json>,"city": string | null,"country": string,"created_at": string,"created_by": string | null,"gstin": string | null,"id": string,"name": string,"onboarding_completed_at": string | null,"require_second_step": boolean,"slug": string,"source": string,"state": string | null,"status": string,"status_reason": string | null,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_category"?: string | null,"business_profile"?: NonNullable<Json>,"city"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"gstin"?: string | null,"id"?: string,"name": string,"onboarding_completed_at"?: string | null,"slug": string,"source"?: string,"state"?: string | null,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "business_category"?: string | null,"business_profile"?: NonNullable<Json>,"city"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"gstin"?: string | null,"id"?: string,"name": string,"onboarding_completed_at"?: string | null,"require_second_step"?: boolean,"slug": string,"source"?: string,"state"?: string | null,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "business_category"?: string | null,"business_profile"?: NonNullable<Json>,"city"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"gstin"?: string | null,"id"?: string,"name"?: string,"onboarding_completed_at"?: string | null,"slug"?: string,"source"?: string,"state"?: string | null,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"website"?: string | null
+                    "business_category"?: string | null,"business_profile"?: NonNullable<Json>,"city"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"gstin"?: string | null,"id"?: string,"name"?: string,"onboarding_completed_at"?: string | null,"require_second_step"?: boolean,"slug"?: string,"source"?: string,"state"?: string | null,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -3204,6 +3288,9 @@ isOneToOne: false
 "admin_reply_ticket":
 { Args: { "p_body": string,"p_then": string,"p_ticket": string }; Returns: string
                            },
+"admin_request_refund":
+{ Args: { "p_amount": number,"p_payment": string,"p_reason": string,"p_refund": string }; Returns: string
+                           },
 "admin_restore_site_doc":
 { Args: { "p_doc": string,"p_from": number,"p_version": number }; Returns: undefined
                            },
@@ -3556,6 +3643,9 @@ isOneToOne: false
 "forget_document":
 { Args: { "p_asset": string }; Returns: number
                            },
+"forget_recovery_codes":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "get_ai_status":
 { Args: { "p_tenant": string }; Returns: Json
                            },
@@ -3615,6 +3705,9 @@ isOneToOne: false
 "make_poster_size":
 { Args: { "p_design": string,"p_document": Json,"p_format": string,"p_name": string,"p_version": string }; Returns: string
                            },
+"make_recovery_codes":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "make_site_task":
 { Args: { "p_code": string,"p_details": string,"p_site": string,"p_title": string }; Returns: string
                            },
@@ -3671,6 +3764,9 @@ isOneToOne: false
                            },
 "record_payment_failure":
 { Args: { "p_amount": number,"p_currency": string,"p_provider": string,"p_provider_order_id": string,"p_provider_payment_id": string,"p_reason": string }; Returns: Json
+                           },
+"record_refund":
+{ Args: { "p_amount": number,"p_currency": string,"p_failure"?: string,"p_provider": string,"p_provider_payment_id": string,"p_provider_refund_id": string,"p_refund": string,"p_status": string }; Returns: string
                            },
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
@@ -3842,6 +3938,12 @@ isOneToOne: false
               "detail": string,"id": string,"kind": string,"title": string
             }[]
                            },
+"second_step_gate":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"second_step_state":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "send_chat_reply":
 { Args: { "p_body": string,"p_chat": string,"p_key": string,"p_seen": number,"p_with_ai": boolean }; Returns: number
                            },
@@ -3868,6 +3970,9 @@ isOneToOne: false
                            },
 "set_lead_rotation":
 { Args: { "p_tenant": string,"p_users": (string)[] }; Returns: undefined
+                           },
+"set_second_step_rule":
+{ Args: { "p_on": boolean,"p_tenant": string }; Returns: undefined
                            },
 "set_strategy_status":
 { Args: { "p_status": string,"p_strategy": string }; Returns: undefined
@@ -3943,6 +4048,9 @@ isOneToOne: false
                            },
 "update_member":
 { Args: { "p_brand_ids"?: (string)[],"p_membership": string,"p_role": string,"p_status": string,"p_tenant": string }; Returns: undefined
+                           },
+"use_recovery_code":
+{ Args: { "p_code": string,"p_user": string }; Returns: boolean
                            },
 "webhook_secret":
 { Args: { "p_webhook": string }; Returns: string

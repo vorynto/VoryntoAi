@@ -1,5 +1,9 @@
 /** Turns coded database errors into something a person can act on. Unknown errors never leak details. */
 const messages: Record<string, string> = {
+  SECOND_STEP_NEEDED: "Enter your sign-in code first. Reload the page.",
+  SECOND_STEP_FIRST: "Set up the second step for yourself first, under Sign-in security.",
+  NOT_REFUNDABLE: "That payment didn’t go through, so there’s nothing to refund.",
+  REFUND_TOO_MUCH: "That’s more than what’s left to refund on this payment.",
   EMAIL_NOT_VERIFIED: "Confirm your email address first. Check your inbox for the link.",
   COMPANY_REQUIRED: "Enter your company name.",
   PLAN_NOT_AVAILABLE: "That plan is no longer on sale. Choose another from the pricing page.",
@@ -201,7 +205,7 @@ const messages: Record<string, string> = {
   TOO_MANY_FACTS: "This workspace has 1,000 facts. Delete some you no longer need.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
-const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", no_lead: "this needs a lead, and a timed automation has none.", email: "choose an email. It has to be one marked Sent by an automation.", email_ready: "this email isn’t approved yet. Get it approved first.", email_brand: "this email belongs to another brand than the automation.", webhook: "choose a system." };
+const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", path: "a path can’t hold another pair of paths.", path_empty: "add a step to at least one of its paths.", no_lead: "this needs a lead, and a timed automation has none.", email: "choose an email. It has to be one marked Sent by an automation.", email_ready: "this email isn’t approved yet. Get it approved first.", email_brand: "this email belongs to another brand than the automation.", webhook: "choose a system." };
 const features: Record<string, string> = { email_sends: "marketing emails", video_generations: "videos", video_render_minutes: "video rendering minutes", automation_runs: "automation runs", brands: "brands", projects: "projects", users: "team members", poster_generations: "posters", storage_mb: "storage space", scheduled_posts: "scheduled posts", ai_credits: "AI credits", leads: "new leads", landing_pages: "live landing pages" };
 /** Errors that name the channel they are about. */
 const channel: Record<string, (name: string) => string> = {

@@ -92,6 +92,9 @@ export async function saveCompany(_: ActionState, data: FormData): Promise<Actio
   const { error } = await w.db.rpc("update_company", { p_tenant: w.tenant.id, p_company: r.data });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved." };
 }
+export async function saveStepRule(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const { error } = await w.db.rpc("set_second_step_rule", { p_tenant: w.tenant.id, p_on: data.get("on") === "on" }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved." };
+}
 export async function saveProfile(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data);
   const keys = ["description", "offerings", "audience", "locations", "objectives", "monthly_budget", "languages", "competitors", "differentiators", "social_profiles"] as const;

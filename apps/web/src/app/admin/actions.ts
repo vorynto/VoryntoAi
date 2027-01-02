@@ -9,6 +9,7 @@ import { STATES } from "@/lib/content/places";
 import { dispatchEmails } from "@/lib/email/dispatch";
 import { errorMessage } from "@/lib/errors";
 import { isInterval, INTERVALS, toCode } from "@/lib/format";
+import { sendRefund } from "@/lib/payments";
 import { getStaff } from "@/lib/session";
 
 /* Every function runs as the staff member. The database checks their platform permission and writes the audit entry. */
@@ -128,6 +129,19 @@ const settings = {
   billing: z.object({ tax_rate_bps: z.coerce.number().int().min(0).max(5000), grace_days: z.coerce.number().int().min(0).max(60), invoice_prefix: z.string().regex(/^[A-Z0-9]{2,6}$/, "Use 2 to 6 capital letters or numbers for the invoice prefix.") }),
   support: z.object({ hours, urgent_hours: hours, priority_hours: hours, priority_urgent_hours: hours }),
 };
+export async function refundPayment(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const amount = rupees(str(data, "amount")); if (!amount) return { error: "Enter an amount, for example 499 or 499.50." };
+  const { data: refund, error } = await db.rpc("admin_request_refund", { p_refund: str(data, "refund"), p_payment: str(data, "payment"), p_amount: amount, p_reason: str(data, "reason") }); return error ? { error: errorMessage(error) } : pushRefund(refund);
+}
+export async function checkRefund(_: ActionState, data: FormData): Promise<ActionState> {
+  const s = await getStaff(); if (!s.can("finance.refund")) return { error: errorMessage({ message: "FORBIDDEN" }) }; const { data: r } = await s.db.from("refunds").select("id").eq("id", str(data, "refund")).maybeSingle(); return r ? pushRefund(r.id) : { error: errorMessage({ message: "NOT_FOUND" }) };
+}
+async function pushRefund(id: string): Promise<ActionState> {
+  const r = await sendRefund(id); revalidatePath("/admin", "layout"); if ("error" in r) return r; after(() => dispatchEmails()); return r.status === "failed" ? { error: "The gateway says this refund failed." } : { ok: r.status === "done" ? "Refunded." : "Sent. The gateway is still working on it." };
+}
+export async function saveStaffStep(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_save_setting", { p_key: "security", p_value: { staff_second_step: data.get("on") === "on" } }); return error ? { error: errorMessage(error) } : done("/admin", "Saved.");
+}
 export async function saveSetting(_: ActionState, data: FormData): Promise<ActionState> {
   const { db } = await getStaff(); const key = z.enum(["branding", "company", "billing", "support"]).parse(data.get("key")); const shape = settings[key];
   const r = shape.safeParse(Object.fromEntries(Object.keys(shape.shape).map((k) => [k, str(data, k)])));

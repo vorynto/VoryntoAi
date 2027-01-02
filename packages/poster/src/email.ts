@@ -11,20 +11,33 @@ export const emailContentSchema = z.object({ blocks: z.array(block) });
 export type EmailContent = z.infer<typeof emailContentSchema>;
 export const emailBlock = (type: EmailBlockType, rest: Partial<EmailBlock> = {}): EmailBlock => ({ type, text: "", link: "", image: null, ...rest });
 
+/** Ready-made arrangements. A slot is filled from the person's words, or left for them to fill in. "extra" blocks start empty. */
+type Slot = "hello" | "heading" | "text" | "offer" | "button" | "image" | "divider" | "extra_heading" | "extra_text";
+export const EMAIL_DESIGNS = {
+  simple: { name: "Simple", about: "A heading, your text and a button.", slots: ["heading", "text", "offer", "button"] },
+  picture: { name: "Picture first", about: "A large picture above your words.", slots: ["image", "heading", "text", "offer", "button"] },
+  offer: { name: "Offer first", about: "The price or offer before anything else.", slots: ["offer", "button", "divider", "heading", "text"] },
+  letter: { name: "Letter", about: "Reads like a note from a person.", slots: ["hello", "text", "offer", "button"] },
+  invitation: { name: "Invitation", about: "A heading, a picture, and the details between two lines.", slots: ["heading", "image", "divider", "text", "offer", "divider", "button"] },
+  news: { name: "News", about: "One main story and two shorter ones you fill in.", slots: ["image", "heading", "text", "offer", "button", "divider", "extra_heading", "extra_text", "divider", "extra_heading", "extra_text"] },
+} as const satisfies Record<string, { name: string; about: string; slots: readonly Slot[] }>;
+export type EmailDesign = keyof typeof EMAIL_DESIGNS;
+
 const line = (max: number) => z.string().trim().max(max).default("");
 export const emailBriefSchema = z.object({
   about: z.string().trim().min(5, "Say what the email is about, in at least a few words.").max(1000, "Keep the description under 1,000 characters."),
-  offer: line(200), button: line(40), link: z.string().trim().max(490).regex(/^(https?:\/\/\S+)?$/i, "The link has to start with https://").default(""), language: z.enum(Object.keys(LANGUAGES) as [Language, ...Language[]]),
+  offer: line(200), button: line(40), link: z.string().trim().max(490).regex(/^(https?:\/\/\S+)?$/i, "The link has to start with https://").default(""), language: z.enum(Object.keys(LANGUAGES) as [Language, ...Language[]]), design: z.enum(Object.keys(EMAIL_DESIGNS) as [EmailDesign, ...EmailDesign[]]).default("simple"),
 });
 export type EmailBrief = z.infer<typeof emailBriefSchema>;
 /** Puts words together with the offer and link, which are always as typed. */
 export const assembleEmail = (b: EmailBrief, w: { heading: string; text: string; button: string }): EmailContent => ({
-  blocks: [...(w.heading ? [emailBlock("heading", { text: w.heading })] : []), emailBlock("text", { text: w.text }), ...(b.offer ? [emailBlock("offer", { text: b.offer })] : []), ...(b.link ? [emailBlock("button", { text: b.button || w.button, link: b.link })] : [])],
+  blocks: EMAIL_DESIGNS[b.design].slots.flatMap((s: Slot): EmailBlock[] => s === "heading" ? (w.heading ? [emailBlock("heading", { text: w.heading })] : []) : s === "text" ? [emailBlock("text", { text: w.text })] : s === "offer" ? (b.offer ? [emailBlock("offer", { text: b.offer })] : [])
+    : s === "button" ? (b.link ? [emailBlock("button", { text: b.button || w.button, link: b.link })] : []) : s === "hello" ? (b.language === "en" ? [emailBlock("text", { text: "Hi {name}," })] : []) : [emailBlock(s === "extra_heading" ? "heading" : s === "extra_text" ? "text" : s)]),
 });
 /** A starting point with no AI: the customer's own words. */
 export function emailByRules(b: EmailBrief): { subject: string; preview: string; content: EmailContent } {
   const [first = b.about, ...rest] = b.about.match(/[^.!?।\n]+[.!?।\n]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [b.about]; const title = clip(first.replace(/[.।]$/, ""), 70);
-  return { subject: title, preview: b.offer && !title.includes(b.offer) ? clip(b.offer, 120) : "", content: assembleEmail(b, { heading: title, text: rest.length ? b.about.slice(b.about.indexOf(first) + first.length).trim() || b.about : b.about, button: b.language === "en" ? "See more" : "" }) };
+  return { subject: title, preview: b.offer && !title.includes(b.offer) ? clip(b.offer, 120) : "", content: assembleEmail(b, { heading: title, text: rest.length && (EMAIL_DESIGNS[b.design].slots as readonly Slot[]).includes("heading") ? b.about.slice(b.about.indexOf(first) + first.length).trim() || b.about : b.about, button: b.language === "en" ? "See more" : "" }) };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
