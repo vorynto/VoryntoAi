@@ -2957,6 +2957,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tenant_looks": {
+                  Row: {
+                    "colour": string,"created_at": string,"is_on": boolean,"logo_path": string | null,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "colour": string,"created_at"?: string,"is_on"?: boolean,"logo_path"?: string | null,"name": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "colour"?: string,"created_at"?: string,"is_on"?: boolean,"logo_path"?: string | null,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_looks_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_looks_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_memberships": {
                   Row: {
                     "all_brands": boolean,"created_at": string,"id": string,"is_owner": boolean,"role_id": string | null,"status": string,"tenant_id": string,"updated_at": string,"user_id": string
@@ -4128,6 +4154,9 @@ isOneToOne: false
 "log_lead_activity":
 { Args: { "p_body": string,"p_done": boolean,"p_kind": string,"p_lead": string }; Returns: undefined
                            },
+"mail_name":
+{ Args: { "p_slug": string }; Returns: string
+                           },
 "make_chat_lead":
 { Args: { "p_chat": string }; Returns: string
                            },
@@ -4359,6 +4388,9 @@ isOneToOne: false
 "save_lead_stages":
 { Args: { "p_stages": Json,"p_tenant": string }; Returns: undefined
                            },
+"save_look":
+{ Args: { "p_colour": string,"p_logo": string,"p_name": string,"p_on": boolean,"p_tenant": string }; Returns: string
+                           },
 "save_media_folder":
 { Args: { "p_brand": string,"p_folder": string,"p_name": string,"p_tenant": string }; Returns: string
                            },
@@ -4572,6 +4604,9 @@ isOneToOne: false
 { Args: { "p_lead": string }; Returns: {
               "points": number,"reason": string
             }[]
+                           },
+"workspace_look":
+{ Args: { "p_tenant": string }; Returns: Json
                            },
 "write_as_customer":
 { Args: { "p_chat": string,"p_name": string,"p_number": string,"p_text": string }; Returns: string

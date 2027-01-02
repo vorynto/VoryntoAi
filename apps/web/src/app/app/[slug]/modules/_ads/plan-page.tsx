@@ -13,7 +13,7 @@ import { Decision } from "../poster_design/decision";
 import { archiveAdPlan, cancelAdWriting, deleteAdResults, recordRunning, saveAdResults, submitAdPlan } from "./actions";
 import { getPlan, OPEN } from "./data";
 import { Words } from "./words";
-const makers: Record<string, string> = { rules: "No AI model was available, so these are your own words. No AI credit was used.", local: "Vorynto’s own AI model wrote these words.", anthropic: "Claude wrote these words.", openai: "OpenAI wrote these words." };
+const makers: Record<string, string> = { rules: "No AI model was available, so these are your own words. No AI credit was used.", local: "Our own AI model wrote these words.", anthropic: "Claude wrote these words.", openai: "OpenAI wrote these words." };
 const reasons: Record<string, string> = { cancelled: "You cancelled the writing.", timed_out: "The writing waited too long to start.", subscription_inactive: "Your subscription stopped including this before the words were written." };
 const Fact = ({ name, children }: { name: string; children: React.ReactNode }) => <div><dt className="text-muted">{name}</dt><dd className="mt-0.5 font-medium break-words">{children}</dd></div>;
 

@@ -5,6 +5,7 @@ import { MenuLink, Shell, type NavGroup } from "@/components/shell";
 import { WatchNotices } from "@/components/watch-notices";
 import { Notice } from "@/components/ui";
 import { getCatalog } from "@/lib/catalog";
+import { lookStyle } from "@/lib/look";
 import { moduleOf, MODULES } from "@/lib/nav";
 import { indiaDay } from "@/lib/calendar";
 import { date } from "@/lib/format";
@@ -30,8 +31,8 @@ export default async function WorkspaceLayout({ children, params }: P & { childr
   ];
   const billing = w.can("billing.manage") && <Link href={`${base}/billing`} className="font-semibold underline">Open billing</Link>;
   return (
-    <Shell product={branding.product_name} home={base} who={{ name: w.tenant.name, note: w.membership.is_owner ? "Company owner" : (w.membership.roles?.name ?? "Workspace"), href: "/app?all=1" }} groups={groups} search={w.tenant.slug} alerts={{ href: `${base}/notifications`, count: notices.count ?? 0 }} person={w.user.email ?? "?"}
-      menu={<><p className="truncate px-2.5 pb-1 text-xs text-muted">{w.user.email}</p><MenuLink href={`${base}/notifications`}>Notifications</MenuLink><MenuLink href={`${base}/team`}>Staff & roles</MenuLink><MenuLink href={`${base}/settings`}>Workspace settings</MenuLink><MenuLink href="/account/security">Sign-in security</MenuLink><MenuLink href="/app?all=1">Switch workspace</MenuLink><MenuLink href="/">Public website</MenuLink><form action={signOut} className="border-t pt-2"><Submit variant="ghost" size="sm">Log out</Submit></form></>}>
+    <Shell product={branding.product_name} look={w.look && { name: w.look.name, style: lookStyle(w.look.colour), logo: w.look.logo ? `/api/looks/${w.tenant.id}?v=${w.look.logo.slice(-12, -4)}` : undefined }} home={base} who={{ name: w.tenant.name, note: w.membership.is_owner ? "Company owner" : (w.membership.roles?.name ?? "Workspace"), href: "/app?all=1" }} groups={groups} search={w.tenant.slug} alerts={{ href: `${base}/notifications`, count: notices.count ?? 0 }} person={w.user.email ?? "?"}
+      menu={<><p className="truncate px-2.5 pb-1 text-xs text-muted">{w.user.email}</p><MenuLink href={`${base}/notifications`}>Notifications</MenuLink><MenuLink href={`${base}/team`}>Staff & roles</MenuLink><MenuLink href={`${base}/settings`}>Workspace settings</MenuLink><MenuLink href="/account/security">Sign-in security</MenuLink><MenuLink href="/app?all=1">Switch workspace</MenuLink>{!w.look && <MenuLink href="/">Public website</MenuLink>}<form action={signOut} className="border-t pt-2"><Submit variant="ghost" size="sm">Log out</Submit></form></>}>
       <div className="mb-6 space-y-3 empty:hidden print:hidden">
         {w.tenant.status !== "active" ? <Notice tone="danger" title="This workspace is suspended">You can view everything but not make changes. <Link href={`${base}/support`} className="font-semibold underline">Contact support</Link></Notice>
           : blocked ? <Notice tone="danger" title="This workspace is read-only">The subscription has ended. Your data is safe. {billing || "Ask your company owner to renew."}</Notice>

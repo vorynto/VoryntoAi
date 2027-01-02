@@ -77,6 +77,8 @@ const messages: Record<string, string> = {
   INVALID_CALL_QUESTIONS: "Write up to eight questions of up to 200 characters each.", INVALID_CALL_HOURS: "Choose at least one day, and an end time after the start. Calls can be made between 10 am and 9 pm.",
   NUMBER_OFF: "This number is switched off in Settings.",
   OPTED_OUT: "They wrote STOP, so nothing more can be sent unless they write again.",
+  LOOK_NAME: "Use 2 to 40 characters for the name, without quotes or angle brackets.",
+  INVALID_LOOK: "Choose the colour and the logo again.",
   POST_SENDING: "This post is going out right now. Try again in a few minutes.",
   ACCOUNT_OFF: "Automatic posting is off for this channel.",
   ACCOUNT_TAKEN: "This brand already has a Page, or this Page belongs to another company here.",

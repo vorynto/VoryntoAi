@@ -138,3 +138,5 @@
 | D134 | Companies share their Page with our Meta business. We keep no customer tokens | Nothing to steal or renew for each company, and only the worker holds one key | Our staff connect each Page. Customers can't do it alone yet |
 | D135 | When a Facebook post may have gone out, it is never sent again by itself | Posting twice looks worse than asking someone to look | A person has to check now and then |
 | D136 | Posts dated before an account was switched on, or over six hours late, stay with people | Switching it on must not release a backlog, and a stale offer can do harm | A long stop of the worker means posting by hand |
+| D137 | White labelling covers the workspace and team emails, not sign-in, the web address or billing | We are the seller, so bills must name us. Sign-in happens before we know the company | An agency's clients still see our address |
+| D138 | A company's colour is lightened for dark screens and darkened for light ones until text is readable | Some brand colours can't be read on one of the two | The shade can differ a little from the brand's own |

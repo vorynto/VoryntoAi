@@ -173,6 +173,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "save_lead_form",
   "save_lead_source",
   "save_lead_stages",
+  "save_look",
   "save_media_folder",
   "save_notification_settings",
   "save_plan_post",
@@ -236,6 +237,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "update_member",
   "webhook_secret",
   "why_lead_score",
+  "workspace_look",
   "write_as_customer",
 ]
 `;

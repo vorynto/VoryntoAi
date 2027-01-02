@@ -1,5 +1,15 @@
 # Progress
 
+## 2 January 2027: white labelling
+
+- **A company's own name, logo and colour** replace ours for its team, in the workspace and on emails such as invitations. It is set under Settings, Your own branding.
+- **It needs a plan or add-on that includes White labelling.** Turn it on for a plan in Super Admin. If a company loses it, our branding comes back and its settings are kept.
+- **What stays ours:** the sign-in page, the web address, and everything about billing.
+
+**On the hosted database** since 2 January 2027. All forty-five migrations match the tested local copy.
+
+**Next:** controlled autopilot, then a company's own web address for landing pages.
+
 ## 2 January 2027: automatic posting and Facebook lead forms
 
 - **Automatic posting:** approved posts with a date can go out by themselves on Facebook and Instagram. Our staff connect the Page, and the company switches it on. Only the approved version goes out.
@@ -11,8 +21,6 @@
 **Not verified:** a real Page, Instagram account or lead form. See [INTEGRATIONS.md](INTEGRATIONS.md#social-publishing).
 
 **On the hosted database** since 2 January 2027. All forty-four migrations match the tested local copy.
-
-**Next:** white labelling.
 
 ## 2 January 2027: WhatsApp templates
 

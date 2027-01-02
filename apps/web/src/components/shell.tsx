@@ -1,24 +1,25 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- a private picture, shown only to people in the workspace */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
 import { SearchBox } from "./search-box";
 import { ThemeToggle } from "./theme";
 import { cx, Logo } from "./ui";
 export type NavItem = { href: string; label: string; icon: IconName; locked?: boolean; count?: number };
 export type NavGroup = { title?: string; items: NavItem[] };
-type Props = { product: string; home: string; who: { name: string; note: string; href?: string }; groups: NavGroup[]; search?: string; alerts?: { href: string; count: number }; person: string; menu: ReactNode; children: ReactNode };
+type Props = { product: string; /** A company’s own branding, in place of ours. */ look?: { name: string; style: CSSProperties; logo?: string } | null; home: string; who: { name: string; note: string; href?: string }; groups: NavGroup[]; search?: string; alerts?: { href: string; count: number }; person: string; menu: ReactNode; children: ReactNode };
 /** The frame around every signed-in page: the side menu, and the bar with search, theme, alerts and the person. */
-export function Shell({ product, home, who, groups, search, alerts, person, menu, children }: Props) {
+export function Shell({ product, look, home, who, groups, search, alerts, person, menu, children }: Props) {
   const path = usePathname(), all = groups.flatMap((g) => g.items), [openAt, setOpenAt] = useState<string>(), open = openAt === path; // another page closes the menu
   const current = all.filter((i) => path === i.href || path.startsWith(`${i.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const card = <><span className="avatar" aria-hidden="true">{who.name.charAt(0).toUpperCase()}</span><span className="min-w-0"><span className="block truncate text-sm font-bold">{who.name}</span><span className="block truncate text-xs text-muted">{who.note}</span></span></>;
   return (
-    <div className="md:grid md:min-h-dvh md:grid-cols-[215px_1fr] lg:grid-cols-[244px_1fr] print:block">
+    <div className={cx("md:grid md:min-h-dvh md:grid-cols-[215px_1fr] lg:grid-cols-[244px_1fr] print:block", look && "own-brand")} style={look?.style}>
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpenAt(undefined)} className="fixed inset-0 z-30 bg-black/50 md:hidden" />}
       <aside id="side" className={cx("h-dvh overflow-y-auto border-r bg-surface px-3.5 py-[21px] [scrollbar-width:thin] max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[255px] md:sticky md:top-0 md:block print:hidden", !open && "max-md:hidden")}>
-        <Link href={home} className="mx-[7px] mb-[22px] block"><Logo name={product} /></Link>
+        <Link href={home} className="mx-[7px] mb-[22px] block">{look ? look.logo ? <span className="inline-block rounded-lg bg-white p-2"><img src={look.logo} alt={look.name} className="h-9 max-w-44 object-contain" /></span> : <span className="block text-lg leading-snug font-extrabold break-words">{look.name}</span> : <Logo name={product} />}</Link>
         {who.href ? <Link href={who.href} title="Switch workspace" className="mx-[3px] mb-5 flex items-center gap-2.5 rounded-[10px] border p-[11px] hover:border-brand">{card}</Link> : <div className="mx-[3px] mb-5 flex items-center gap-2.5 rounded-[10px] border p-[11px]">{card}</div>}
         <nav aria-label="Workspace">
           {groups.map((g, i) => <div key={i}>{g.title && <p className="mx-2.5 mt-[19px] mb-1.5 text-[11px] tracking-[0.12em] text-muted uppercase">{g.title}</p>}<ul>{g.items.map((it) => (

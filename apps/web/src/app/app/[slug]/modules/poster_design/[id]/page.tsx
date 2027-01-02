@@ -14,7 +14,7 @@ const reasons: Record<string, string> = {
   subscription_inactive: "Your subscription stopped including posters before this one was made.", timed_out: "It waited too long to start.", asset_unavailable: "We couldn’t open the logo or photo. Upload it again, then retry.",
   cancelled: "You cancelled it.",
 };
-const makers: Record<string, string> = { rules: "They use your own words, because no AI model was available.", local: "Vorynto’s own AI model wrote the headline and supporting text.", anthropic: "Claude wrote the headline and supporting text.", openai: "OpenAI wrote the headline and supporting text." };
+const makers: Record<string, string> = { rules: "They use your own words, because no AI model was available.", local: "Our own AI model wrote the headline and supporting text.", anthropic: "Claude wrote the headline and supporting text.", openai: "OpenAI wrote the headline and supporting text." };
 export default async function Poster({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); if (!UUID.test(id)) notFound();
   const { data: d } = await w.db.from("designs").select("*, brands(name)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!d) notFound();

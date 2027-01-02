@@ -90,6 +90,7 @@
 - On Vercel the site and worker share one set of variables, so the site’s server can see AI keys. It never reads them, and browsers never receive them.
 - Numbers written as words ("fifty percent") are not caught by the copy check. Digits in Latin and Indian scripts are.
 - "Posted" means a person said so, or Meta accepted the post. Vorynto does not check later whether it is still there.
+- White labelling doesn't change the sign-in page, the list of workspaces, the web address or the small tab icon.
 - Instagram refuses tall pictures such as stories. Those are posted by hand.
 - Due reminders go out when the scheduler runs, so up to 5 minutes late, and only to whoever set the date.
 - The calendar uses India time for everyone.

@@ -10,6 +10,8 @@ import { errorMessage } from "@/lib/errors";
 import { isInterval } from "@/lib/format";
 import { runAutopay } from "@/lib/payments/autopay";
 import { getWorkspace } from "@/lib/session";
+import { BUCKET, prepareImage, UploadError } from "@/lib/studio";
+import { serviceClient } from "@/lib/supabase/server";
 
 /*
  * These actions run as the signed-in user. Permission, brand access, subscription state and limits are all
@@ -129,4 +131,13 @@ export async function stopAutopay(_: ActionState, data: FormData): Promise<Actio
 export async function cancelAddon(_: ActionState, data: FormData): Promise<ActionState> {
   const w = await ws(data); const { error } = await w.db.rpc("cancel_addon", { p_subscription_addon: str(data, "id") });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "It won’t renew. You keep it until the period ends." };
+}
+export async function saveLook(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data), file = data.get("logo"), files = serviceClient().storage.from(BUCKET); if (!w.can("settings.manage") || !w.feature("white_label")?.has_access) return { error: "You can’t change this." };
+  let logo: string | null = data.get("no_logo") ? "" : null;
+  if (file instanceof File && file.size) {
+    try { const img = await prepareImage(file, "logo"); logo = `${w.tenant.id}/look/${crypto.randomUUID()}.png`; const up = await files.upload(logo, img.data, { contentType: img.mime }); if (up.error) return { error: "We couldn’t save the logo. Try again." }; } catch (e) { if (e instanceof UploadError) return { error: e.message }; throw e; }
+  }
+  const { data: old, error } = await w.db.rpc("save_look", { p_tenant: w.tenant.id, p_name: str(data, "name"), p_colour: str(data, "colour"), p_logo: logo as string, p_on: data.get("on") === "on" });
+  if (error) { if (logo) await files.remove([logo]); return { error: errorMessage(error) }; } if (old) await files.remove([old]); refresh(w.tenant.slug); return { ok: "Saved." };
 }

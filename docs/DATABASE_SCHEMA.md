@@ -37,7 +37,7 @@ erDiagram
 | Group | Tables |
 |---|---|
 | Identity | `profiles`, `platform_staff`, `platform_role_permissions`, `consent_records` |
-| Tenancy | `tenants`, `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
+| Tenancy | `tenants`, `tenant_looks` (a company’s own branding), `tenant_memberships`, `roles`, `role_permissions`, `permissions`, `role_templates`, `invitations`, `membership_brand_access`, `support_access_grants`, `onboarding_tasks` |
 | Work | `brands`, `projects`, `brand_assets`, `designs`, `design_versions`, `approvals` |
 | WhatsApp | `whatsapp_numbers` (practice or real), `whatsapp_chats`, `whatsapp_messages`, `whatsapp_quick_replies`, `whatsapp_templates`. Messages marked `queued` are the outbox. Replies are written by `whatsapp.reply` jobs in `ai_jobs` |
 | Documents and lead scores | `knowledge_documents`, `document_parts` (what was found, waiting for a person), `lead_scores` (kept by triggers, renewed daily by `run_lead_scores`) |

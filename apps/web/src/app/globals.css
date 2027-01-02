@@ -15,13 +15,15 @@ html[data-theme="light"] {
   --shadow: 0 20px 60px #1b465014; color-scheme: light;
 }
 /* Super Admin chose another brand colour, so the accents follow it. --custom is set in the root layout. */
-html[data-brand] { --brand: var(--custom); --brand-2: var(--custom); --action: var(--custom); --on-action: #04231f; --link: color-mix(in oklab, var(--custom) 80%, white); --tint: color-mix(in oklab, var(--custom) 16%, var(--surface)); }
-html[data-brand][data-theme="light"] { --action: var(--custom-deep); --on-action: #ffffff; --link: color-mix(in oklab, var(--custom) 55%, #03201d); --tint: color-mix(in oklab, var(--custom) 13%, var(--surface)); }
+html[data-brand], .own-brand { --brand: var(--custom); --brand-2: var(--custom); --action: var(--custom); --on-action: #04231f; --link: color-mix(in oklab, var(--custom) 80%, white); --tint: color-mix(in oklab, var(--custom) 16%, var(--surface)); }
+html[data-brand][data-theme="light"], html[data-theme="light"] .own-brand { --action: var(--custom-deep); --on-action: #ffffff; --link: color-mix(in oklab, var(--custom) 55%, #03201d); --tint: color-mix(in oklab, var(--custom) 13%, var(--surface)); }
+html[data-theme="light"] .own-brand { --link: var(--custom-deep); }
 /* Paper is always light. */
 @media print { html:root { --bg: #ffffff; --surface: #ffffff; --sunken: #eaf3f4; --line: #d4e2e7; --ink: #102c3b; --muted: #526b7c;
   --link: #00736f; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
   --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
   --shadow: 0 20px 60px #1b465014; color-scheme: light; } }
+@media print { html .own-brand { --brand: var(--custom-deep); --brand-2: var(--custom-deep); --action: var(--custom-deep); --on-action: #ffffff; --link: var(--custom-deep); --tint: color-mix(in oklab, var(--custom) 13%, #ffffff); } }
 /* A customer's own page: always light, in their colour. --brand, --action and --on-action are set on the element. */
 .customer-page {
   --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f5; --line: #dcdfe2; --ink: #16191d; --muted: #545b64;

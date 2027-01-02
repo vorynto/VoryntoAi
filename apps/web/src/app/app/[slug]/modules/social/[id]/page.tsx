@@ -14,7 +14,7 @@ import { getChannels, getPictures } from "../data";
 import { Post } from "./post";
 export const metadata = { title: "Post" };
 const reasons: Record<string, string> = { subscription_inactive: "Your subscription stopped including this module before the captions were written.", timed_out: "It waited too long to start.", cancelled: "You cancelled it." };
-const makers: Record<string, string> = { rules: "No AI model was available, so these captions use your own words.", local: "Vorynto’s own AI model wrote these captions.", anthropic: "Claude wrote these captions.", openai: "OpenAI wrote these captions." };
+const makers: Record<string, string> = { rules: "No AI model was available, so these captions use your own words.", local: "Our own AI model wrote these captions.", anthropic: "Claude wrote these captions.", openai: "OpenAI wrote these captions." };
 export default async function PostPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); if (!UUID.test(id) || !w.feature("module.social")?.has_access) notFound();
   const { data: p } = await w.db.from("social_posts").select("*, brands(name)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (!p) notFound();

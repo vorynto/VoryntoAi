@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import type { Look } from "./look";
 import { shortcut } from "./nav";
 import { stepDone, stepPending, type StepState } from "./second-step";
 import { userClient } from "./supabase/server";
@@ -42,9 +43,10 @@ export const getWorkspace = cache(async (slug: string) => {
   ]);
   if (ent.error) throw new Error(ent.error.message);
   const entitlements = ent.data as unknown as Entitlement[];
+  const look = entitlements.find((e) => e.feature_key === "white_label")?.has_access ? ((await db.rpc("workspace_look", { p_tenant: tenant.id })).data as Look | null) : null; // without it, our own branding shows
   const permissions = new Set([...(perms.data ?? []).map((p) => p.permission_key), ...(all.data ?? []).map((p) => p.key)]);
   return {
-    user, db, tenant, membership, entitlements,
+    user, db, tenant, membership, entitlements, look,
     feature: (key: string) => entitlements.find((e) => e.feature_key === key),
     can: (permission: string) => permissions.has(permission),
     permissions,
