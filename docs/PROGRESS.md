@@ -9,6 +9,8 @@
 - **Recipients** can unsubscribe without an account, from the link or their mail program's own button.
 - It was run end to end against a local mail server, never a real email service. **Nothing can be sent until one is connected,** and every screen says so. See [INTEGRATIONS.md](INTEGRATIONS.md#marketing-email).
 
+**On the hosted database** since 2 January 2027. All twenty-nine migrations match the tested local copy.
+
 **Not built:** follow-up sequences, bounces and spam complaints that arrive later, each company's own sending domain, tests of two versions.
 
 ## 1 January 2027: plan a month of posts

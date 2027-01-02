@@ -464,7 +464,7 @@ do $do$ declare e record; d text; begin
     where t.tenant_id = p_tenant and concat_ws(' ', t.name, t.subject) ilike all (w) order by t.updated_at desc limit 6);
   return query (select 'poster'::text$b$)
   ) v(n, f, was, now_is) order by n loop
-    d := pg_get_functiondef(e.f::regprocedure);
+    d := replace(pg_get_functiondef(e.f::regprocedure), chr(13), ''); -- some were pasted in by hand, with Windows line endings
     if (length(d) - length(replace(d, e.was, ''))) / length(e.was) <> 1 then raise exception 'edit % does not fit', e.n; end if;
     execute replace(d, e.was, e.now_is);
   end loop;
