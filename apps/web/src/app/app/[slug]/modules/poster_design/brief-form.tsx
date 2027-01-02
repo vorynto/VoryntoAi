@@ -47,7 +47,7 @@ export function BriefForm({ slug, brands, initial, requestKey, ai, blocked }: {
         {blocked && <Notice tone="warn">{blocked}</Notice>}
         <div><Submit size="lg" disabled={Boolean(blocked)} pendingLabel="Starting…">Make three designs</Submit><p className="mt-3 max-w-prose text-sm text-muted">{ai} This uses one poster from your allowance. Editing afterwards is free.</p></div>
       </ActionForm>
-      <section aria-label="Photo" className="rounded-xl border bg-surface p-5 lg:sticky lg:top-6">
+      <section aria-label="Photo" className="rounded-xl border bg-surface p-5 lg:sticky lg:top-24">
         <h2 className="text-lg">Photo (optional)</h2><p className="mt-1 text-sm text-muted">Only use pictures you have the right to use.</p>
         <div className="mt-4 -mx-1 grid max-h-96 grid-cols-3 gap-2 overflow-y-auto p-1">
           <button type="button" aria-pressed={!photo} onClick={() => setPhoto("")} className={cx("grid aspect-square place-items-center rounded-lg border text-xs", !photo && "outline-2 outline-brand")}>No photo</button>

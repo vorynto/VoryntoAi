@@ -34,7 +34,7 @@ export function Editor({ slug, video, revision, name, shape, initial, media, bra
   const kind = (id: string | null) => media.find((m) => m.id === id)?.kind, clip = scene && kind(scene.media) === "video"; const sounds = media.filter((m) => m.kind === "audio").map((m) => ({ value: m.id, label: m.warn ? `${m.name} (${m.warn.toLowerCase()})` : m.name }));
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="space-y-4 lg:sticky lg:top-6"><Preview video={video} shape={work.shape} document={d} n={n} clip={clip ? { id: scene!.media!, start: scene!.start } : null} />
+      <div className="space-y-4 lg:sticky lg:top-24"><Preview video={video} shape={work.shape} document={d} n={n} clip={clip ? { id: scene!.media!, start: scene!.start } : null} />
         <div><p className="mb-2 flex justify-between text-sm"><span className="font-semibold">Scenes</span><span className={total > VIDEO_LIMITS.seconds ? "font-semibold text-danger" : "text-muted"}>{clock(total)} of {clock(VIDEO_LIMITS.seconds)}</span></p>
           <ol className="flex gap-2 overflow-x-auto pb-2">{d.scenes.map((s, i) => <li key={s.id} className="shrink-0"><button type="button" onClick={() => setN(i)} aria-current={n === i ? "true" : undefined} aria-label={`Scene ${i + 1}`} className={cx("block w-24 overflow-hidden rounded-lg border text-left text-xs", n === i ? "outline-2 -outline-offset-2 outline-brand" : "hover:border-muted")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private images */}

@@ -37,7 +37,7 @@ test("a visitor buys a plan: sign up, verify, decline, pay, get a workspace and 
   await page.waitForURL(`**/app/${slug}`);
 
   await page.goto(`/app/${slug}/billing`);
-  await page.getByRole("link", { name: "View" }).click();
+  await page.getByRole("link", { name: "View", exact: true }).click();
   await expect(page.getByText("Total paid")).toBeVisible();
   await expect(page.getByText("₹3,538.82")).toBeVisible();
   expect(await mailLink(owner, /is ready/)).toContain(`/app/${slug}/onboarding`);
@@ -81,7 +81,7 @@ test("an invited teammate gets only their role’s access", async ({ page, brows
   await signUp(other, member, "Vikram Iyer");
   await other.getByRole("button", { name: "Join workspace" }).click();
   await other.waitForURL(`**/app/${slug}`);
-  await expect(nav(other).getByRole("link", { name: "Subscription and billing" })).toHaveCount(0);
+  await expect(nav(other).getByRole("link", { name: "Subscription & Billing" })).toHaveCount(0);
   await other.goto(`/app/${slug}/billing`);
   await expect(other.getByText("₹2,999")).toHaveCount(0);
   await other.goto(`/app/${slug}/modules/voice`);

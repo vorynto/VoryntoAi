@@ -79,7 +79,7 @@ export function Editor(p: Props) {
 
   return (
     <div data-wide>
-      <div className="sticky top-0 z-10 mb-5 space-y-3 border-b bg-bg py-3"><div className="flex flex-wrap items-center gap-3"><Button onClick={() => save(false)} variant="secondary" disabled={busy || !dirty}>{busy ? "Working…" : "Save draft"}</Button><Button onClick={() => save(true)} disabled={busy}>{p.live ? "Publish changes" : "Publish"}</Button><span className="text-sm text-muted" aria-live="polite">{dirty ? "Unsaved changes" : ""}</span>
+      <div className="sticky top-[61px] z-10 md:top-[72px] mb-5 space-y-3 border-b bg-bg py-3"><div className="flex flex-wrap items-center gap-3"><Button onClick={() => save(false)} variant="secondary" disabled={busy || !dirty}>{busy ? "Working…" : "Save draft"}</Button><Button onClick={() => save(true)} disabled={busy}>{p.live ? "Publish changes" : "Publish"}</Button><span className="text-sm text-muted" aria-live="polite">{dirty ? "Unsaved changes" : ""}</span>
         <div className="ml-auto flex gap-1 lg:hidden">{(["edit", "preview"] as const).map((v) => <Button key={v} size="sm" variant={view === v ? "secondary" : "ghost"} aria-pressed={view === v} onClick={() => setView(v)}>{v === "edit" ? "Edit" : "Preview"}</Button>)}</div></div>
         {comments && <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} className="mt-0.5 size-4 shrink-0" />The customer comments are real, and these customers agreed to be quoted.</label>}
         {message.error && <Notice tone="danger">{message.error}</Notice>}{message.ok && <Notice>{message.ok}</Notice>}</div>
@@ -101,7 +101,7 @@ export function Editor(p: Props) {
             <label className="flex items-start gap-2.5 text-sm"><input type="checkbox" checked={page.index} onChange={(e) => settings({ index: e.target.checked })} className="mt-0.5 size-4 shrink-0" /><span>Let search engines list this page<span className="block text-muted">They decide whether and when. Leave it off for pages meant only for ads.</span></span></label>
           </div></Panel>
         </div>
-        <section aria-label="Preview" className={cx("lg:sticky lg:top-24", view === "edit" && "hidden lg:block")}><div className="max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-xl border" tabIndex={0} role="group" aria-label="Scrollable preview"><div inert>
+        <section aria-label="Preview" className={cx("lg:sticky lg:top-44", view === "edit" && "hidden lg:block")}><div className="max-h-[calc(100dvh-13rem)] overflow-y-auto rounded-xl border" tabIndex={0} role="group" aria-label="Scrollable preview"><div inert>
           <LandingPage content={content} brand={p.brand} picture={(id) => `/api/assets/${id}`} form={<div className="space-y-4" aria-hidden="true">{["Your name", "Phone", "Message (optional)"].map((l) => <div key={l}><p className="mb-1.5 text-sm font-medium">{l}</p><div className="field h-11" /></div>)}<div className="rounded-lg bg-action px-6 py-3 text-center font-semibold text-on-action">Send enquiry</div></div>} /></div></div></section>
       </div>
     </div>

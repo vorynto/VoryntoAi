@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { shortcut } from "./nav";
 import { userClient } from "./supabase/server";
 
 export const getUser = cache(async () => (await (await userClient()).auth.getUser()).data.user);
@@ -20,7 +21,12 @@ export const getWorkspace = cache(async (slug: string) => {
   const user = await requireUser();
   const db = await userClient();
   const { data: tenant } = await db.from("tenants").select("*").eq("slug", slug).maybeSingle();
-  if (!tenant) notFound();
+  if (!tenant) {
+    // The design's short addresses, such as /app/crm, open that page in the workspace joined last.
+    const page = shortcut(slug); if (page === null) notFound();
+    const { data: mine } = await db.from("tenant_memberships").select("tenants(slug)").eq("user_id", user.id).eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    redirect(mine?.tenants ? `/app/${mine.tenants.slug}${page && `/${page}`}` : "/app");
+  }
   const { data: membership } = await db.from("tenant_memberships").select("*, roles(name)").eq("tenant_id", tenant.id).eq("user_id", user.id).eq("status", "active").maybeSingle();
   if (!membership) notFound();
   const [ent, perms, all] = await Promise.all([

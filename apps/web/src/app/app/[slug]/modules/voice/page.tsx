@@ -25,7 +25,7 @@ export default async function Calls({ params, searchParams }: { params: Promise<
   const fresh = brands.filter((b) => !assistants.data!.some((a) => a.brand_id === b.id)), count = calls.count ?? 0;
   return (
     <><PageHeader title="AI Voice Calling" description="Write what your phone assistant says and asks, then practise calls with it." action={badge} />
-      <div className="mb-5"><Notice title="These are practice calls">No phone company is connected, so no phone rings and nobody is called. <Link href="/help/practise-phone-calls" className="font-semibold underline">How it works</Link></Notice></div>
+      <div className="mb-5"><Notice title="These are practice calls">No phone company is connected, so no phone rings and nobody is called. <Link href="/help-center/practise-phone-calls" className="font-semibold underline">How it works</Link></Notice></div>
       {stop.data && <div className="mb-5"><Notice tone="danger" title="All calls are stopped">No lead may be called until someone allows calls again. Practice calls still work.</Notice></div>}
       <div className="grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
         <div className="space-y-5">

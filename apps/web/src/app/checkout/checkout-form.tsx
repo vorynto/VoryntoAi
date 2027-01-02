@@ -64,7 +64,7 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
         {!trial && (purchase.kind === "new" || purchase.kind === "activate") && (
           <div className="mt-5"><Field label="Coupon" htmlFor="coupon-input"><div className="flex gap-2"><input id="coupon-input" className="field uppercase" value={typed} onChange={(e) => { setTyped(e.target.value); setCouponError(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setCoupon(typed.trim()); } }} /><Button variant="secondary" onClick={() => setCoupon(typed.trim())}>Apply</Button></div></Field>{couponError && <p role="alert" className="mt-2 text-sm text-danger">{couponError}</p>}</div>
         )}
-        {trial ? null : <label className="mt-5 flex gap-3 text-sm"><input type="checkbox" name="terms" required className="mt-0.5 size-4 accent-brand" /><span>I accept the <Link href="/legal/terms" target="_blank" className="text-link underline">Terms</Link> and <Link href="/legal/refunds" target="_blank" className="text-link underline">Refund Policy</Link></span></label>}
+        {trial ? null : <label className="mt-5 flex gap-3 text-sm"><input type="checkbox" name="terms" required className="mt-0.5 size-4 accent-brand" /><span>I accept the <Link href="/terms-and-conditions" target="_blank" className="text-link underline">Terms</Link> and <Link href="/refund-and-cancellation-policy" target="_blank" className="text-link underline">Refund Policy</Link></span></label>}
         <Submit size="lg" className="mt-5 w-full" disabled={!trial && !q}>{trial ? "Start trial" : "Continue to payment"}</Submit>
       </aside>
     </ActionForm>

@@ -27,7 +27,7 @@ export default async function Ticket({ params, searchParams }: { params: Promise
         <div className="grid gap-5">
           {!done && <Panel title="Is it sorted?"><ActionForm action={solve}>{hidden}<Submit variant="secondary" size="sm">Mark as solved</Submit></ActionForm></Panel>}
           {done && t.replies > 0 && t.created_by === w.user.id && <Panel title="How did we do?"><ActionForm key={t.rating} action={rate} className="space-y-4">{hidden}<SelectField label="Our help was" name="rating" required placeholder="Choose one" defaultValue={t.rating ?? ""} options={[{ value: "good", label: "Good" }, { value: "bad", label: "Not good enough" }]} /><Field label="Anything to add? (optional)" htmlFor="note"><textarea id="note" name="note" rows={3} maxLength={1000} defaultValue={t.rating_note} className="field" /></Field><Submit size="sm">{t.rating ? "Change my answer" : "Send"}</Submit></ActionForm></Panel>}
-          <ButtonLink href="/help" variant="secondary">Open the help centre</ButtonLink>
+          <ButtonLink href="/help-center" variant="secondary">Open the help centre</ButtonLink>
         </div>
       </div></>
   );

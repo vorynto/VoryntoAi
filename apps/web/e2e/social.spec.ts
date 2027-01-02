@@ -60,7 +60,7 @@ test("approval, the due reminder, and marking it posted", async ({ page, browser
   // Its time comes.
   await sql("update social_posts set scheduled_at = now() - interval '1 minute' where id = $1", [post]); expect((await cron(page)).ok()).toBe(true); expect((await cron(page)).ok()).toBe(true);
   expect(await mailLink(owner, /Time to post/)).toContain(`${home()}/${post}`); expect(await sql("select 1 from email_outbox where recipient = $1 and template = 'post_due'", [owner])).toHaveLength(1);
-  await page.goto(`/app/${tenant.slug}`); await expect(page.getByRole("heading", { name: "Ready to post" })).toBeVisible(); await page.getByRole("link", { name: /Freshly roasted/ }).click();
+  await page.goto(`/app/${tenant.slug}`); await expect(page.getByRole("heading", { name: "Ready to post" })).toBeVisible(); await page.getByRole("link", { name: /Freshly roasted/ }).first().click();
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]); await page.getByRole("button", { name: "Copy the X caption" }).click(); await expect(page.getByText("Copied")).toBeVisible(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Filter coffee is back. ₹499 for 500 g.");
   const file = await page.request.get(`/api/posts/${post}/picture`); expect(await sharp(await file.body()).metadata()).toMatchObject({ format: "jpeg", width: 900 });
   await w.goto(`${home()}/${post}`); await expect(w.getByRole("button", { name: "Copy the X caption" })).toBeVisible(); await expect(w.getByRole("button", { name: "Mark as posted" })).toHaveCount(0);

@@ -46,7 +46,7 @@ export function PostForm({ slug, brands, channels, initial, requestKey, ai }: { 
           <div className="flex flex-wrap gap-3">{ai.ready && <Submit size="lg" name="mode" value="ai" disabled={Boolean(ai.blocked)} pendingLabel="Starting…">Write captions with AI</Submit>}<Submit size="lg" name="mode" value="own" variant={ai.ready ? "secondary" : "primary"} pendingLabel="Saving…">{ai.ready ? "Start from my own words" : "Create the post"}</Submit></div>
           <p className="max-w-prose text-sm text-muted">{!ai.ready ? "AI writing isn’t switched on, so each caption starts from your own words." : (ai.blocked ?? "AI writing uses one AI credit. Starting from your own words is free.")}</p></div>
       </ActionForm>
-      <section aria-label="Picture" className="rounded-xl border bg-surface p-5 lg:sticky lg:top-6">
+      <section aria-label="Picture" className="rounded-xl border bg-surface p-5 lg:sticky lg:top-24">
         <h2 className="text-lg">Picture</h2><p className="mt-1 mb-4 text-sm text-muted">Approved posters and photos for {brand.name}. Instagram needs one.</p>
         <PicturePicker options={brand} value={picture} onChange={setPicture} />
         <p className="mt-4 border-t pt-4 text-sm text-muted">Need something new? <Link href={`/app/${slug}/modules/poster_design/new`} className="text-link underline">Make a poster</Link> or <Link href={`/app/${slug}/brands/${brand.id}`} className="text-link underline">add photos to the brand</Link>.</p>

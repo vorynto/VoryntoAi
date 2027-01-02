@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink, Logo, StatusBadge } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme";
 import { Submit } from "@/components/form";
 import { getCatalog } from "@/lib/catalog";
 import { requireUser } from "@/lib/session";
@@ -15,10 +16,10 @@ export default async function Workspaces({ searchParams }: { searchParams: Promi
   const list = (data ?? []).map((m) => m.tenants).filter((t) => t !== null);
   if (!(await searchParams).all) { if (list.length === 1 && !staff) redirect(`/app/${list[0]!.slug}`); if (!list.length && staff) redirect("/admin"); }
   return (
-    <div className="mx-auto max-w-lg px-5 py-14"><Logo name={settings.branding.product_name} /><h1 className="mt-10 text-2xl">{list.length ? "Your workspaces" : "You don’t have a workspace yet"}</h1>
+    <div className="mx-auto max-w-lg px-5 py-14"><div className="flex items-center justify-between"><Logo name={settings.branding.product_name} /><ThemeToggle /></div><h1 className="mt-10 text-2xl">{list.length ? "Your workspaces" : "You don’t have a workspace yet"}</h1>
       {!list.length && <p className="mt-2 text-muted">Choose a plan to create one. If a colleague invited you, open the link in their email.</p>}
-      <ul className="mt-5 space-y-2">{list.map((t) => <li key={t.id}><Link href={`/app/${t.slug}`} className="flex items-center justify-between rounded-xl border bg-surface px-5 py-4 font-semibold hover:border-brand">{t.name}{t.status !== "active" && <StatusBadge status={t.status} />}</Link></li>)}
-        {staff && <li><Link href="/admin" className="block rounded-xl border bg-surface px-5 py-4 font-semibold hover:border-brand">Super Admin portal</Link></li>}</ul>
+      <ul className="mt-5 space-y-2">{list.map((t) => <li key={t.id}><Link href={`/app/${t.slug}`} className="flex items-center justify-between rounded-[15px] border bg-surface px-5 py-4 font-semibold hover:border-brand">{t.name}{t.status !== "active" && <StatusBadge status={t.status} />}</Link></li>)}
+        {staff && <li><Link href="/admin" className="block rounded-[15px] border bg-surface px-5 py-4 font-semibold hover:border-brand">Super Admin portal</Link></li>}</ul>
       <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href="/pricing" variant={list.length ? "secondary" : "primary"}>{list.length ? "Create another workspace" : "See plans"}</ButtonLink><form action={signOut}><Submit variant="ghost">Log out</Submit></form></div></div>
   );
 }

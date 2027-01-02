@@ -1,5 +1,14 @@
 # Progress
 
+## 2 January 2027: the supplied design, first part
+
+- **The new look is everywhere:** dark and light themes, type, icons, buttons, cards, website header and footer, and the workspace and Super Admin frame.
+- **Public website:** every public page in the design, at its address. Older addresses lead to the new ones.
+- **Workspace:** a new dashboard with real figures, an Add-on Marketplace and an Integrations page that says honestly what works today.
+- The plan, where each page lives, and what differs from the design: [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md).
+
+**Next:** sign-in and checkout layouts, Marketing Strategy, module layouts, then the remaining Super Admin pages.
+
 ## 2 January 2027: bounces, spam complaints and repeating website checks (beta)
 
 - **Bounces and complaints that arrive later** take the address off the list for good. An email stops by itself when 3 in 1,000 people mark it as spam, and its page says how many did.

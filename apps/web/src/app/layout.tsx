@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,11 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/* The design has its own exact colours. They give way only when Super Admin picks a different brand colour. */
 const hex = (v: string, fallback: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : fallback);
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { branding } = (await getCatalog()).settings;
+  const { branding } = (await getCatalog()).settings, color = hex(branding.primary, "#14b8a6"), own = color.toLowerCase() !== "#14b8a6";
   return (
-    <html lang="en" style={{ "--brand": hex(branding.primary, "#14b8a6"), "--brand-deep": hex(branding.secondary, "#0f3d56") } as React.CSSProperties}>
+    <html lang="en" suppressHydrationWarning data-brand={own ? "own" : undefined} style={own ? { "--custom": color, "--custom-deep": hex(branding.secondary, "#0f3d56") } as React.CSSProperties : undefined}>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>{children}</body>
     </html>
   );

@@ -21,7 +21,7 @@ test("every page in the sitemap loads, has one h1 and a unique title, and links 
 });
 test("no page scrolls sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  for (const p of ["/", "/pricing", "/features", "/agents", "/services/seo", "/industries", "/contact", "/signup", "/faq"]) {
+  for (const p of ["/", "/pricing", "/features", "/ai-agents", "/service/seo", "/industry-solutions", "/contact", "/signup", "/frequently-asked-questions"]) {
     await page.goto(p);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
   }

@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+import { oldAddresses, shortAddresses } from "./src/lib/content/addresses";
 
 const dev = process.env.NODE_ENV === "development";
 // Large files pass through this site to private storage, with a signed address for each one. The browser never talks to Supabase itself.
@@ -36,6 +37,7 @@ const config: NextConfig = {
     { source: "/files/upload", destination: `${storage}/upload/resumable/sign` },
     { source: "/files/upload/:id", destination: `${storage}/upload/resumable/sign/:id` },
   ] : [],
+  redirects: async () => [...oldAddresses().map(([source, destination]) => ({ source, destination, permanent: true })), ...shortAddresses.map(([source, destination]) => ({ source, destination, permanent: false }))],
   headers: async () => [
     {
       source: "/:path*",

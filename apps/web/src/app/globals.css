@@ -1,89 +1,92 @@
 @import "tailwindcss";
-@import "@fontsource-variable/onest";
+@import "@fontsource-variable/inter";
 
-/* Brand colours come from platform settings (--brand, --brand-deep, set in the root layout). The rest derive from them. */
+/* The colours, type and shapes of the approved design, docs/design-reference/style.css. Dark is the default, and the button in the header switches. */
 :root {
-  --brand: #14b8a6;
-  --brand-deep: #0f3d56;
-  --bg: #f4f7f7;
-  --surface: #ffffff;
-  --sunken: #e9efef;
-  --line: #d3dddf;
-  --ink: #0b2536;
-  --muted: #4b6373;
-  --link: color-mix(in oklab, var(--brand) 55%, #03201d);
-  --action: var(--brand-deep);
-  --on-action: #ffffff;
-  --tint: color-mix(in oklab, var(--brand) 13%, var(--surface));
-  --danger: #a8321f;
-  --danger-tint: #fbeae6;
-  --warn: #855400;
-  --warn-tint: #fbf1dc;
-  color-scheme: light;
+  --bg: #08131e; --surface: #0e1f2e; --sunken: #132837; --line: #284052; --ink: #edf7f7; --muted: #9aafbc;
+  --link: #43dec8; --brand: #43dec8; --brand-2: #159ca4; --action: #43dec8; --on-action: #042a2a; --tint: #142d37;
+  --danger: #f39a86; --danger-tint: #35201d; --warn: #eabf6b; --warn-tint: #312710;
+  --brand-deep: #0f3d56; --shadow: 0 20px 60px #0004; color-scheme: dark;
 }
-@media screen and (prefers-color-scheme: dark) { /* paper is always light */
-  :root {
-    --bg: #071720;
-    --surface: #0d222e;
-    --sunken: #0a1c26;
-    --line: #213c4a;
-    --ink: #e8f0f2;
-    --muted: #9db2bd;
-    --link: color-mix(in oklab, var(--brand) 80%, white);
-    --action: var(--brand);
-    --on-action: #04231f;
-    --tint: color-mix(in oklab, var(--brand) 16%, var(--surface));
-    --danger: #f39a86;
-    --danger-tint: #35201d;
-    --warn: #eabf6b;
-    --warn-tint: #312710;
-    color-scheme: dark;
-  }
+html[data-theme="light"] {
+  --bg: #f5f9fa; --surface: #ffffff; --sunken: #eaf3f4; --line: #d4e2e7; --ink: #102c3b; --muted: #526b7c;
+  --link: #007d79; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
+  --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
+  --shadow: 0 20px 60px #1b465014; color-scheme: light;
 }
-@media print { :root { --bg: #ffffff; } }
+/* Super Admin chose another brand colour, so the accents follow it. --custom is set in the root layout. */
+html[data-brand] { --brand: var(--custom); --brand-2: var(--custom); --action: var(--custom); --on-action: #04231f; --link: color-mix(in oklab, var(--custom) 80%, white); --tint: color-mix(in oklab, var(--custom) 16%, var(--surface)); }
+html[data-brand][data-theme="light"] { --action: var(--custom-deep); --on-action: #ffffff; --link: color-mix(in oklab, var(--custom) 55%, #03201d); --tint: color-mix(in oklab, var(--custom) 13%, var(--surface)); }
+/* Paper is always light. */
+@media print { html:root { --bg: #ffffff; --surface: #ffffff; --sunken: #eaf3f4; --line: #d4e2e7; --ink: #102c3b; --muted: #526b7c;
+  --link: #007d79; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
+  --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
+  --shadow: 0 20px 60px #1b465014; color-scheme: light; } }
 /* A customer's own page: always light, in their colour. --brand, --action and --on-action are set on the element. */
 .customer-page {
   --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f5; --line: #dcdfe2; --ink: #16191d; --muted: #545b64;
   --link: color-mix(in oklab, var(--brand) 55%, #10141a);
   --tint: color-mix(in oklab, var(--brand) 9%, #ffffff);
   --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
-  color-scheme: light; background: var(--bg); color: var(--ink);
+  --brand-2: var(--brand); color-scheme: light; background: var(--bg); color: var(--ink);
 }
 @theme inline {
-  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-sunken: var(--sunken);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-link: var(--link);
-  --color-brand: var(--brand);
-  --color-deep: var(--brand-deep);
-  --color-action: var(--action);
-  --color-on-action: var(--on-action);
-  --color-tint: var(--tint);
-  --color-danger: var(--danger);
-  --color-danger-tint: var(--danger-tint);
-  --color-warn: var(--warn);
-  --color-warn-tint: var(--warn-tint);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-sunken: var(--sunken); --color-line: var(--line);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-link: var(--link); --color-brand: var(--brand); --color-deep: var(--brand-deep);
+  --color-action: var(--action); --color-on-action: var(--on-action); --color-tint: var(--tint);
+  --color-danger: var(--danger); --color-danger-tint: var(--danger-tint); --color-warn: var(--warn); --color-warn-tint: var(--warn-tint);
 }
 @layer base {
   * { border-color: var(--line); }
   /* Without this, one long line of text makes a grid wider than a phone. */
   .grid > * { min-width: 0; }
+  html:not(:has(#side)) { scroll-behavior: smooth; }
   body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; font-weight: 650; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; font-weight: 700; }
+  h1 { letter-spacing: -0.045em; line-height: 1.1; font-weight: 780; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
   button, [role="button"], summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+  summary::-webkit-details-marker { display: none; }
 }
 @layer components {
-  .field { @apply block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted/70 sm:text-sm; }
-  .file-field { @apply block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border file:border-solid file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-ink; }
+  .field { @apply block w-full rounded-[9px] border border-line bg-bg px-3 py-2.5 text-base text-ink placeholder:text-muted/80 sm:text-sm; }
+  .file-field { @apply block w-full text-sm text-muted file:mr-3 file:rounded-[9px] file:border file:border-solid file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-ink; }
   .field:focus { outline: 2px solid var(--brand); outline-offset: 0; }
-  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .wrap { @apply mx-auto w-full max-w-7xl px-6 lg:px-11; }
+  .card { @apply min-w-0 rounded-[15px] border bg-surface p-[17px] shadow-[0_5px_18px_#00000008] transition-colors sm:p-[23px]; }
+  a.card:hover, .card.lift:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+  .eyebrow { @apply mb-4 text-[13px] font-bold tracking-[0.15em] text-link uppercase; }
+  .tile-icon { @apply grid size-[37px] shrink-0 place-items-center rounded-[9px] bg-tint text-link; }
+  .avatar { @apply grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-tint font-bold text-link; }
+  .pill { @apply inline-block rounded-full border bg-tint px-2.5 py-1 text-xs whitespace-nowrap text-link; }
+  .item { @apply flex items-center gap-3 rounded-[10px] border bg-bg p-3; }
+  .display { font-size: clamp(40px, 5vw, 67px); line-height: 1.01; letter-spacing: -0.06em; }
+  .headline { font-size: clamp(26px, 3.3vw, 46px); line-height: 1.11; letter-spacing: -0.045em; }
+  .gradient-text { background: linear-gradient(120deg, var(--brand), #7ba9ee); background-clip: text; -webkit-background-clip: text; color: transparent; }
+  .glow { background: radial-gradient(at 80% 0, color-mix(in srgb, var(--brand-2) 27%, transparent), transparent 60%), var(--surface); }
+
+  /* The mark, and the 3D network on the home page. */
+  .mark { @apply inline-grid size-8 shrink-0 place-items-center rounded-[10px] text-2xl font-black; background: linear-gradient(135deg, #78f6db, #0b999b); color: #072c33; transform: rotate(-8deg); }
+  html[data-brand] .mark { background: var(--custom); }
+  .hero-visual { @apply relative grid min-h-[400px] place-items-center overflow-hidden rounded-3xl border md:min-h-[450px] lg:min-h-[520px]; perspective: 900px; background: radial-gradient(ellipse at center, #15555b70, transparent 60%), linear-gradient(135deg, var(--surface), var(--bg)); box-shadow: var(--shadow); }
+  .hero-visual::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#65b5c20c 1px, transparent 1px), linear-gradient(90deg, #65b5c20c 1px, transparent 1px); background-size: 35px 35px; mask-image: radial-gradient(ellipse, #000, transparent 80%); }
+  .orbit { position: absolute; width: 260px; height: 260px; border: 1px solid #49d7c65a; border-radius: 50%; transform: rotateX(61deg) rotateZ(-30deg); box-shadow: 0 0 50px #2ae3cf15, inset 0 0 30px #2ae3cf13; animation: orbit 18s linear infinite; }
+  .orbit.o2 { width: 310px; height: 310px; transform: rotateX(54deg) rotateY(32deg); animation: float 7s ease-in-out infinite; }
+  .orbit.o3 { width: 220px; height: 220px; transform: rotateX(5deg); border-style: dashed; }
+  .core { @apply relative grid size-[113px] place-items-center rounded-[34px] text-[50px] font-extrabold; background: linear-gradient(145deg, #164853, #0a2537); border: 1px solid #69ead6; box-shadow: 0 0 70px #2bc9bc77, inset 0 0 24px #4ce0cf33; transform: rotate(-12deg); animation: float 5s ease-in-out infinite; color: #63eedb; }
+  .core > span { transform: rotate(12deg); }
+  .core.small { @apply size-[72px] rounded-[18px] text-[34px]; animation: none; }
+  .node { @apply absolute z-2 flex items-center gap-1.5 rounded-xl border bg-surface p-2 text-[11px] font-semibold md:gap-2.5 md:px-[15px] md:py-[13px] md:text-[13px]; box-shadow: var(--shadow); }
+  .node .tile-icon { @apply size-[27px] md:size-[37px]; }
+  @media (min-width: 761px) {
+    .orbit { width: 370px; height: 370px; } .orbit.o2 { width: 420px; height: 420px; } .orbit.o3 { width: 295px; height: 295px; }
+    .core:not(.small) { width: 152px; height: 152px; font-size: 70px; }
+  }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes orbit { to { transform: rotateX(61deg) rotateZ(330deg); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }

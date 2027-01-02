@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Submit } from "@/components/form";
-import { Shell, type NavGroup } from "@/components/shell";
+import { MenuLink, Shell, type NavGroup } from "@/components/shell";
 import { WatchNotices } from "@/components/watch-notices";
 import { Notice } from "@/components/ui";
+import { getCatalog } from "@/lib/catalog";
+import { moduleOf, MODULES } from "@/lib/nav";
 import { indiaDay } from "@/lib/calendar";
 import { date } from "@/lib/format";
 import { getWorkspace } from "@/lib/session";
 import { canSee } from "./media/data";
 import { signOut } from "../../(auth)/actions";
+const order = (key: string) => { const n = Object.keys(MODULES).indexOf(key.replace("module.", "")); return n < 0 ? 99 : n; };
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> { const w = await getWorkspace((await params).slug); return { title: { default: w.tenant.name, template: `%s | ${w.tenant.name}` }, robots: { index: false } }; }
 export default async function WorkspaceLayout({ children, params }: P & { children: React.ReactNode }) {
@@ -18,15 +21,17 @@ export default async function WorkspaceLayout({ children, params }: P & { childr
   const { count: pending } = review ? await w.db.from("approvals").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("status", "pending") : { count: 0 };
   const [answers, notices, mine] = await Promise.all([w.db.from("support_tickets").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("created_by", w.user.id).eq("status", "waiting"), w.db.from("notifications").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).is("read_at", null), w.db.from("tasks").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id).eq("assigned_to", w.user.id).neq("status", "done").lte("due_day", indiaDay(new Date()))]);
   const blocked = w.entitlements.some((e) => ["suspended", "subscription_expired"].includes(e.state));
+  const mods = w.entitlements.filter((e) => e.category === "module"), command = mods.find((e) => e.feature_key === "module.command_center"), { branding } = (await getCatalog()).settings;
   const groups: NavGroup[] = [
-    { items: [{ href: base, label: "Dashboard" }, { href: `${base}/notifications`, label: "Notifications", count: notices.count ?? 0 }, { href: `${base}/calendar`, label: "Calendar" }, { href: `${base}/tasks`, label: "Tasks", count: mine.count ?? 0 }, { href: `${base}/brands`, label: "Brands and projects" }, ...(canSee(w) ? [{ href: `${base}/media`, label: "Media library" }] : []), ...(review ? [{ href: `${base}/approvals`, label: "Approvals", count: pending ?? 0 }] : []), { href: `${base}/team`, label: "Team" }] },
-    { title: "Marketing", items: w.entitlements.filter((e) => e.category === "module").map((e) => ({ href: `${base}/modules/${e.feature_key.replace("module.", "")}`, label: e.name, locked: !e.has_access })) },
-    { title: "Account", items: [{ href: `${base}/usage`, label: "Usage" }, ...(w.can("billing.view") ? [{ href: `${base}/billing`, label: "Subscription and billing" }] : []), ...(w.can("audit.view") ? [{ href: `${base}/activity`, label: "Activity log" }] : []), { href: `${base}/settings`, label: "Settings" }, { href: `${base}/support`, label: "Help and support", count: answers.count ?? 0 }] },
+    { title: "Workspace", items: [{ href: base, label: "Overview", icon: "analytics" }, ...(command ? [{ href: `${base}/modules/command_center`, label: "AI Command Center", icon: "command" as const, locked: !command.has_access }] : [])] },
+    { title: "Marketing", items: mods.filter((e) => e !== command).sort((a, b) => order(a.feature_key) - order(b.feature_key)).map((e) => { const m = moduleOf(e.feature_key); return { href: `${base}/modules/${e.feature_key.replace("module.", "")}`, label: m.label || e.name, icon: m.icon, locked: !e.has_access }; }) },
+    { title: "Operations", items: [{ href: `${base}/brands`, label: "Brands & projects", icon: "social" }, ...(canSee(w) ? [{ href: `${base}/media`, label: "Media Library", icon: "media" as const }] : []), { href: `${base}/calendar`, label: "Content Calendar", icon: "calendar" }, ...(review ? [{ href: `${base}/approvals`, label: "Approvals", icon: "check" as const, count: pending ?? 0 }] : []), { href: `${base}/tasks`, label: "Tasks & Team", icon: "tasks", count: mine.count ?? 0 }, { href: `${base}/team`, label: "Staff & Roles", icon: "crm" }, ...(command?.has_access ? [{ href: `${base}/modules/command_center/facts`, label: "Knowledge Base", icon: "landing" as const }] : []), { href: `${base}/integrations`, label: "Integrations", icon: "integrations" }, ...(w.can("billing.view") ? [{ href: `${base}/billing`, label: "Subscription & Billing", icon: "billing" as const }] : [])] },
+    { title: "Account", items: [{ href: `${base}/addons`, label: "Add-on Marketplace", icon: "plus" }, { href: `${base}/usage`, label: "Usage", icon: "google" }, ...(w.can("audit.view") ? [{ href: `${base}/activity`, label: "Activity log", icon: "tasks" as const }] : []), { href: `${base}/support`, label: "Support", icon: "support", count: answers.count ?? 0 }, { href: `${base}/settings`, label: "Settings", icon: "settings" }] },
   ];
   const billing = w.can("billing.manage") && <Link href={`${base}/billing`} className="font-semibold underline">Open billing</Link>;
   return (
-    <Shell groups={groups} search={w.tenant.slug} brand={<Link href="/app?all=1" className="block min-w-0"><span className="block truncate font-bold">{w.tenant.name}</span><span className="text-xs text-muted">Switch workspace</span></Link>}
-      footer={<form action={signOut} className="border-t pt-4"><p className="truncate px-3 text-xs text-muted">{w.user.email}</p><Submit variant="ghost" size="sm">Log out</Submit></form>}>
+    <Shell product={branding.product_name} home={base} who={{ name: w.tenant.name, note: w.membership.is_owner ? "Company owner" : (w.membership.roles?.name ?? "Workspace"), href: "/app?all=1" }} groups={groups} search={w.tenant.slug} alerts={{ href: `${base}/notifications`, count: notices.count ?? 0 }} person={w.user.email ?? "?"}
+      menu={<><p className="truncate px-2.5 pb-1 text-xs text-muted">{w.user.email}</p><MenuLink href={`${base}/notifications`}>Notifications</MenuLink><MenuLink href={`${base}/team`}>Staff & roles</MenuLink><MenuLink href={`${base}/settings`}>Workspace settings</MenuLink><MenuLink href="/app?all=1">Switch workspace</MenuLink><MenuLink href="/">Public website</MenuLink><form action={signOut} className="border-t pt-2"><Submit variant="ghost" size="sm">Log out</Submit></form></>}>
       <div className="mb-6 space-y-3 empty:hidden print:hidden">
         {w.tenant.status !== "active" ? <Notice tone="danger" title="This workspace is suspended">You can view everything but not make changes. <Link href={`${base}/support`} className="font-semibold underline">Contact support</Link></Notice>
           : blocked ? <Notice tone="danger" title="This workspace is read-only">The subscription has ended. Your data is safe. {billing || "Ask your company owner to renew."}</Notice>

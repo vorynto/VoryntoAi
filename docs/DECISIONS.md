@@ -107,3 +107,8 @@
 | D103 | Passing a lead on may happen twice, unlike an email | The receiver can spot a repeat by its id. A lost lead is worse | The receiving system has to ignore repeats |
 | D104 | Bounce news is read only from the one SNS topic in the settings, signed by Amazon's address in that topic's region | Anyone can post to a public address, and a false notice would silence customers' lists | Another email service needs its own reader |
 | D105 | A repeating check tells people only about urgent problems that are new | A weekly email that says the same thing gets ignored | Smaller problems are seen only by opening the page |
+| D106 | The supplied design is the look of the existing application, not a new one beside it | Every module in it already works here. Rebuilding would lose working features | Some layouts differ where real work needs more than the picture shows. They are listed in DESIGN_ROADMAP.md |
+| D107 | Public pages moved to the design's addresses, and the old ones redirect for good | One set of addresses, and no broken links | The redirects have to stay |
+| D108 | Workspace addresses keep the company name. `/app/crm` and the like lead there | A person can belong to several companies, and a link must open the right one | Addresses are longer than in the design |
+| D109 | The payment result pages read the newest order | An address must never decide whether somebody paid | They need a sign-in |
+| D110 | The design's exact colours are used until Super Admin picks another brand colour | Both the design and the brand setting stay true | A custom colour changes the accent only, not every shade |

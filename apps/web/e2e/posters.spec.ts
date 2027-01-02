@@ -62,10 +62,10 @@ test("the editor changes text, moves things, undoes, and saves", async ({ page }
   await logIn(page, owner); await page.goto(`${home()}/${design}`); await ready(page);
   const layers = page.getByRole("region", { name: "Layers" }); await layers.getByRole("button", { name: "Headline", exact: true }).click();
   await page.getByRole("textbox", { name: "Text", exact: true }).fill("Festival roast"); await expect(page.getByText("Not saved")).toBeVisible();
-  const box = page.getByRole("button", { name: "Select Headline" }); const before = (await box.boundingBox())!;
+  const box = page.getByRole("button", { name: "Select Headline" }); const before = (await box.boundingBox())!, top = before.y + await page.evaluate(() => window.scrollY); // pressing Undo scrolls the page
   await page.mouse.move(before.x + 20, before.y + before.height / 2); await page.mouse.down(); await page.mouse.move(before.x + 60, before.y + before.height / 2 + 50, { steps: 5 }); await page.mouse.up();
   await expect.poll(async () => Math.round((await box.boundingBox())!.y - before.y)).toBeGreaterThan(30);
-  await page.getByRole("button", { name: "Undo" }).click(); await expect.poll(async () => Math.abs((await box.boundingBox())!.y - before.y)).toBeLessThan(3);
+  await page.getByRole("button", { name: "Undo" }).click(); await expect.poll(async () => Math.abs((await box.boundingBox())!.y + await page.evaluate(() => window.scrollY) - top)).toBeLessThan(3);
   await expect(page.getByRole("button", { name: "Send for approval" })).toBeDisabled();
   await page.getByRole("button", { name: "Save", exact: true }).click(); await expect(page.getByText("Saved.")).toBeVisible(); await expect(page.getByText("Not saved")).toBeHidden();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
