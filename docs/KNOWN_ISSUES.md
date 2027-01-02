@@ -4,7 +4,7 @@
 
 - **Only the Command Center, posters, videos, social posts, leads, landing pages, analytics, automations, the SEO website check, WhatsApp practice chats, practice phone calls and ad planning work, and all are in beta.** Plans include modules that are still in development and can be bought with a notice. Decide whether to sell now.
 - **Claude and OpenAI have never been run with a real key.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#ai-providers).
-- **WhatsApp has never been run with a real number.** Only practice chats work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
+- **WhatsApp has never been run with a real number.** Only practice chats and practice templates work. Follow [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
 - **AI Voice Calling makes no real calls.** There is no phone company, speech recognition, recording, transfer to a person, retry, call budget or minute counting yet. Calling minutes stay unreleased, so nobody can buy them. The module's add-on can be bought once you price it, so price it as practice only or keep it off sale.
 - **"Don't call again" in a practice call changes nothing outside it.** A real call must add the number to the do-not-call list. That comes with the phone connection.
 - **A Tamil and a Hindi speaker should check the phone assistant's fixed phrases**, and the words that end a call or ask for a person.

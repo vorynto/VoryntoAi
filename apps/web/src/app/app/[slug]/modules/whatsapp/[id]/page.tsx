@@ -10,13 +10,15 @@ import { UUID } from "@/lib/studio";
 import { KIND, MODES, REASONS, sendError, windowEnds, type Mode } from "@/lib/whatsapp";
 import { getTeam } from "../../../tasks/data";
 import { addNote, assign, closeChat, deleteChat, makeLead, saveTags, setMode, writeAsCustomer } from "../actions";
+import { approvedTemplates } from "../templates/data";
+import { SendTemplate } from "../templates/send";
 import { Composer } from "./composer";
 export const metadata = { title: "Chat" };
 const SENT: Record<string, string> = { queued: "waiting to be sent", sending: "sending", sent: "sent", delivered: "delivered", read: "read" };
 export default async function Chat({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); const f = w.feature("module.whatsapp"); if (!UUID.test(id) || !f?.has_access || f.release_status === "in_development") notFound();
   const { data: c, error } = await w.db.from("whatsapp_chats").select("*, brands(name), whatsapp_numbers(id, kind, name, status, mode)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (error) throw new Error(error.message); if (!c) notFound(); const n = c.whatsapp_numbers!;
-  const [messages, quick, team] = await Promise.all([w.db.from("whatsapp_messages").select("id, author, user_id, with_ai, kind, body, fact_ids, status, error, created_at").eq("chat_id", id).order("id", { ascending: false }).limit(200), w.db.from("whatsapp_quick_replies").select("id, title, body").eq("tenant_id", w.tenant.id).order("title"), getTeam(w)]);
+  const [messages, quick, team, templates] = await Promise.all([w.db.from("whatsapp_messages").select("id, author, user_id, with_ai, kind, body, fact_ids, status, error, created_at").eq("chat_id", id).order("id", { ascending: false }).limit(200), w.db.from("whatsapp_quick_replies").select("id, title, body").eq("tenant_id", w.tenant.id).order("title"), getTeam(w), w.can("whatsapp.reply") ? approvedTemplates(w, { number: n.id }) : []]);
   if (messages.error ?? quick.error) throw new Error((messages.error ?? quick.error)!.message); const items = messages.data.reverse(), ids = [...new Set([...c.draft_facts, ...items.flatMap((m) => m.fact_ids)])];
   const facts = ids.length ? ((await w.db.from("knowledge_facts").select("id, title, body").in("id", ids)).data ?? []) : [], matching = facts.filter((x) => c.draft_facts.includes(x.id));
   const base = `/app/${slug}/modules/whatsapp`, name = c.name || (c.phone ? `+${c.phone}` : "Customer"), practice = n.kind === "practice", mode = (c.mode ?? n.mode) as Mode, reply = w.can("whatsapp.reply"), ends = windowEnds(c.last_in_at), late = !ends || ends < new Date(), stopped = c.opted_out_at !== null && (!c.last_in_at || c.last_in_at <= c.opted_out_at);
@@ -36,10 +38,11 @@ export default async function Chat({ params }: { params: Promise<{ slug: string;
                 {m.kind !== "text" && <p className="mt-1.5 text-sm italic">{KIND[m.kind] ?? "Something we can’t show"}. Open it in WhatsApp.</p>}{m.body && <p className="mt-1.5 text-sm break-words whitespace-pre-line">{m.body}</p>}
                 {from.length > 0 && <p className="mt-2 text-xs text-muted">From your facts: {from.map((x) => x.title).join(", ")}</p>}{m.status === "failed" && <p className="mt-2 text-xs font-semibold text-danger">{sendError(m.error)}</p>}</li>); })}</ol>
             {c.waiting && mode === "ai" && !c.needs_person && n.status === "on" && <p role="status" className="mt-4 text-sm text-muted">The assistant is writing a reply.</p>}
-            {!reply ? null : stopped ? <p className="mt-6 border-t pt-5 text-sm text-muted">They wrote STOP, so nothing more can be sent unless they write again.</p> : late ? <p className="mt-6 border-t pt-5 text-sm text-muted">More than 24 hours have passed since their last message. WhatsApp lets you reply once they write again.</p> : n.status === "off" ? <p className="mt-6 border-t pt-5 text-sm text-muted">This number is switched off in Settings.</p>
+            {!reply ? null : stopped ? <p className="mt-6 border-t pt-5 text-sm text-muted">They wrote STOP, so nothing more can be sent unless they write again.</p> : late ? <p className="mt-6 border-t pt-5 text-sm text-muted">{c.last_in_at ? "More than 24 hours have passed since their last message." : "They haven’t written to you yet."} {templates.length ? "You can send a template below." : <>WhatsApp lets you reply once they write, or with an <Link href={`${base}/templates`} className="text-link underline">approved template</Link>.</>}</p> : n.status === "off" ? <p className="mt-6 border-t pt-5 text-sm text-muted">This number is switched off in Settings.</p>
               : <Composer key={mine} slug={slug} chat={c.id} seen={c.last_in_id ?? 0} token={randomUUID()} draft={c.draft} quick={quick.data ?? []} />}
             {reply && !late && !stopped && !practice && ends && <p className="mt-3 text-sm text-muted">You can reply until {dateTime(ends.toISOString())}.</p>}
           </Panel>
+          {reply && !c.opted_out_at && n.status === "on" && templates.length > 0 && <Panel title="Send a template" description="For when they haven’t written in the last 24 hours. One a day at most.">{<SendTemplate key={mine} slug={slug} chat={c.id} name={c.name} token={randomUUID()} templates={templates} />}</Panel>}
           {practice && reply && n.status === "on" && <Panel title="Write as the customer" description="Only in practice chats. Try STOP, or ask for a person."><ActionForm action={writeAsCustomer} resetOnOk key={c.last_in_id} className="space-y-4">{hidden}<input type="hidden" name="number" value={n.id} /><Field label="Their next message" htmlFor="as-customer"><textarea id="as-customer" name="text" rows={2} required maxLength={4000} className="field" /></Field><Submit variant="secondary" size="sm">Add message</Submit></ActionForm></Panel>}
         </div>
         <div className="space-y-5">

@@ -1,5 +1,15 @@
 # Progress
 
+## 2 January 2027: WhatsApp templates
+
+- **Templates:** messages WhatsApp approves in advance. A company writes one with blanks, sends it for approval, and then uses it from a chat or a lead.
+- **They write first, or again after 24 hours.** Offers and first messages go only to people who agreed. Nobody gets more than one in 24 hours, and nothing goes out after STOP.
+- **Practice:** everything can be tried without a WhatsApp account. Practising never changes a real lead.
+
+**Not verified:** approval and sending with a real WhatsApp account. See [INTEGRATIONS.md](INTEGRATIONS.md#whatsapp).
+
+**Next:** scheduled social publishing and Meta lead forms with practice versions, then white labelling.
+
 ## 2 January 2027: reported pages, a check on public forms, website errors
 
 - **Report this page:** every landing page has the link. Staff read the reports in Super Admin, keep the page or take it down, and the company is told why. It can't go live again until staff allow it.
@@ -7,8 +17,6 @@
 - **Errors on the website** are listed in System Health, with email addresses, phone numbers and links taken out, and can be marked as fixed.
 
 **On the hosted database** since 2 January 2027. All forty-two migrations match the tested local copy.
-
-**Next:** WhatsApp templates, scheduled social publishing and Meta lead forms with practice versions, then white labelling.
 
 ## 2 January 2027: automatic renewals, your own poster sizes, unsaved work kept safe
 

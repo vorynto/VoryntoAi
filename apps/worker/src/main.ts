@@ -27,7 +27,7 @@ import { runSchedule } from "./schedule.ts";
 import { BOT, checkSite, SiteError, type SiteJob } from "./site.ts";
 import { writeScript, type ScriptJob } from "./video.ts";
 import { deliver, type Delivery } from "./webhook.ts";
-import { sendWhatsApp, type Outgoing } from "./whatsapp.ts";
+import { sendWhatsApp, type Outgoing, type TemplateWork, workTemplate } from "./whatsapp.ts";
 
 const need = (k: string) => { const v = process.env[k]; if (!v) { console.error(`${k} is not set`); process.exit(1); } return v; };
 const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SECRET_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -138,6 +138,16 @@ async function slot() {
     await sleep(wait);
   }
 }
+/** Passes WhatsApp templates on for approval and asks what became of them. */
+async function templates(token: string) {
+  while (!stopping) {
+    try {
+      const t = await rpc<TemplateWork | null>("claim_whatsapp_template", {}); if (!t) { await sleep(5000); continue; }
+      const r = await workTemplate(t, { token, base: process.env.WHATSAPP_API_URL });
+      await rpc("finish_whatsapp_template", { p_template: t.id, p_outcome: r.outcome, p_provider_id: r.provider_id, p_status: r.status, p_category: r.category, p_reason: r.reason }); log("whatsapp.template", { template: t.id, did: t.do, outcome: r.outcome, status: r.status, detail: r.reason });
+    } catch (e) { log("whatsapp.template_error", { detail: e instanceof Error ? e.message.slice(0, 300) : "unknown" }); await sleep(10_000); }
+  }
+}
 /** Sends queued WhatsApp messages, one at a time. Runs only where Meta's token is set. */
 async function sender(token: string) {
   while (!stopping) {
@@ -182,5 +192,5 @@ if (process.env.WORKER_RUNS_SCHEDULE === "true") {
   void tick(); schedule = setInterval(tick, 300_000);
 }
 log("worker.started", { slots, providers: [...providers.keys()] });
-await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : []), ...Array.from({ length: 3 }, hookSender)]);
+await Promise.all([...Array.from({ length: slots }, slot), ...(process.env.WHATSAPP_TOKEN ? [sender(process.env.WHATSAPP_TOKEN), templates(process.env.WHATSAPP_TOKEN)] : []), ...(mail ? [mailSender(mail)] : []), ...Array.from({ length: 3 }, hookSender)]);
 clearInterval(timer); clearInterval(schedule); log("worker.stopped");

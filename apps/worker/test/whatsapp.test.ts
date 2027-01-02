@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Run } from "../src/ask.ts";
 import type { Provider } from "../src/providers.ts";
 import { replyPrompt, writeReply, type ChatJob } from "../src/reply.ts";
-import { sendWhatsApp } from "../src/whatsapp.ts";
+import { sendWhatsApp, workTemplate, type TemplateWork } from "../src/whatsapp.ts";
 
 const job = (o: Partial<ChatJob> = {}, asked = "How much is delivery?"): ChatJob => ({
   id: "j", token: "t", tenant_id: "x", attempt: 1, chat: { messages: [{ from: "customer", text: asked }], facts: [{ id: "f1", title: "Delivery", body: "₹40 within 5 km" }, { id: "f2", title: "Hours", body: "9 to 6" }] },
@@ -34,4 +34,24 @@ describe("sending", () => {
   });
   it.each([[400, { error: { code: 131047 } }, "meta:131047", false], [429, { error: { code: 130429 } }, "meta:130429", true], [401, { error: { code: 190 } }, "meta:190", false], [500, { error: { code: 131000 } }, "unsure", false], [502, "<html>", "unsure", false], [200, {}, "unsure", false]])("%i %j becomes %s", async (status, body, error, retry) => { expect(await sendWhatsApp(m, { token: "s", base: (await meta(status, body)).base })).toEqual({ id: null, error, retry }); });
   it("is unsure when the line is cut", async () => { expect((await sendWhatsApp(m, { token: "s", base: "http://127.0.0.1:1" })).error).toBe("unsure"); });
+});
+
+describe("templates", () => {
+  let server: Server | undefined; afterEach(() => { server?.close(); }); type Call = { method: string; url: string; body: Record<string, unknown> | null };
+  const meta = async (answer: (c: Call, n: number) => [number, unknown]) => { const calls: Call[] = []; server = createServer((q, s) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => { const c = { method: q.method!, url: q.url!, body: b ? (JSON.parse(b) as Call["body"]) : null }; calls.push(c); const [status, body] = answer(c, calls.length); s.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body)); }); }); await new Promise<void>((r) => server!.listen(0, "127.0.0.1", r)); return { calls, o: { token: "s", base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` } }; };
+  const t: TemplateWork = { id: "t", waba: "77", do: "create", provider_id: null, name: "order_ready_1", category: "marketing", language: "ta", body: "Hi {{1}}, ready.", samples: ["Asha"], footer: "Kaveri" };
+  it("are passed on in Meta's documented shape, offers with a STOP button", async () => {
+    const m = await meta(() => [200, { id: "9", status: "PENDING", category: "MARKETING" }]); expect(await workTemplate(t, m.o)).toEqual({ outcome: "known", provider_id: "9", status: "PENDING", category: "MARKETING", reason: null });
+    expect(m.calls[0]).toMatchObject({ method: "POST", url: "/v27.0/77/message_templates", body: { name: "order_ready_1", language: "ta", category: "MARKETING", components: [{ type: "BODY", text: "Hi {{1}}, ready.", example: { body_text: [["Asha"]] } }, { type: "FOOTER", text: "Kaveri" }, { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "STOP" }] }] } });
+    await workTemplate({ ...t, category: "utility", footer: "", samples: [], body: "Ready." }, m.o); expect(m.calls[1]!.body!.components).toEqual([{ type: "BODY", text: "Ready." }]);
+  });
+  it("are found again when an earlier try did arrive, page by page", async () => {
+    const m = await meta((c) => c.method === "POST" ? [400, { error: { code: 100, error_subcode: 2388024 } }] : c.url.includes("after=p2") ? [200, { data: [{ id: "9", name: "order_ready_1", status: "APPROVED", category: "MARKETING" }] }] : [200, { data: [{ id: "1", name: "other", status: "APPROVED" }], paging: { cursors: { after: "p2" }, next: "x" } }]);
+    expect(await workTemplate(t, m.o)).toMatchObject({ outcome: "known", provider_id: "9", status: "APPROVED" }); expect(m.calls).toHaveLength(3); expect(await workTemplate({ ...t, do: "look", name: "gone" }, m.o)).toMatchObject({ outcome: "later", reason: "not_found" });
+  });
+  it.each([[400, { error: { code: 100, error_subcode: 2388299 } }, "refused", "meta:2388299"], [401, { error: { code: 190 } }, "refused", "meta:190"], [500, { error: { code: 1 } }, "later", "meta:1"], [429, { error: { code: 4 } }, "later", "meta:4"], [502, {}, "later", "http:502"]])("%i %j is %s", async (status, body, outcome, reason) => { expect(await workTemplate(t, (await meta(() => [status, body])).o)).toMatchObject({ outcome, reason }); });
+  it("are asked about by their id, and sent with their words", async () => {
+    const m = await meta((c) => c.method === "GET" ? [200, { id: "9", status: "PAUSED", category: "UTILITY" }] : [200, { messages: [{ id: "wamid.1" }] }]); expect(await workTemplate({ ...t, do: "look", provider_id: "9" }, m.o)).toMatchObject({ outcome: "known", status: "PAUSED" }); expect(m.calls[0]!.url).toBe("/v27.0/9?fields=id,status,category");
+    await sendWhatsApp({ id: 1, body: "x", phone: "919840012345", contact: null, from: "5", template: { name: "n", language: "en", values: ["A", "B"] } }, m.o); expect(m.calls[1]!.body).toMatchObject({ type: "template", template: { name: "n", language: { code: "en" }, components: [{ type: "body", parameters: [{ type: "text", text: "A" }, { type: "text", text: "B" }] }] } }); expect(m.calls[1]!.body).not.toHaveProperty("text");
+  });
 });

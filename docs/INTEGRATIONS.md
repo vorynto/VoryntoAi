@@ -88,9 +88,13 @@ Practice chats need none of this. For a real number:
 2. Add and verify the phone number. It can't also be used in the ordinary WhatsApp app unless Meta offers that for it.
 3. Create a system user with `whatsapp_business_messaging` and `whatsapp_business_management`, and a token for it. Set it as `WHATSAPP_TOKEN` for the worker, and restart the worker. On Vercel, the site and worker share their variables.
 4. Set `WHATSAPP_APP_SECRET` (the app's secret) and `WHATSAPP_VERIFY_TOKEN` (any long random text) for the site.
-5. In the Meta app, set the webhook address to `https://ai.vorynto.com/api/whatsapp` with the same verify token, and subscribe to `messages`.
+5. In the Meta app, set the webhook address to `https://ai.vorynto.com/api/whatsapp` with the same verify token, and subscribe to `messages`, `message_template_status_update` and `template_category_update`.
 6. In Super Admin, open the company, open support access, and use **Connect a WhatsApp number** with the two ids from WhatsApp Manager.
 7. Write to the number from your own phone. Check that the chat appears, a reply arrives, STOP works, and delivery shows. Then update the table above, and set `whatsapp_numbers` and `whatsapp_conversations` to beta in Super Admin settings.
+
+8. Send a template for approval from **Templates**. Check that it appears in WhatsApp Manager, that the decision arrives here, and that sending it to your own phone works. Tap STOP on an offer and check that the chat says so.
+
+Templates were written from Meta's documentation and tested against a stand-in. Two details couldn't be confirmed there: the limits on the words put in a blank, and the most blanks allowed. We keep to 200 characters without line breaks, and five blanks.
 
 The worker calls version 27.0 of Meta's API. Meta retires old versions, so check it once a year. Customers can hide their phone number. They are then known by Meta's own id.
 

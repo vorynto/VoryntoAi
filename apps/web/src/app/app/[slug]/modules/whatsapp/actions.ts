@@ -41,3 +41,19 @@ export async function saveQuickReply(_: ActionState, data: FormData): Promise<Ac
   const w = await ws(data); const reply = id(data, "reply"); const { error } = await w.db.rpc("save_quick_reply", { p_tenant: w.tenant.id, p_reply: reply as string, p_title: str(data, "title"), p_body: str(data, "body") }); return done(w.tenant.slug, error, reply ? "Saved." : "Added.");
 }
 export async function deleteQuickReply(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); return done(w.tenant.slug, (await w.db.rpc("delete_quick_reply", { p_tenant: w.tenant.id, p_reply: str(data, "reply") })).error); }
+/* ---- templates ---- */
+const values = (data: FormData) => data.getAll("value").map((v) => String(v).slice(0, 400));
+export async function saveTemplate(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const number = id(data, "number"), template = id(data, "template"); if (!number) return { error: "Choose a number." };
+  const { data: saved, error } = await w.db.rpc("save_whatsapp_template", { p_number: number, p_template: template as string, p_title: str(data, "title"), p_category: str(data, "category"), p_language: str(data, "language"), p_body: str(data, "body"), p_samples: values(data), p_footer: str(data, "footer") });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); if (!template) redirect(`${home(w.tenant.slug)}/templates/${saved}`); return { ok: "Saved." };
+}
+export async function submitTemplate(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { data: now, error } = await w.db.rpc("submit_whatsapp_template", { p_template: str(data, "template") }); return done(w.tenant.slug, error, now === "approved" ? "Approved for practice." : "On its way to WhatsApp."); }
+export async function copyTemplate(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { data: made, error } = await w.db.rpc("copy_whatsapp_template", { p_template: str(data, "template") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/templates/${made}`); }
+export async function removeTemplate(_: ActionState, data: FormData): Promise<ActionState> { const w = await ws(data); const { error } = await w.db.rpc("remove_whatsapp_template", { p_template: str(data, "template") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/templates`); }
+/** Sends one to the person in a chat, or writes first to a lead and opens the chat. */
+export async function sendTemplate(_: ActionState, data: FormData): Promise<ActionState> {
+  const w = await ws(data); const template = id(data, "template"), lead = id(data, "lead"), key = id(data, "key") ?? randomUUID(); if (!template) return { error: "Choose a template." };
+  if (!lead) return done(w.tenant.slug, (await w.db.rpc("send_chat_template", { p_chat: str(data, "chat"), p_template: template, p_values: values(data), p_key: key })).error, "Sent.");
+  const { data: chat, error } = await w.db.rpc("send_lead_template", { p_lead: lead, p_template: template, p_values: values(data), p_key: key }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`${home(w.tenant.slug)}/${chat}`);
+}
