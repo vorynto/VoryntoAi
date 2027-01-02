@@ -101,6 +101,26 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"ai_agents": {
+                  Row: {
+                    "description": string,"is_enabled": boolean,"key": string,"kinds": (string)[],"name": string,"sort_order": number,"updated_at": string,"updated_by": string | null,"without_it": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description": string,"is_enabled"?: boolean,"key": string,"kinds": (string)[],"name": string,"sort_order"?: number,"updated_at"?: string,"updated_by"?: string | null,"without_it": string
+                  }
+                  Update: {
+                    "description"?: string,"is_enabled"?: boolean,"key"?: string,"kinds"?: (string)[],"name"?: string,"sort_order"?: number,"updated_at"?: string,"updated_by"?: string | null,"without_it"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_agents_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ai_jobs": {
                   Row: {
                     "attempts": number,"brand_id": string | null,"created_at": string,"created_by": string | null,"entity_id": string,"error": string | null,"finished_at": string | null,"id": string,"idempotency_key": string,"input": NonNullable<Json>,"kind": string,"lock_token": string | null,"locked_by": string | null,"locked_until": string | null,"max_attempts": number,"reservation_id": string | null,"run_after": string,"status": string,"tenant_id": string
@@ -1665,6 +1685,26 @@ isOneToOne: false
       referencedColumns: ["plan_id","id"]
     }
                   ]
+                },"platform_guidance": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"id": string,"is_published": boolean,"sort_order": number,"title": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"sort_order"?: number,"title": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"id"?: string,"is_published"?: boolean,"sort_order"?: number,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_guidance_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_role_permissions": {
                   Row: {
                     "permission": string,"role": string
@@ -2218,6 +2258,44 @@ isOneToOne: false
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"strategies": {
+                  Row: {
+                    "audience": string,"brand_id": string,"budget_minor": number | null,"channels": NonNullable<Json>,"created_at": string,"created_by": string | null,"from_day": string,"goal": string,"id": string,"message": string,"name": string,"notes": string,"status": string,"target_leads": number | null,"target_won": number | null,"tenant_id": string,"to_day": string,"updated_at": string,"updated_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: string,"brand_id": string,"budget_minor"?: number | null,"channels"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"from_day": string,"goal": string,"id"?: string,"message"?: string,"name": string,"notes"?: string,"status"?: string,"target_leads"?: number | null,"target_won"?: number | null,"tenant_id": string,"to_day": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "audience"?: string,"brand_id"?: string,"budget_minor"?: number | null,"channels"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"from_day"?: string,"goal"?: string,"id"?: string,"message"?: string,"name"?: string,"notes"?: string,"status"?: string,"target_leads"?: number | null,"target_won"?: number | null,"tenant_id"?: string,"to_day"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "strategies_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "strategies_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "strategies_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "strategies_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -3079,6 +3157,9 @@ isOneToOne: false
 "admin_add_site_file":
 { Args: { "p_bytes": number,"p_height": number,"p_id": string,"p_name": string,"p_width": number }; Returns: undefined
                            },
+"admin_agents":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_ai_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -3099,6 +3180,9 @@ isOneToOne: false
                            },
 "admin_delete_article":
 { Args: { "p_article": string }; Returns: undefined
+                           },
+"admin_delete_guidance":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "admin_delete_redirect":
 { Args: { "p_from": string }; Returns: undefined
@@ -3132,6 +3216,9 @@ isOneToOne: false
 "admin_save_article":
 { Args: { "p_article": string,"p_body": string,"p_published": boolean,"p_section": string,"p_slug": string,"p_sort": number,"p_summary": string,"p_title": string,"p_version": number }; Returns: string
                            },
+"admin_save_guidance":
+{ Args: { "p_body": string,"p_category": string,"p_id": string,"p_published": boolean,"p_sort": number,"p_title": string,"p_version": number }; Returns: string
+                           },
 "admin_save_plan":
 { Args: { "p_entitlements": Json,"p_meta": Json,"p_plan": string,"p_prices": Json }; Returns: string
                            },
@@ -3143,6 +3230,9 @@ isOneToOne: false
                            },
 "admin_save_site_doc":
 { Args: { "p_content": Json,"p_doc": string,"p_kind": string,"p_slug": string,"p_version": number }; Returns: string
+                           },
+"admin_set_agent":
+{ Args: { "p_enabled": boolean,"p_key": string }; Returns: undefined
                            },
 "admin_set_company_status":
 { Args: { "p_reason": string,"p_status": string,"p_tenant": string }; Returns: undefined
@@ -3160,6 +3250,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"name": string
             }[]
+                           },
+"admin_system":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_template_use":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_unpublish_site_doc":
 { Args: { "p_archive": boolean,"p_doc": string,"p_version": number }; Returns: undefined
@@ -3392,6 +3488,9 @@ isOneToOne: false
                            },
 "delete_site":
 { Args: { "p_site": string }; Returns: undefined
+                           },
+"delete_strategy":
+{ Args: { "p_strategy": string }; Returns: undefined
                            },
 "delete_task":
 { Args: { "p_task": string }; Returns: undefined
@@ -3711,6 +3810,9 @@ isOneToOne: false
 "save_site_topics":
 { Args: { "p_site": string,"p_topics": (string)[] }; Returns: undefined
                            },
+"save_strategy":
+{ Args: { "p_audience": string,"p_brand": string,"p_budget_minor": number,"p_channels": Json,"p_from": string,"p_goal": string,"p_leads": number,"p_message": string,"p_name": string,"p_notes": string,"p_strategy": string,"p_tenant": string,"p_to": string,"p_version": number,"p_won": number }; Returns: string
+                           },
 "save_task":
 { Args: { "p_assign_to": string,"p_brand": string,"p_details": string,"p_due": string,"p_lead": string,"p_priority": string,"p_repeats": string,"p_task": string,"p_tenant": string,"p_title": string,"p_version": number }; Returns: string
                            },
@@ -3766,6 +3868,9 @@ isOneToOne: false
                            },
 "set_lead_rotation":
 { Args: { "p_tenant": string,"p_users": (string)[] }; Returns: undefined
+                           },
+"set_strategy_status":
+{ Args: { "p_status": string,"p_strategy": string }; Returns: undefined
                            },
 "set_task_status":
 { Args: { "p_status": string,"p_task": string }; Returns: undefined

@@ -95,11 +95,12 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
     </div>
   );
 }
-export function Meter({ used, limit, label }: { used: number; limit: number; label: string }) {
+/** A plain meter is for targets, where full is good. Otherwise nearly full is a warning. */
+export function Meter({ used, limit, label, tone }: { used: number; limit: number; label: string; tone?: "plain" }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : used > 0 ? 100 : 0;
   return (
     <div role="meter" aria-label={label} aria-valuenow={used} aria-valuemin={0} aria-valuemax={Math.max(limit, used)} className="h-2 overflow-hidden rounded-full bg-line">
-      <div className={cx("h-full rounded-full", pct >= 100 ? "bg-danger" : pct >= 80 ? "bg-warn" : "bg-linear-to-r from-[var(--brand-2)] to-brand")} style={{ width: `${pct}%` }} />
+      <div className={cx("h-full rounded-full", !tone && pct >= 100 ? "bg-danger" : !tone && pct >= 80 ? "bg-warn" : "bg-linear-to-r from-[var(--brand-2)] to-brand")} style={{ width: `${pct}%` }} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ export type Guide = { sells: string; audience: string; strengths: string; words_
 /** What every writing job is told about the customer. */
 export type Business = {
   brand: { name: string; description: string; website: string | null; tone: string; primary: string | null; secondary: string | null; guide?: Guide };
-  business: { category: string | null; profile: unknown }; providers: { key: string; kind: string; model: string }[];
+  business: { category: string | null; profile: unknown; /** Written by Vorynto for this kind of business, or for all. */ guidance?: { title: string; text: string }[] }; providers: { key: string; kind: string; model: string }[];
 };
 
 /**
@@ -32,8 +32,8 @@ export async function ask<T, R>(allowed: Business["providers"], t: Models, promp
 /** The brand as a writer needs to know it. Empty answers are left out, so nothing invites a guess. */
 export const aboutBrand = ({ brand, business }: Business) => Object.fromEntries(Object.entries({
   name: brand.name, description: brand.description, category: business.category, what_it_sells: brand.guide?.sells, customers: brand.guide?.audience, why_people_choose_it: brand.guide?.strengths,
-  tone_of_voice: brand.tone, words_to_use: brand.guide?.words_to_use, words_never_to_use: brand.guide?.words_to_avoid, rules_to_follow: brand.guide?.rules,
-}).filter(([, v]) => v));
+  tone_of_voice: brand.tone, words_to_use: brand.guide?.words_to_use, words_never_to_use: brand.guide?.words_to_avoid, rules_to_follow: brand.guide?.rules, advice_for_this_kind_of_business: business.guidance?.map((g) => `${g.title}: ${g.text}`),
+}).filter(([, v]) => (Array.isArray(v) ? v.length : v)));
 /** Asking a model to avoid a word is not enough, so its reply is checked too. */
 export function avoided(text: string, { brand }: Business): string | null {
   const flat = (s: string) => ` ${(s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join(" ")} `; const all = flat(text);

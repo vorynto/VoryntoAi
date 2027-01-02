@@ -31,8 +31,10 @@ test("a visitor buys a plan: sign up, verify, decline, pay, get a workspace and 
   await page.getByRole("button", { name: "Simulate successful payment" }).click();
   await page.waitForURL(/\/app\/[^/]+\/onboarding/);
   slug = new URL(page.url()).pathname.split("/")[2]!;
+  await page.getByRole("button", { name: "Next" }).click(); await expect(page.getByText("Onboarding, 1 of 3")).toBeVisible(); // the first answers are needed
   await page.getByLabel("What does your business do?").fill("Filter coffee, roasted in Kumbakonam.");
   await page.getByLabel("Who do you sell to?").fill("Homes and offices in Tamil Nadu.");
+  await page.getByRole("button", { name: "Next" }).click(); await page.getByLabel("Languages").fill("Tamil"); await page.getByRole("button", { name: "Next" }).click(); await expect(page.getByText("Onboarding, 3 of 3")).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL(`**/app/${slug}`);
 
@@ -115,7 +117,13 @@ test("Super Admin publishes a plan, creates a company, and suspends another", as
   await page.waitForURL(/\/pricing/);
   await sql("insert into platform_staff (user_id, role) select id, 'super_admin' from profiles where email = $1", [admin]);
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Platform overview" })).toBeVisible();
+
+  for (const [path, name] of [["addons", "Add-ons"], ["agents", "AI Agents"], ["knowledge", "Global Knowledge"], ["templates", "Creative Templates"], ["system", "System Health"], ["operations", "Provisioning"]]) { await page.goto(`/admin/${path}`); await expect(page.getByRole("heading", { level: 1, name })).toBeVisible(); }
+  await page.goto("/admin/templates"); await expect(page.getByRole("img", { name: /Spotlight, Instagram square/ })).toBeVisible(); expect(await page.locator("main img").first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  page.once("dialog", (x) => void x.accept()); await page.goto("/admin/agents"); await page.getByRole("button", { name: "Switch off Voice Assistant" }).click(); await page.getByRole("button", { name: "Switch on Voice Assistant" }).click(); await expect(page.getByRole("button", { name: "Switch off Voice Assistant" })).toBeVisible();
+  await page.goto("/admin/knowledge/new"); await page.getByLabel("Title").fill(`Note ${id}`); await page.getByRole("checkbox").check(); await page.getByRole("button", { name: "Save note" }).click(); await expect(page.getByText("write the text before you publish")).toBeVisible(); await page.getByRole("checkbox").uncheck(); await page.getByRole("button", { name: "Save note" }).click(); await page.waitForURL(/knowledge\/[0-9a-f-]{36}$/); await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Note ${id}`);
+  page.once("dialog", (x) => void x.accept()); await page.getByRole("button", { name: "Delete this note" }).click(); await page.waitForURL(/knowledge$/);
 
   const code = id.replace(/[^a-z0-9]/g, "");
   await page.goto("/admin/plans/new");

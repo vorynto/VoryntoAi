@@ -28,11 +28,11 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
   const q = result.quote;
   const rate = (q?.tax_breakdown.rate_bps ?? 0) / 100;
   return (
-    <ActionForm action={trial ? startTrial : placeOrder} className="mt-8 grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]">
-      <div className="space-y-8">
+    <ActionForm action={trial ? startTrial : placeOrder} className="mt-8 grid items-start gap-[18px] lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-[18px]">
         {Object.entries({ ...purchase, quantity, coupon }).map(([k, v]) => v !== undefined && k !== "quantity" && <input key={k} type="hidden" name={k} value={v} />)}
         {purchase.kind === "new" && (
-          <fieldset className="space-y-4 rounded-xl border bg-surface p-6"><legend className="float-left mb-4 w-full text-lg font-semibold">Your company</legend>
+          <fieldset className="space-y-4 card"><legend className="float-left mb-4 w-full text-lg font-semibold">Your company</legend>
             <div className="clear-both" />
             <TextField label="Company name" name="company_name" autoComplete="organization" required maxLength={120} />
             <SelectField label="Business category" name="business_category" options={CATEGORIES} placeholder="Choose one" required defaultValue="" />
@@ -41,7 +41,7 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
           </fieldset>
         )}
         {!trial && (
-          <fieldset className="space-y-4 rounded-xl border bg-surface p-6"><legend className="float-left mb-4 w-full text-lg font-semibold">Billing details</legend>
+          <fieldset className="space-y-4 card"><legend className="float-left mb-4 w-full text-lg font-semibold">Billing details</legend>
             <div className="clear-both" />
             {canChooseQuantity ? <TextField label="Quantity" name="quantity" type="number" min={1} max={1000} value={quantity} onChange={(e) => setQuantity(Math.min(1000, Math.max(1, Number(e.target.value) || 1)))} /> : <input type="hidden" name="quantity" value={1} />}
             <TextField label="Name on invoice" name="billing_name" defaultValue={company?.name ?? name} autoComplete="organization" required maxLength={160} />
@@ -51,7 +51,7 @@ export function CheckoutForm({ trial, purchase, company, name, planLabel, canCho
           </fieldset>
         )}
       </div>
-      <aside className="rounded-xl border bg-surface p-6 lg:sticky lg:top-6">
+      <aside className="card lg:sticky lg:top-6">
         <h2 className="text-lg">Summary</h2>
         {trial ? <p className="mt-3 text-sm">{planLabel}. Nothing to pay today, and no card needed.</p> : result.error ? <div className="mt-4"><Notice tone="danger">{result.error}</Notice></div> : !q ? <div className="mt-4 h-28 animate-pulse rounded-lg bg-sunken" aria-label="Loading price" /> : (
           <dl className="mt-4 space-y-2.5 text-sm tabular-nums" aria-live="polite">

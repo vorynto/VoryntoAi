@@ -112,3 +112,6 @@
 | D108 | Workspace addresses keep the company name. `/app/crm` and the like lead there | A person can belong to several companies, and a link must open the right one | Addresses are longer than in the design |
 | D109 | The payment result pages read the newest order | An address must never decide whether somebody paid | They need a sign-in |
 | D110 | The design's exact colours are used until Super Admin picks another brand colour | Both the design and the brand setting stay true | A custom colour changes the accent only, not every shade |
+| D111 | A strategy holds goals and a budget split. Its results are read from the marketing report | Nobody can type a good result, and one set of figures is used everywhere | Everything the brand did in those dates is counted, not only work from the strategy |
+| D112 | Switching off an AI agent takes its model away, not its feature | Customers keep working with fixed rules or their own words, as when no model is connected | Results are plainer while it is off |
+| D113 | Vorynto's own advice for an industry goes to writing agents only, never to assistants that reply to customers | Those assistants may say only what the company has saved | Advice about replies has to be written by each company |

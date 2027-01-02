@@ -10,7 +10,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const q = await searchParams; const next = safeNext(q.next);
   return (
     <>
-      <h1 className="text-2xl">Log in</h1>
+      <p className="eyebrow">Welcome back</p><h1 className="text-[27px] md:text-[36px]">Sign in</h1>
       {q.error && <div className="mt-4"><Notice tone="danger">Sign-in didn’t complete. Try again.</Notice></div>}
       <GoogleButton next={next} />
       <ActionForm action={signIn} className="mt-6 space-y-4">

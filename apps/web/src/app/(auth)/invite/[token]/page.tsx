@@ -9,11 +9,11 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
   const { data } = await anonClient().rpc("preview_invitation", { p_token: token });
   const inv = data as { company: string; email: string; status: string } | null;
   const user = await getUser();
-  if (!inv || !["pending", "accepted"].includes(inv.status)) return <><h1 className="text-2xl">This invitation isn’t valid</h1><p className="mt-2 text-muted">It may have expired or been withdrawn. Ask the person who invited you to send a new one.</p></>;
+  if (!inv || !["pending", "accepted"].includes(inv.status)) return <><h1 className="text-[27px]">This invitation isn’t valid</h1><p className="mt-2 text-muted">It may have expired or been withdrawn. Ask the person who invited you to send a new one.</p></>;
   const next = encodeURIComponent(`/invite/${token}`);
   return (
     <>
-      <h1 className="text-2xl">Join {inv.company}</h1>
+      <p className="eyebrow">Invitation</p><h1 className="text-[27px] md:text-[36px]">Join {inv.company}</h1>
       <p className="mt-2 text-muted">This invitation is for <strong className="text-ink">{inv.email}</strong>.</p>
       <div className="mt-6">
         {!user ? <div className="grid gap-3"><ButtonLink href={`/signup?next=${next}&email=${encodeURIComponent(inv.email)}`}>Create an account</ButtonLink><ButtonLink href={`/login?next=${next}`} variant="secondary">I already have an account</ButtonLink></div>

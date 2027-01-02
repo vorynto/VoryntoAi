@@ -14,8 +14,8 @@ export default async function Pay({ params, searchParams }: { params: Promise<{ 
   if (["paid", "fulfilled"].includes(o.status)) redirect(`/checkout/status/${o.id}`);
   const failed = (await searchParams).failed;
   return (
-    <div className="mx-auto max-w-md rounded-2xl border bg-surface p-6 sm:p-8">
-      <h1 className="text-2xl">Pay {money(o.total_minor, o.currency)}</h1>
+    <div className="card mx-auto max-w-[480px] p-[22px]! md:p-8!">
+      <p className="eyebrow">Payment</p><h1 className="text-[27px] md:text-[36px]">Pay {money(o.total_minor, o.currency)}</h1>
       {failed && <div className="mt-4"><Notice tone="danger" title="Payment didn’t go through">You haven’t been charged. Try again or use another method.</Notice></div>}
       {o.provider === "sandbox" ? (
         <><p className="mt-2 text-muted">This is the test gateway. Choose what should happen.</p>

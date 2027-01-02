@@ -82,3 +82,24 @@ it("the brand guide reaches the writer", async () => {
   await as(me(), (q) => q("update brands set sells='Cakes', words_to_avoid='cheap' where id=$1", [brand])); await as(me(), (q) => q("select request_poster($1,$2,null,'P','{\"message\":\"A poster\"}','instagram_square','ws-poster-2')", [c.tenant, brand]));
   expect((await claim())!.brand).toMatchObject({ guide: { sells: "Cakes", words_to_avoid: "cheap", audience: "", rules: "" } });
 });
+
+describe("strategies", () => {
+  type O = { id?: string; version?: number; brand?: string | null; name?: string; goal?: string; from?: string; to?: string; budget?: number | null; leads?: number | null; channels?: unknown };
+  const save = (user: string, o: O = {}) => call(user, "save_strategy($1,$2,$3,$4,$5,$6,$7,$8,'Families','Fresh daily','',$9,$10,null,$11)", [c.tenant, o.id ?? null, o.version ?? null, o.brand === undefined ? brand : o.brand, o.name ?? "Festival season", o.goal ?? "leads", o.from ?? "2027-01-01", o.to ?? "2027-03-31", o.budget === undefined ? 5_000_000 : o.budget, o.leads === undefined ? 200 : o.leads, JSON.stringify(o.channels ?? [{ channel: "meta_ads", share: 60, plan: "Two offers" }, { channel: "social", share: "40" }])]);
+  const row = async (id: string) => (await sql("select name, status, version, channels, budget_minor::int budget from strategies where id=$1", [id]))[0];
+  it("keeps the plan, counts versions, and refuses a stale edit", async () => {
+    const s = await save(me()); expect(await row(s)).toEqual({ name: "Festival season", status: "draft", version: 1, budget: 5_000_000, channels: [{ channel: "meta_ads", share: 60, plan: "Two offers" }, { channel: "social", share: 40, plan: "" }] });
+    await save(me(), { id: s, version: 1, name: "Pongal", budget: null, channels: [] }); expect(await row(s)).toMatchObject({ name: "Pongal", version: 2, budget: null, channels: [] }); await expect(save(me(), { id: s, version: 1 })).rejects.toThrow(/EDIT_CONFLICT/); await expect(save(me(), { id: s })).rejects.toThrow(/EDIT_CONFLICT/);
+    await call(me(), "set_strategy_status($1,'active')", [s]); expect((await row(s))!.status).toBe("active"); await expect(call(me(), "set_strategy_status($1,'x')", [s])).rejects.toThrow(/INVALID_STRATEGY/); await call(me(), "delete_strategy($1)", [s]); expect(await row(s)).toBeUndefined();
+  });
+  it("refuses impossible plans", async () => {
+    for (const o of [{ name: " " }, { goal: "fame" }]) await expect(save(me(), o)).rejects.toThrow(/INVALID_STRATEGY/); for (const o of [{ to: "2026-12-31" }, { to: "2028-02-01" }, { from: "1999-01-01", to: "1999-01-02" }]) await expect(save(me(), o)).rejects.toThrow(/INVALID_STRATEGY_DAYS/);
+    for (const o of [{ budget: -1 }, { leads: 0 }]) await expect(save(me(), o)).rejects.toThrow(/INVALID_STRATEGY_TARGET/); await expect(save(me(), { channels: [{ channel: "social", share: 60 }, { channel: "email", share: 41 }] })).rejects.toThrow(/STRATEGY_OVER_BUDGET/);
+    for (const channels of [{}, [1], [{ channel: "tv", share: 1 }], [{ channel: "social", share: -1 }], [{ channel: "social", share: 1.5 }], [{ channel: "social" }], [{ channel: "social", share: 1 }, { channel: "social", share: 1 }]]) await expect(save(me(), { channels }), JSON.stringify(channels)).rejects.toThrow(/INVALID_STRATEGY_CHANNELS/); await expect(save(me(), { brand: null })).rejects.toThrow(/NOT_FOUND/);
+  });
+  it("follows roles and brands", async () => {
+    const mine = await save(me(), { brand: other }), theirs = await save(me()); const lead = await addMember(c.tenant, me(), "team_leader", [other]), viewer = await addMember(c.tenant, me(), "viewer");
+    expect((await as(lead.id, (q) => q("select id from strategies where tenant_id=$1", [c.tenant]))).map((r) => r.id)).toEqual([mine]); await save(lead.id, { id: mine, version: 1, brand: other }); await expect(save(lead.id, { id: mine, version: 2, brand })).rejects.toThrow(/FORBIDDEN/);
+    await expect(call(lead.id, "delete_strategy($1)", [theirs])).rejects.toThrow(/NOT_FOUND/); await expect(save(viewer.id)).rejects.toThrow(/FORBIDDEN/); await expect(call(viewer.id, "set_strategy_status($1,'active')", [theirs])).rejects.toThrow(/FORBIDDEN|NOT_FOUND/);
+  });
+});

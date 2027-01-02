@@ -5,6 +5,7 @@ export * from "./plan.ts";
 export * from "./month.ts";
 export * from "./ads.ts";
 export * from "./email.ts";
+export { TEMPLATES } from "./templates.ts";
 export * from "./compose.ts";
 export * from "./resize.ts";
 export * from "./render.ts";

@@ -7,7 +7,15 @@
 - **Workspace:** a new dashboard with real figures, an Add-on Marketplace and an Integrations page that says honestly what works today.
 - The plan, where each page lives, and what differs from the design: [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md).
 
-**Next:** sign-in and checkout layouts, Marketing Strategy, module layouts, then the remaining Super Admin pages.
+**Second part, the same day:**
+
+- **Sign-in, signup, checkout, payment and onboarding** look like the design. Onboarding is three short steps.
+- **Marketing Strategy:** goal, dates, audience, message, targets and a budget shared between channels, next to what really happened.
+- **Super Admin:** a new overview, and pages for Add-ons, AI Agents (each can be switched off), Global Knowledge (advice for an industry, in draft until someone publishes it), Creative Templates and System Health.
+
+**On the hosted database** since 2 January 2027. All thirty-four migrations match the tested local copy.
+
+**Next:** the final page-by-page check in both themes, then the features still missing from the requirements.
 
 ## 2 January 2027: bounces, spam complaints and repeating website checks (beta)
 

@@ -145,3 +145,14 @@ export async function saveProvider(_: ActionState, data: FormData): Promise<Acti
   const { error } = await db.rpc("admin_save_ai_provider", { p_key: key, p_enabled: data.get("enabled") === "on", p_model: str(data, "model"), p_priority: priority, p_input_price_micros: input, p_output_price_micros: output, p_daily_budget_micros: budget as number });
   return error ? { error: errorMessage(error) } : done("/admin/ai", "Saved. It applies to the next poster.");
 }
+export async function setAgent(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const on = str(data, "on") === "1", { error } = await db.rpc("admin_set_agent", { p_key: str(data, "key"), p_enabled: on });
+  return error ? { error: errorMessage(error) } : done("/admin/agents", on ? "On." : "Off. Work already started will finish.");
+}
+export async function saveGuidance(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const id = str(data, "id") || null, { data: saved, error } = await db.rpc("admin_save_guidance", { p_id: id as string, p_version: Number(str(data, "version")) || 0, p_category: str(data, "category"), p_title: str(data, "title"), p_body: str(data, "body"), p_published: data.get("published") === "on", p_sort: Number(str(data, "sort")) || 100 });
+  if (error) return { error: errorMessage(error) }; revalidatePath("/admin/knowledge", "layout"); if (id) return { ok: "Saved." }; redirect(`/admin/knowledge/${saved}`);
+}
+export async function deleteGuidance(_: ActionState, data: FormData): Promise<ActionState> {
+  const { db } = await getStaff(); const { error } = await db.rpc("admin_delete_guidance", { p_id: str(data, "id") }); if (error) return { error: errorMessage(error) }; revalidatePath("/admin/knowledge", "layout"); redirect("/admin/knowledge");
+}

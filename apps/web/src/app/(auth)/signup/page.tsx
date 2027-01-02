@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/form";
 import { TextField } from "@/components/ui";
+import { getCatalog } from "@/lib/catalog";
 import { safeNext } from "@/lib/format";
 import { signUp } from "../actions";
 import { GoogleButton } from "../google";
 export const metadata = { title: "Create an account" };
 export default async function SignUp({ searchParams }: { searchParams: Promise<{ next?: string; email?: string }> }) {
-  const q = await searchParams; const next = safeNext(q.next, "/pricing");
+  const q = await searchParams; const next = safeNext(q.next, "/pricing"), code = next.startsWith("/checkout?") ? new URLSearchParams(next.split("?")[1]).get("plan") : null, plan = code ? (await getCatalog()).plans.find((p) => p.code === code) : undefined;
   return (
     <>
-      <h1 className="text-2xl">Create your account</h1>
+      <p className="eyebrow">Get started</p><h1 className="text-[27px] md:text-[36px]">Your new workspace.</h1>
+      {plan && <p className="mt-2">Selected plan: <b>{plan.name}</b>. <Link href="/pricing" className="font-semibold text-link">Change plan</Link></p>}
       <p className="mt-1.5 text-sm text-muted">{next.startsWith("/checkout") ? "Next, you’ll add your company and confirm your plan." : next.startsWith("/invite") ? "Then you’ll join your team’s workspace." : "It takes about a minute."}</p>
       <GoogleButton next={next} />
       <ActionForm action={signUp} className="mt-6 space-y-4">

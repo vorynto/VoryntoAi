@@ -27,7 +27,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   const title = kind === "renewal" ? "Renew your subscription" : kind === "addon" ? `Add ${addon!.name.toLowerCase()}` : kind === "change" ? `Upgrade to ${plan!.name}` : trial ? `Start your ${plan!.trial_days}-day ${plan!.name} trial` : `Subscribe to ${plan!.name}`;
   return (
     <>
-      <h1 className="text-3xl">{title}</h1>
+      <p className="eyebrow">{trial ? "Free trial" : "Review your plan"}</p><h1 className="text-[27px] md:text-[36px]">{title}</h1>
       {tenant ? <p className="mt-1.5 text-muted">For {tenant.name}</p> : <p className="mt-1.5 text-muted">{trial ? "No payment needed. When it ends, your workspace becomes read-only until you choose a plan." : "Your workspace is created as soon as payment is confirmed."}</p>}
       <div className="mt-5 max-w-3xl space-y-3">
         {env().PAYMENT_PROVIDER === "sandbox" && !trial && <Notice tone="warn" title="Test mode">No real money is charged. You’ll choose the payment result yourself.</Notice>}

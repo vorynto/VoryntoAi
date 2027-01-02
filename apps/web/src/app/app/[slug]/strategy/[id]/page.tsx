@@ -1,0 +1,33 @@
+import type { ReactNode } from "react";
+import { ActionForm, Submit } from "@/components/form";
+import { Badge, ButtonLink, Meter, Metric, Notice, PageHeader, Panel } from "@/components/ui";
+import { indiaDay } from "@/lib/calendar";
+import { date, money, number } from "@/lib/format";
+import { costPerLead, type Report } from "@/lib/report";
+import { amounts, CHANNELS, elapsed, GOALS, STRATEGY_STATUS, type Share } from "@/lib/strategy";
+import { deleteStrategy, setStatus } from "../actions";
+import { openStrategy } from "../data";
+export const metadata = { title: "Marketing Strategy" };
+const rupees = (n: number) => money(Math.round(n / 100) * 100);
+export default async function StrategyPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
+  const { w, s } = await openStrategy(params), base = `/app/${w.tenant.slug}`, today = indiaDay(new Date()), may = w.can("tasks.edit"), [label, tone] = STRATEGY_STATUS[s.status as keyof typeof STRATEGY_STATUS];
+  const has = (k: string) => { const f = w.feature(`module.${k}`); return Boolean(f?.has_access && f.release_status !== "in_development"); }, reports = has("analytics") && w.can("analytics.view"), begun = today >= s.from_day, last = today < s.to_day ? today : s.to_day;
+  const r = reports && begun ? await w.db.rpc("marketing_report", { p_tenant: w.tenant.id, p_from: s.from_day, p_to: last, p_brand: s.brand_id }) : null; if (r?.error) throw new Error(r.error.message);
+  const n = (r?.data as unknown as Report | undefined)?.now, channels = s.channels as Share[], each = amounts(s.budget_minor ?? 0, channels), total = channels.reduce((a, c) => a + c.share, 0), time = elapsed(s.from_day, s.to_day, today), cost = n ? costPerLead(n.spend, n.leads) : null;
+  const go = (status: string, text: string, secondary?: boolean) => <ActionForm action={setStatus}><input type="hidden" name="slug" value={w.tenant.slug} /><input type="hidden" name="strategy" value={s.id} /><input type="hidden" name="status" value={status} /><Submit variant={secondary ? "secondary" : "primary"}>{text}</Submit></ActionForm>;
+  const target = (name: string, now: number | undefined, goal: number | null, show: (x: number) => string) => goal ? <li><p className="mb-1.5 flex justify-between gap-3 text-sm"><span>{name}</span><span className="text-muted tabular-nums">{show(now ?? 0)} of {show(goal)}</span></p><Meter used={now ?? 0} limit={goal} label={name} tone="plain" /></li> : null;
+  const words = (title: string, text: string): ReactNode => <div><h3 className="font-semibold">{title}</h3><p className="mt-1 break-words whitespace-pre-line text-muted">{text || "Not written yet."}</p></div>;
+  return (
+    <><PageHeader title={s.name} description={`${GOALS[s.goal as keyof typeof GOALS]}. ${s.brands?.name}, ${date(s.from_day)} to ${date(s.to_day)}.`} action={<div className="flex flex-wrap items-center gap-3"><Badge tone={tone}>{label}</Badge>{may && <><ButtonLink variant="secondary" href={`${base}/strategy/${s.id}/edit`}>Edit</ButtonLink>{s.status === "draft" ? go("active", "Start") : s.status === "active" ? go("finished", "Finish", true) : go("active", "Open again", true)}</>}</div>} />
+      <div className="grid gap-[18px]">
+        {n && <dl className="grid grid-cols-2 gap-[18px] xl:grid-cols-4"><Metric label="New leads" value={number(n.leads)} note={s.target_leads ? `Target ${number(s.target_leads)}` : "No target"} /><Metric label="Sales won" value={number(n.won)} note={s.target_won ? `Target ${number(s.target_won)}` : "No target"} /><Metric label="Ad spend" value={n.spend_entries ? rupees(n.spend) : "–"} note={n.spend_entries ? "Entered by your team" : "Not entered yet"} /><Metric label="Cost per lead" value={cost === null ? "–" : rupees(cost)} note={cost === null ? "Needs spend and leads" : "All spend, all new leads"} /></dl>}
+        <div className="grid items-start gap-[18px] lg:grid-cols-2">
+          <Panel title="Who and what"><div className="grid gap-5">{words("Who you want to reach", s.audience)}{words("What they should remember", s.message)}{s.notes && words("Notes", s.notes)}</div></Panel>
+          <Panel title="Progress" description={begun ? `${time}% of the time has passed.` : `Starts ${date(s.from_day)}.`}>{!reports ? <Notice>{has("analytics") ? "Your role doesn’t include reports, so results aren’t shown." : "Results are shown when your plan includes Analytics."}</Notice> : !begun ? <p className="text-sm text-muted">Results appear from the first day.</p> : s.target_leads || s.target_won || s.budget_minor ? <ul className="grid gap-4">{target("New leads", n?.leads, s.target_leads, number)}{target("Sales won", n?.won, s.target_won, number)}{target("Budget used", n?.spend, s.budget_minor, rupees)}</ul> : <p className="text-sm text-muted">Add targets to see how close you are.</p>}{reports && begun && <p className="mt-4 text-sm text-muted">Everything this brand did in these dates is counted, not only work from this strategy.</p>}</Panel>
+        </div>
+        <Panel title="Channels" description={s.budget_minor ? `${rupees(s.budget_minor)} in all${total < 100 && channels.length ? `. ${100 - total}% isn’t given to a channel yet` : ""}.` : undefined}>{channels.length ? <ul className="grid gap-4">{channels.map((c, i) => <li key={c.channel}><p className="mb-1.5 flex flex-wrap justify-between gap-x-3"><span className="font-semibold">{CHANNELS[c.channel as keyof typeof CHANNELS] ?? c.channel}</span><span className="text-sm text-muted tabular-nums">{c.share}%{s.budget_minor ? `, ${rupees(each[i]!)}` : ""}</span></p><Meter used={c.share} limit={100} label={`${CHANNELS[c.channel as keyof typeof CHANNELS] ?? c.channel}, share of the budget`} tone="plain" />{c.plan && <p className="mt-1.5 text-sm break-words text-muted">{c.plan}</p>}</li>)}</ul> : <p className="text-sm text-muted">No channels chosen yet.</p>}</Panel>
+        <div className="flex flex-wrap gap-2.5">{has("social") && w.can("social.edit") && <ButtonLink size="sm" variant="secondary" href={`${base}/modules/social/plan`}>Plan a month of posts</ButtonLink>}{has("meta_ads") && w.can("meta_ads.manage") && <ButtonLink size="sm" variant="secondary" href={`${base}/modules/meta_ads/new`}>Plan a Meta ad</ButtonLink>}{may && <ButtonLink size="sm" variant="secondary" href={`${base}/tasks/new`}>Add a task</ButtonLink>}
+          {may && <ActionForm action={deleteStrategy} confirm="Delete this strategy? It can’t be brought back."><input type="hidden" name="slug" value={w.tenant.slug} /><input type="hidden" name="strategy" value={s.id} /><Submit variant="danger" size="sm">Delete</Submit></ActionForm>}</div>
+      </div></>
+  );
+}

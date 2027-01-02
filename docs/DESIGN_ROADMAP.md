@@ -8,10 +8,10 @@ The supplied design (`docs/design-reference/`) is the official look. It is one s
 |---|---|---|
 | 1. Foundation | Colours, type, dark and light themes, icons, buttons, cards, header, footer, workspace frame | Done |
 | 2. Public website | Home, 13 services, 15 industries, pricing, comparison, add-ons, demo, legal and the rest | Done |
-| 3. Sign-in, checkout, onboarding | Same cards and forms as the design. Payment result is always read from the order | Frame done, page layouts next |
-| 4. Company workspace | Dashboard, Add-on Marketplace and Integrations done. Marketing Strategy and the module layouts next | In progress |
-| 5. Super Admin | Frame and menu done. Add-ons, AI Agents, Global Knowledge, Creative Templates and System Health pages next | In progress |
-| 6. Final check | Page-by-page screenshots on desktop and phone in both themes, keyboard, contrast | After 5 |
+| 3. Sign-in, checkout, onboarding | Same cards and forms as the design. Payment result is always read from the order | Done |
+| 4. Company workspace | Dashboard, Marketing Strategy, Add-on Marketplace, Integrations and the locked-module card. Modules use the same cards, lists and calendars | Done |
+| 5. Super Admin | Overview, Add-ons, AI Agents, Global Knowledge, Creative Templates, System Health and the rest | Done |
+| 6. Final check | Page-by-page screenshots on desktop and phone in both themes, keyboard, contrast | Next |
 
 ## Where each page lives
 

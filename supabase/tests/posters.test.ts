@@ -180,6 +180,29 @@ describe("AI providers", () => {
   });
 });
 
+describe("platform pages", () => {
+  const call = async (user: string, q: string, p: unknown[] = []) => (await as(user, (x) => x(`select ${q} r`, p)))[0]!.r;
+  it("an agent that is switched off is given no model", async () => {
+    const admin = await staff("ai_infra_admin"), content = await staff("content_admin"), s = await studio(); await call(admin.id, "admin_save_ai_provider('local',true,'m',1,0,0,null)");
+    const next = async () => { await sql("update ai_jobs set status='cancelled' where status in ('queued','running')"); await request(s.owner.id, s.tenant, s.brand); return (await one("select claim_ai_job('t',60)")).providers.length; };
+    try { expect(await next()).toBe(1); await expect(call(content.id, "admin_set_agent('graphic_designer',false)")).rejects.toThrow(/FORBIDDEN/); await expect(call(s.owner.id, "admin_agents()")).rejects.toThrow(/FORBIDDEN/);
+      await call(admin.id, "admin_set_agent('graphic_designer',false)"); expect(await next()).toBe(0); expect((await call(admin.id, "admin_agents()")).find((a: Row) => a.key === "graphic_designer")).toMatchObject({ is_enabled: false }); await expect(call(admin.id, "admin_set_agent('x',true)")).rejects.toThrow(/NOT_FOUND/);
+    } finally { await sql("update ai_agents set is_enabled = true"); await sql("update ai_providers set is_enabled=false, model='' where key='local'"); await sql("update ai_jobs set status='cancelled' where status in ('queued','running')"); }
+  });
+  it("guidance reaches the right kind of business once it is published", async () => {
+    const content = await staff("content_admin"), s = await studio(), word = s.tenant.slice(0, 8); const save = (o: { id?: string; version?: number; category?: string; title?: string; body?: string; on?: boolean }) => call(content.id, "admin_save_guidance($1,$2,$3,$4,$5,$6,1)", [o.id ?? null, o.version ?? null, o.category ?? "", o.title ?? "Note", o.body ?? "Text", o.on ?? true]);
+    await sql("update tenants set business_category=$2 where id=$1", [s.tenant, word]); const told = () => one("select app.guidance_for($1)", [word]);
+    const draft = await save({ category: word, on: false }); await save({ category: "elsewhere" }); expect((await told()).filter((g: Row) => g.title === "Note")).toEqual([]); await save({ id: draft, version: 1, category: word }); expect((await told())[0]).toEqual({ title: "Note", text: "Text" });
+    await sql("update ai_jobs set status='cancelled' where status in ('queued','running')"); await request(s.owner.id, s.tenant, s.brand); expect((await one("select claim_ai_job('t',60)")).business.guidance[0]).toEqual({ title: "Note", text: "Text" }); await sql("update ai_jobs set status='cancelled' where status in ('queued','running')");
+    await expect(save({ id: draft, version: 1 })).rejects.toThrow(/EDIT_CONFLICT/); await expect(save({ body: " " })).rejects.toThrow(/GUIDANCE_REQUIRED/); await expect(as(s.owner.id, (q) => q("select admin_save_guidance(null,0,'','x','x',true,1)"))).rejects.toThrow(/FORBIDDEN/); expect(await as(s.owner.id, (q) => q("select 1 from platform_guidance"))).toEqual([]);
+    await sql("delete from platform_guidance where title='Note'");
+  });
+  it("only people who look after the system see its health", async () => {
+    const admin = await staff("ai_infra_admin"), help = await staff("support_executive"); const h = await call(admin.id, "admin_system()"); expect(h.jobs.waiting).toBeGreaterThanOrEqual(0); expect(h.database_bytes).toBeGreaterThan(0); await expect(call(help.id, "admin_system()")).rejects.toThrow(/FORBIDDEN/); await expect(call(help.id, "admin_template_use()")).rejects.toThrow(/FORBIDDEN/);
+    expect(await call((await staff()).id, "admin_template_use()")).toBeTypeOf("object");
+  });
+});
+
 describe("the same poster in other sizes", () => {
   const size = (user: string, id: string, version: string | null, format = "instagram_story") => as(user, (q) => q("select make_poster_size($1,$2,$3,'Diwali offer (Story)',$4) id", [id, version, format, doc()])).then((r) => r[0]!.id as string);
 

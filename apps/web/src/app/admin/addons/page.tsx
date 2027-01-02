@@ -1,0 +1,13 @@
+import { ActionForm, Submit } from "@/components/form";
+import { Empty, PageHeader, Panel, SelectField, StatusBadge, Table, TextField } from "@/components/ui";
+import { money } from "@/lib/format";
+import { requireStaff } from "@/lib/session";
+import { saveAddon, toggleAddon } from "../actions";
+export const metadata = { title: "Add-ons" };
+export default async function Addons() {
+  const s = await requireStaff("plans.view"), manage = s.can("plans.manage");
+  const [a, f] = await Promise.all([s.db.from("addons").select("*, features(name)").order("display_order"), s.db.from("features").select("key, name").order("sort_order")]); if (a.error ?? f.error) throw new Error((a.error ?? f.error)!.message); const addons = a.data ?? [], features = f.data ?? [];
+  return (<><PageHeader title="Add-ons" description="Extra seats, quotas and modules a company can add to its plan." /><div className="grid gap-[18px]">
+    <Panel>{addons.length ? <Table head={["Add-on", "Adds", "Price", "Status", ""]}>{addons.map((a) => <tr key={a.id}><td className="font-medium">{a.name}</td><td>{a.units > 1 ? `${a.units} × ` : ""}{a.features?.name}</td><td>{money(a.amount_minor)} {a.billing === "recurring" ? "a month" : "once"}</td><td><StatusBadge status={a.status} /></td><td>{manage && <ActionForm action={toggleAddon}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="status" value={a.status === "active" ? "archived" : "active"} /><Submit size="sm" variant="ghost">{a.status === "active" ? "Archive" : "Restore"}</Submit></ActionForm>}</td></tr>)}</Table> : <Empty title="No add-ons yet">Create one and it appears on the website and in every workspace that can use it.</Empty>}</Panel>
+      {manage && <Panel title="Create an add-on"><ActionForm action={saveAddon} resetOnOk className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><TextField label="Name" name="name" required /><TextField id="addon-code" label="Code (optional)" name="code" maxLength={60} placeholder="extra_seat" /><SelectField label="Adds" name="feature_key" placeholder="Choose a feature" required defaultValue="" options={features.map((f) => ({ value: f.key, label: f.name }))} /><TextField label="Units per purchase" name="units" type="number" min={1} defaultValue={1} required /><SelectField label="Billing" name="billing" options={[{ value: "recurring", label: "Every month, with the plan" }, { value: "one_time", label: "One-time pack for a monthly quota" }]} /><TextField label="Price in rupees" name="amount" inputMode="decimal" required /></div><TextField id="addon-description" label="Description" name="description" /><Submit size="sm">Publish add-on</Submit></ActionForm></Panel>}</div></>);
+}
