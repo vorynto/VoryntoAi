@@ -43,3 +43,15 @@ export function buttonHref(s: Pick<Section, "action" | "target">): string | null
   if (s.action === "call") return `tel:+${fullNumber(s.target)}`; if (s.action === "whatsapp") return `https://wa.me/${fullNumber(s.target)}`;
   return s.action === "link" && /^https?:\/\//i.test(s.target) ? s.target : null;
 }
+
+export type Side = { views: number; enquiries: number; clicks: number };
+/** What a test of two versions shows so far. It names a leader only when chance is an unlikely explanation (19 times in 20), after a week, with enough visitors. */
+export function verdict(a: Side, b: Side, days: number, by: "enquiries" | "clicks"): { leader: "a" | "b" | null; text: string } {
+  const need = 100, what = by === "enquiries" ? "enquiries" : "button presses"; const ra = a.views ? a[by] / a.views : 0, rb = b.views ? b[by] / b.views : 0;
+  if (a.views < need || b.views < need) return { leader: null, text: `Too early to say. Each version needs at least ${need} views.` };
+  if (days < 7) return { leader: null, text: "Too early to say. Let it run for a week, because weekdays and weekends differ." };
+  if (a[by] + b[by] < 10) return { leader: null, text: `Too early to say. There are fewer than 10 ${what} in all.` };
+  const p = (a[by] + b[by]) / (a.views + b.views), z = (rb - ra) / Math.sqrt(p * (1 - p) * (1 / a.views + 1 / b.views) || 1);
+  if (Math.abs(z) < 1.96) return { leader: null, text: "No clear difference. It could be chance, so keep the one you like better or let it run longer." };
+  return { leader: z > 0 ? "b" : "a", text: `${z > 0 ? "The changed version" : "The current version"} brings more ${what}, and that is unlikely to be chance.` };
+}

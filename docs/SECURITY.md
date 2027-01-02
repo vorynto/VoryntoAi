@@ -18,6 +18,8 @@
 | A webhook address used to reach our own network | Only https, no passwords or ports in the address. The worker checks the real address at the moment it connects, doesn't follow redirects, and never shows the answer | `apps/worker/test/webhook.test.ts` |
 | False news that someone's address is dead | Amazon's signature, our own topic, and a certificate only from Amazon's address | `email-feedback.test.ts` |
 | Lead details sent out by someone who may not export them | Connecting a system and the step both need the right to export leads, checked again at every run. The signing key is shown only on request, and that is logged | `supabase/tests/follow-ups.test.ts` |
+| False leads sent in from outside | Each connection has a random key. Only its fingerprint is stored. A wrong key and a wrong address get the same answer, and calls are limited by the hour | `lead-sources.test.ts`, `next-steps.spec.ts` |
+| A report emailed to someone who may no longer see it | The right to open it is checked again for each person before each email | `report-mails.test.ts` |
 | Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
 | Another company's designs, posts or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts`, `social.spec.ts` |
 | Harmful upload | File contents are checked and the picture is re-encoded, which drops hidden data. SVG is refused | `posters.spec.ts` |

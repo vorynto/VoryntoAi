@@ -1161,6 +1161,44 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"landing_page_tests": {
+                  Row: {
+                    "clicks_a": number,"clicks_b": number,"draft_b": number,"ended_at": string | null,"enquiries_a": number,"enquiries_b": number,"id": string,"page_id": string,"started_at": string,"started_by": string | null,"status": string,"tenant_id": string,"version_a": string | null,"version_b": string | null,"views_a": number,"views_b": number,"winner": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clicks_a"?: number,"clicks_b"?: number,"draft_b": number,"ended_at"?: string | null,"enquiries_a"?: number,"enquiries_b"?: number,"id"?: string,"page_id": string,"started_at"?: string,"started_by"?: string | null,"status"?: string,"tenant_id": string,"version_a"?: string | null,"version_b"?: string | null,"views_a"?: number,"views_b"?: number,"winner"?: string | null
+                  }
+                  Update: {
+                    "clicks_a"?: number,"clicks_b"?: number,"draft_b"?: number,"ended_at"?: string | null,"enquiries_a"?: number,"enquiries_b"?: number,"id"?: string,"page_id"?: string,"started_at"?: string,"started_by"?: string | null,"status"?: string,"tenant_id"?: string,"version_a"?: string | null,"version_b"?: string | null,"views_a"?: number,"views_b"?: number,"winner"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landing_page_tests_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "landing_page_tests_tenant_id_page_id_fkey"
+      columns: ["tenant_id","page_id"]
+isOneToOne: false
+      referencedRelation: "landing_pages"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "landing_page_tests_version_a_fkey"
+      columns: ["version_a"]
+isOneToOne: false
+      referencedRelation: "landing_page_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "landing_page_tests_version_b_fkey"
+      columns: ["version_b"]
+isOneToOne: false
+      referencedRelation: "landing_page_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"landing_page_versions": {
                   Row: {
                     "asset_ids": (string)[],"content": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"number": number,"page_id": string,"tenant_id": string
@@ -1289,6 +1327,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_receipts": {
+                  Row: {
+                    "created_at": string,"external_id": string,"lead_id": string | null,"source_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"external_id": string,"lead_id"?: string | null,"source_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"external_id"?: string,"lead_id"?: string | null,"source_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_receipts_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_receipts_tenant_id_source_id_fkey"
+      columns: ["tenant_id","source_id"]
+isOneToOne: false
+      referencedRelation: "lead_sources"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"lead_rotation": {
                   Row: {
                     "last_assigned_at": string | null,"tenant_id": string,"user_id": string
@@ -1333,6 +1397,44 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "leads"
       referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"lead_sources": {
+                  Row: {
+                    "assigned_to": string | null,"brand_id": string,"created_at": string,"created_by": string | null,"id": string,"is_open": boolean,"key_end": string,"key_hash": string,"kind": string,"last_at": string | null,"last_result": string | null,"name": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"brand_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_open"?: boolean,"key_end": string,"key_hash": string,"kind": string,"last_at"?: string | null,"last_result"?: string | null,"name": string,"tenant_id": string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"brand_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_open"?: boolean,"key_end"?: string,"key_hash"?: string,"kind"?: string,"last_at"?: string | null,"last_result"?: string | null,"name"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_sources_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_sources_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_sources_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "lead_sources_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"lead_stages": {
@@ -1941,6 +2043,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "refunds_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"report_mails": {
+                  Row: {
+                    "brand_id": string | null,"created_at": string,"created_by": string | null,"every": string,"hour": number,"id": string,"last_sent_at": string | null,"next_at": string,"readers": (string)[],"tenant_id": string,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"every": string,"hour"?: number,"id"?: string,"last_sent_at"?: string | null,"next_at": string,"readers": (string)[],"tenant_id": string,"weekday"?: number
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"every"?: string,"hour"?: number,"id"?: string,"last_sent_at"?: string | null,"next_at"?: string,"readers"?: (string)[],"tenant_id"?: string,"weekday"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "report_mails_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "report_mails_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "report_mails_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenants"
@@ -2585,6 +2719,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "task_activities_tenant_id_task_id_fkey"
+      columns: ["tenant_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"task_steps": {
+                  Row: {
+                    "created_at": string,"done": boolean,"id": string,"task_id": string,"tenant_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"done"?: boolean,"id"?: string,"task_id": string,"tenant_id": string,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"done"?: boolean,"id"?: string,"task_id"?: string,"tenant_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_steps_tenant_id_task_id_fkey"
       columns: ["tenant_id","task_id"]
 isOneToOne: false
       referencedRelation: "tasks"
@@ -3238,6 +3392,9 @@ isOneToOne: false
 "add_support_file":
 { Args: { "p_bytes": number,"p_id": string,"p_message": string,"p_mime": string,"p_name": string }; Returns: undefined
                            },
+"add_task_steps":
+{ Args: { "p_task": string,"p_titles": (string)[] }; Returns: undefined
+                           },
 "admin_add_site_file":
 { Args: { "p_bytes": number,"p_height": number,"p_id": string,"p_name": string,"p_width": number }; Returns: undefined
                            },
@@ -3492,7 +3649,7 @@ isOneToOne: false
 { Args: { "p_action": string,"p_email": string }; Returns: undefined
                            },
 "count_landing_event":
-{ Args: { "p_kind": string,"p_slug": string }; Returns: undefined
+{ Args: { "p_kind": string,"p_slug": string,"p_variant"?: string }; Returns: undefined
                            },
 "create_landing_page":
 { Args: { "p_brand": string,"p_content": Json,"p_name": string,"p_slug": string,"p_tenant": string }; Returns: string
@@ -3561,6 +3718,9 @@ isOneToOne: false
 "delete_lead":
 { Args: { "p_lead": string }; Returns: undefined
                            },
+"delete_lead_source":
+{ Args: { "p_source": string }; Returns: undefined
+                           },
 "delete_media_folder":
 { Args: { "p_folder": string }; Returns: undefined
                            },
@@ -3569,6 +3729,9 @@ isOneToOne: false
                            },
 "delete_quick_reply":
 { Args: { "p_reply": string,"p_tenant": string }; Returns: undefined
+                           },
+"delete_report_mail":
+{ Args: { "p_mail": string }; Returns: undefined
                            },
 "delete_role":
 { Args: { "p_role": string,"p_tenant": string }; Returns: undefined
@@ -3581,6 +3744,9 @@ isOneToOne: false
                            },
 "delete_task":
 { Args: { "p_task": string }; Returns: undefined
+                           },
+"delete_task_step":
+{ Args: { "p_step": string }; Returns: undefined
                            },
 "delete_webhook":
 { Args: { "p_webhook": string }; Returns: undefined
@@ -3606,6 +3772,9 @@ isOneToOne: false
 { Args: { "p_emails": (string)[],"p_tenant": string }; Returns: {
               "bounced": number,"clicked": number,"email_id": string,"failed": number,"people": number,"sent": number,"skipped": number,"stopped": number,"waiting": number
             }[]
+                           },
+"end_page_test":
+{ Args: { "p_keep": string,"p_test": string }; Returns: undefined
                            },
 "export_design":
 { Args: { "p_design": string,"p_file_type": string }; Returns: Json
@@ -3723,6 +3892,9 @@ isOneToOne: false
 "move_lead":
 { Args: { "p_lead": string,"p_reason": string,"p_stage": string }; Returns: undefined
                            },
+"new_lead_source_key":
+{ Args: { "p_source": string }; Returns: string
+                           },
 "open_ticket":
 { Args: { "p_body": string,"p_category": string,"p_priority": string,"p_subject": string,"p_tenant": string }; Returns: Json
                            },
@@ -3743,6 +3915,9 @@ isOneToOne: false
                            },
 "read_document":
 { Args: { "p_asset": string }; Returns: undefined
+                           },
+"receive_lead":
+{ Args: { "p_consent": string,"p_external": string,"p_from": string,"p_key": string,"p_kind": string,"p_lead": Json,"p_message": string,"p_source": string,"p_test": boolean }; Returns: string
                            },
 "receive_whatsapp":
 { Args: { "p_at": string,"p_body": string,"p_contact": string,"p_id": string,"p_kind": string,"p_name": string,"p_phone": string,"p_phone_number_id": string }; Returns: boolean
@@ -3828,6 +4003,9 @@ isOneToOne: false
 "run_provisioning":
 { Args: { "p_order": string }; Returns: Json
                            },
+"run_report_mails":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "run_site_checks":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3882,6 +4060,9 @@ isOneToOne: false
 "save_lead_form":
 { Args: { "p_assign_to": string,"p_brand": string,"p_form": string,"p_intro": string,"p_open": boolean,"p_options": (string)[],"p_tenant": string,"p_thanks": string,"p_title": string }; Returns: string
                            },
+"save_lead_source":
+{ Args: { "p_assign_to": string,"p_brand": string,"p_kind": string,"p_name": string,"p_open": boolean,"p_source": string,"p_tenant": string }; Returns: Json
+                           },
 "save_lead_stages":
 { Args: { "p_stages": Json,"p_tenant": string }; Returns: undefined
                            },
@@ -3899,6 +4080,9 @@ isOneToOne: false
                            },
 "save_quick_reply":
 { Args: { "p_body": string,"p_reply": string,"p_tenant": string,"p_title": string }; Returns: string
+                           },
+"save_report_mail":
+{ Args: { "p_brand": string,"p_every": string,"p_hour": number,"p_mail": string,"p_readers": (string)[],"p_tenant": string,"p_weekday": number }; Returns: string
                            },
 "save_role":
 { Args: { "p_name": string,"p_permissions": (string)[],"p_role": string,"p_tenant": string }; Returns: string
@@ -3980,6 +4164,9 @@ isOneToOne: false
 "set_task_status":
 { Args: { "p_status": string,"p_task": string }; Returns: undefined
                            },
+"set_task_step":
+{ Args: { "p_done": boolean,"p_step": string }; Returns: undefined
+                           },
 "skip_command_step":
 { Args: { "p_skip": boolean,"p_step": string,"p_version": number }; Returns: undefined
                            },
@@ -3991,6 +4178,9 @@ isOneToOne: false
                            },
 "speak_as_caller":
 { Args: { "p_call": string,"p_seen": number,"p_text": string }; Returns: undefined
+                           },
+"start_page_test":
+{ Args: { "p_page": string,"p_testimonials_real": boolean,"p_version": number }; Returns: string
                            },
 "start_practice_call":
 { Args: { "p_assistant": string,"p_direction": string,"p_lead": string }; Returns: string
@@ -4011,7 +4201,7 @@ isOneToOne: false
 { Args: { "p_design": string,"p_note": string,"p_version": string }; Returns: string
                            },
 "submit_landing_page":
-{ Args: { "p_consent": string,"p_lead": Json,"p_message": string,"p_slug": string,"p_token": string,"p_utm": Json }; Returns: boolean
+{ Args: { "p_consent": string,"p_lead": Json,"p_message": string,"p_slug": string,"p_token": string,"p_utm": Json,"p_variant"?: string }; Returns: boolean
                            },
 "submit_lead_form":
 { Args: { "p_consent": string,"p_lead": Json,"p_message": string,"p_token": string,"p_utm": Json }; Returns: boolean

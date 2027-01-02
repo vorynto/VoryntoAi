@@ -44,3 +44,11 @@ export async function deletePage(_: ActionState, d: FormData): Promise<ActionSta
   const w = await ws(d); const { error } = await w.db.rpc("delete_landing_page", { p_page: str(d, "page") });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(home(w.tenant.slug));
 }
+export async function startTest(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("start_page_test", { p_page: str(d, "page"), p_version: Number(str(d, "version")) || 0, p_testimonials_real: d.get("real") === "on" });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+export async function endTest(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("end_page_test", { p_test: str(d, "test"), p_keep: str(d, "keep") });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}

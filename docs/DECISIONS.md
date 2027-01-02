@@ -120,3 +120,8 @@
 | D116 | A recovery code turns the second step off instead of skipping it once | The lost phone must stop working, and the person has to set up a new one anyway | Until they do, only the password protects them |
 | D117 | A refund is finished only when the gateway says so, and our own id travels with it | A lost answer can be asked about again without paying twice | Some refunds show "Not confirmed" until someone presses Check again or the notice arrives |
 | D118 | Credit notes have their own number series and add up to the invoice exactly | Tax records must match to the paisa | |
+| D119 | Reports are emailed only to people in the workspace | The right to see them can be checked each time, and taken away | A client or partner needs an account, or someone forwards it |
+| D120 | A lead from outside counts as agreed to contact only if the sender says how they agreed | A name in someone else's system proves nothing | Companies have to send that text, or ask the person |
+| D121 | When the month's leads are used up, the sender is told to try again later | Google and most systems keep the lead and retry, so less is lost | Leads can arrive late, after an upgrade |
+| D122 | A page test names a winner only after a week, 100 views each and a difference chance explains less than 1 time in 20 | Early leads are mostly luck | Small pages may never get an answer, and people still choose |
+| D123 | A page test remembers a visitor's version in a cookie on that page only | The page must not change between visits | One more cookie, only while a test runs, named in the cookie policy |

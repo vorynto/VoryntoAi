@@ -97,6 +97,9 @@
 - The daily AI budget is checked when a job starts, so jobs already running can go slightly over it.
 - PDFs are 300 dpi RGB images. Text in them can't be selected, and a press that needs CMYK must convert them.
 - Exports run inside the web app, two at a time per server. A3 takes 2 to 5 seconds.
+- **Google lead forms have never been run with a real Google Ads account.** Follow [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
+- A page test's visitors are counted once per browser tab, so someone who comes back later counts again. Both versions are counted the same way.
+- Reports by email start when `SMTP_URL` is set. Ones that came due before that go out once, for the latest week or month.
 - Approvers are not emailed. They see a count beside Approvals.
 - Changes must be saved by hand. Leaving with unsaved work shows a warning.
 - Fonts are a fixed set of three styles. Companies cannot upload their own.

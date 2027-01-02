@@ -54,11 +54,19 @@ Customers' names appear as the sender, on Vorynto's domain. Their own domains co
 
 ## Lead sources
 
-Working now: enquiry forms, CSV import and adding by hand. Nothing else is connected.
+Working now: enquiry forms, CSV import, adding by hand, and any website or system that can send a web request. Companies set that up themselves under Leads, Connections.
 
-**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **Google lead forms** send leads to a webhook address with a key. **WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp). The other two should end in the same database steps as `submit_lead_form`, so duplicates, turns, the allowance and emails behave the same.
+**Google lead forms** are built but have never run with a real Google Ads account. To check:
 
-Until then, use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
+1. Under Leads, Connections, add a Google lead form. Copy its address and key.
+2. In Google Ads, open a campaign's lead form and its webhook settings. Paste both.
+3. Press Google's button for sending test data. Connections should say “Test arrived”.
+4. Fill in the form once from a phone. A lead should appear within a minute, with every answer.
+5. Then change “Google lead forms” to `works` in `apps/web/src/lib/content/integrations.ts`.
+
+**Meta lead ads** need a verified business, app review for `leads_retrieval`, and each company connecting its page. **WhatsApp** customers become leads by themselves once a real number is [connected](#whatsapp). Meta leads should then go through `receive_lead`, like the others.
+
+Until then, Zapier or Make can send Meta leads to a connection, or use an enquiry form’s link as the ad’s destination with `?utm_campaign=name` on the end.
 
 ## Advertising
 

@@ -1,13 +1,22 @@
 # Progress
 
+## 2 January 2027: reports by email, task steps, leads that arrive by themselves, page tests
+
+- **Reports by email:** the main figures every week or month, to people in the workspace. Each person gets only the brands they can open. They start once email is connected.
+- **Steps inside a task,** ticked off one by one. The next task of a repeating one starts with the same steps.
+- **Lead connections:** an address and a key for a Google lead form, a company's own website, Zapier or Make. The same lead sent twice is kept once. Tests never make a lead.
+- **Two versions of a landing page:** half the visitors see each. The page says which one is ahead only when chance is unlikely.
+
+**Not verified:** a real Google Ads account. The tests send leads in the shape Google documents. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
+
+**Next:** automatic renewals, custom poster sizes and autosave, then the connections that need outside accounts.
+
 ## 2 January 2027: two paths, email designs, a second sign-in step and refunds
 
 - **Automations can take one of two paths,** such as calling ad leads in 15 minutes and everyone else the next day. Both paths join again below.
 - **Six ready-made email designs** to start from. The words, offer and link are the customer's own.
 - **Second sign-in step:** a code from a phone app, with recovery codes. A company can require it for everyone, and so can Vorynto for its staff.
 - **Refunds and credit notes:** staff refund all or part of a payment in Finance. The customer gets an email and a credit note in Billing. Practice mode only until Razorpay is connected.
-
-**Next:** automatic renewals, scheduled reports, subtasks, landing page tests, then the connections that need outside accounts.
 
 ## 2 January 2027: the supplied design, first part
 
@@ -222,7 +231,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 - **Automations:** five things can start one (new lead, repeat enquiry, a stage, a lead nobody has contacted, a set time) and eight steps can follow. Drafts, versions that can come back, a try-out that changes nothing, and a record of every run.
 - **Fixed:** someone limited to their own leads could change a lead that had no owner, if they had its id.
 
-**Not built:** a drag-and-drop canvas, paths inside paths, approvals inside an automation, and WhatsApp or AI steps. For tasks: subtasks, files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
+**Not built:** a drag-and-drop canvas, paths inside paths, approvals inside an automation, and WhatsApp or AI steps. For tasks: files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
 
 **On the hosted database** since 30 December 2026. All fifteen migrations match the tested local copy.
 
@@ -238,7 +247,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Built and tested:** five starting points, nine kinds of section, an editor with a live preview, brand photos and colour, call, WhatsApp, link and enquiry buttons, page title and description, publishing with version history, taking a page offline, copies, and daily totals of views, button presses and enquiries. Enquiries become leads, with the page name as the campaign when the link has none. Plans limit how many pages are live at once.
 
-**Not built:** customers' own domains, A/B tests, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
+**Not built:** customers' own domains, appointment booking, sending enquiries to other systems, AI-written page copy, a separate thank-you page (the form shows its own thank-you message).
 
 **On the hosted database** since 29 December 2026. Plans that include the module also need a number of published landing pages.
 

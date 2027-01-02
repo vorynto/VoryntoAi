@@ -22,3 +22,12 @@ export async function comment(_: ActionState, d: FormData): Promise<ActionState>
 export async function deleteTask(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("delete_task", { p_task: str(d, "task") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(`/app/${w.tenant.slug}/tasks`);
 }
+export async function addSteps(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("add_task_steps", { p_task: str(d, "task"), p_titles: str(d, "steps").split(/\r?\n/) }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Added." };
+}
+export async function setStep(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("set_task_step", { p_step: str(d, "step"), p_done: str(d, "done") === "yes" }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+export async function deleteStep(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("delete_task_step", { p_step: str(d, "step") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}

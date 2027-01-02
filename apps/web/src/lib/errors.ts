@@ -203,6 +203,16 @@ const messages: Record<string, string> = {
   TOO_MANY_DOCUMENTS: "That’s 50 documents in a day. Try again tomorrow.",
   NO_PARTS_CHOSEN: "Tick at least one part first.",
   TOO_MANY_FACTS: "This workspace has 1,000 facts. Delete some you no longer need.",
+  TASK_STEP_EMPTY: "Write at least one step.",
+  TOO_MANY_STEPS: "A task can have 50 steps.",
+  REPORT_READERS: "Choose between one and 20 people.",
+  REPORT_READER_CANNOT_SEE: "Someone you chose can’t open this report. Change their role or brands first, or leave them out.",
+  TOO_MANY_REPORT_MAILS: "You have 20 reports by email. Delete one first.",
+  SOURCE_NAME_REQUIRED: "Give the connection a name of up to 80 characters.",
+  TOO_MANY_SOURCES: "You have 30 connections. Delete one first.",
+  PAGE_TEST_RUNNING: "Two versions of this page are being tested. End the test before you publish.",
+  PAGE_NOT_LIVE: "Publish the page first. Then change it and test the changes.",
+  PAGE_TEST_SAME: "The draft is the same as the live page. Change something and save it first.",
   NO_SUBSCRIPTION: "This workspace has no subscription yet.",
 };
 const steps: Record<string, string> = { text: "write what it should say.", number: "enter a time in the allowed range.", person: "choose who. The person chosen before may have left.", stage: "choose a stage.", condition: "finish the condition.", last: "nothing comes after this, so add a step or remove it.", path: "a path can’t hold another pair of paths.", path_empty: "add a step to at least one of its paths.", no_lead: "this needs a lead, and a timed automation has none.", email: "choose an email. It has to be one marked Sent by an automation.", email_ready: "this email isn’t approved yet. Get it approved first.", email_brand: "this email belongs to another brand than the automation.", webhook: "choose a system." };

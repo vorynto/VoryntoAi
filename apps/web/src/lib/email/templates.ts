@@ -1,10 +1,16 @@
-import { date, money } from "@/lib/format";
+import { date, money, number } from "@/lib/format";
 import { approvalModule } from "@/lib/notices";
+import { change, type Totals } from "@/lib/report";
 
 type Payload = Record<string, string | number | boolean | null | undefined>;
-type Mail = { subject: string; heading: string; body: string[]; cta?: { label: string; path: string } };
+type Mail = { subject: string; heading: string; body: string[]; rows?: [string, string, string][]; cta?: { label: string; path: string } };
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** The figures in a report email: name, this period, and how that compares. Spend is shown only when someone entered it. */
+function reportRows(now: Totals, before: Totals): [string, string, string][] {
+  const all: [string, keyof Totals, boolean?][] = [["New leads", "leads"], ["Sales won", "won"], ["Value of sales", "won_value", true], ["Advertising spend, entered by hand", "spend", true], ["Landing page views", "views"], ["Landing page enquiries", "enquiries"], ["Posts marked as posted", "posts"]];
+  return all.filter(([, k]) => k !== "spend" || now.spend_entries > 0).map(([label, k, rupees]) => [label, rupees ? money(Math.round(Number(now[k]) / 100) * 100) : number(Number(now[k])), change(Number(now[k]), Number(before[k]))]);
+}
 const templates: Record<string, (p: Payload, product: string) => Mail> = {
   welcome: (p, product) => ({ subject: `${p.company} is ready on ${product}`, heading: "Your workspace is ready", body: [`${p.company} now has its own private workspace. Start by telling us about the business: it takes about three minutes.`], cta: { label: "Open workspace", path: `/app/${p.slug}/onboarding` } }),
   invitation: (p, product) => ({ subject: `Join ${p.company} on ${product}`, heading: `Join ${p.company}`, body: [`${p.invited_by || "An administrator"} invited you to the ${p.company} workspace on ${product}.`, "The invitation expires in 7 days and only works for this email address."], cta: { label: "Accept invitation", path: `/invite/${p.token}` } }),
@@ -26,6 +32,7 @@ const templates: Record<string, (p: Payload, product: string) => Mail> = {
   approval_requested: (p) => ({ subject: `Approval needed: ${p.title}`, heading: "Something needs your approval", body: [`“${p.title}” is waiting for you.`], cta: { label: "Review it", path: `/app/${p.slug}/approvals` } }),
   approval_decided: (p) => ({ subject: `${p.approved ? "Approved" : "Changes needed"}: ${p.title}`, heading: p.approved ? "It’s approved" : "Changes needed", body: [`“${p.title}” ${p.approved ? "was approved." : "needs changes."}`, ...(p.note ? [`Note: ${p.note}`] : [])], cta: { label: "Open it", path: `/app/${p.slug}/modules/${approvalModule(String(p.type))}/${p.entity}` } }),
   site_problems: (p) => ({ subject: `${p.count === 1 ? "Something new to fix" : `${p.count} new things to fix`} on ${p.address}`, heading: "Your website needs a look", body: [`The latest check of ${p.address} found ${p.count === 1 ? "something urgent that wasn’t" : `${p.count} urgent things that weren’t`} there last time.`], cta: { label: "See what to fix", path: `/app/${p.slug}/modules/seo/${p.site}` } }),
+  report_ready: (p) => { const d = (v: unknown) => date(`${v}T06:00:00Z`); const name = p.brand ? `${p.brand}, ${p.company}` : String(p.company); return { subject: `${p.every === "month" ? "Monthly" : "Weekly"} report for ${name}`, heading: `${d(p.from)} to ${d(p.to)}`, body: [`The marketing figures for ${name}, compared with the ${p.every === "month" ? "period" : "week"} before.`], rows: reportRows(p.now as unknown as Totals, p.before as unknown as Totals), cta: { label: "Open the full report", path: `/app/${p.slug}/modules/analytics?from=${p.from}&to=${p.to}${p.brand_id ? `&brand=${p.brand_id}` : ""}` } }; },
   support_reply: (p) => ({ subject: `Reply to your ticket ${p.number}: ${p.subject}`, heading: "Our support team replied", body: [`There’s a new reply on “${p.subject}”. Open the ticket to read it and answer.`], cta: { label: "Open the ticket", path: `/app/${p.slug}/support/${p.ticket}` } }),
   support_solved: (p) => ({ subject: `Solved: ${p.subject}`, heading: "We think this is solved", body: [`We answered “${p.subject}” and marked it as solved. If something is still wrong, reply on the ticket within a week and it opens again.`], cta: { label: "Read the answer", path: `/app/${p.slug}/support/${p.ticket}` } }),
   support_ticket: (p) => ({ subject: `${p.urgent ? "Urgent: " : ""}Ticket ${p.number} from ${p.company}`, heading: String(p.subject), body: [`${p.company} opened ticket ${p.number}.`], cta: { label: "Open the ticket", path: `/admin/support/${p.ticket}` } }),
@@ -43,7 +50,7 @@ export function renderEmail(template: string, payload: Payload, ctx: { product: 
   const url = m.cta && `${ctx.siteUrl}${m.cta.path}`;
   return {
     subject: m.subject.replace(/[\r\n]+/g, " "),
-    text: [m.heading, ...m.body, url && `${m.cta!.label}: ${url}`, ctx.product].filter(Boolean).join("\n\n"),
-    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 20px;color:#0b2536"><h1 style="font-size:22px;margin:0 0 12px">${esc(m.heading)}</h1>${m.body.map((b) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px">${esc(b)}</p>`).join("")}${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;background:#0f3d56;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${esc(m.cta!.label)}</a></p>` : ""}<p style="font-size:13px;color:#4a6475;margin:28px 0 0">${esc(ctx.product)}</p></div>`,
+    text: [m.heading, ...m.body, m.rows?.map((r) => `${r[0]}: ${r[1]} (${r[2]})`).join("\n"), url && `${m.cta!.label}: ${url}`, ctx.product].filter(Boolean).join("\n\n"),
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 20px;color:#0b2536"><h1 style="font-size:22px;margin:0 0 12px">${esc(m.heading)}</h1>${m.body.map((b) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px">${esc(b)}</p>`).join("")}${m.rows ? `<table style="width:100%;border-collapse:collapse;font-size:15px">${m.rows.map((r) => `<tr><td style="padding:10px 0;border-top:1px solid #d5e0e6">${esc(r[0])}</td><td style="padding:10px 0;border-top:1px solid #d5e0e6;text-align:right"><strong>${esc(r[1])}</strong><br><span style="font-size:13px;color:#4a6475">${esc(r[2])}</span></td></tr>`).join("")}</table>` : ""}${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;background:#0f3d56;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${esc(m.cta!.label)}</a></p>` : ""}<p style="font-size:13px;color:#4a6475;margin:28px 0 0">${esc(ctx.product)}</p></div>`,
   };
 }

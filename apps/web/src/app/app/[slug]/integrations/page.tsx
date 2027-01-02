@@ -8,6 +8,7 @@ export default async function Integrations({ params }: { params: Promise<{ slug:
   const { count } = has("automation") && w.can("automations.manage") ? await w.db.from("webhooks").select("id", { count: "exact", head: true }).eq("tenant_id", w.tenant.id) : { count: null };
   const places: Record<string, [string, string] | undefined> = {
     "Your own systems": count !== null ? [`${base}/automation/systems`, count ? `Open ${count} ${count === 1 ? "system" : "systems"}` : "Add a system"] : undefined, Spreadsheets: has("crm") && w.can("leads.manage") ? [`${base}/crm/import`, "Import leads"] : undefined,
+    "Google lead forms": has("crm") && w.can("leads.manage") ? [`${base}/crm/connections`, "Connect a form"] : undefined, "Website forms": has("crm") && w.can("leads.manage") ? [`${base}/crm/connections`, "Add a connection"] : undefined,
     "Email services": has("email") && w.can("email.manage") ? [`${base}/email/sender`, "Set the sender"] : undefined, "Meta Business": has("meta_ads") && w.can("meta_ads.view") ? [`${base}/meta_ads`, "Plan an ad"] : undefined, "Google Ads": has("google_ads") && w.can("google_ads.view") ? [`${base}/google_ads`, "Plan a campaign"] : undefined,
   };
   return (

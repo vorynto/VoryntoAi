@@ -110,3 +110,24 @@ describe("visitors", () => {
     await call(s.user, "unpublish_landing_page($1)", [id]); await sql("select count_landing_event($1,'view')", [a]); expect((await today(id))[0]!.views).toBe(2); expect(await send(a, t)).toBe(false);
   });
 });
+
+describe("testing two versions", () => {
+  const start = async (s: Shop, id: string, user = s.user) => call(user, "start_page_test($1,$2,false)", [id, (await row(id)).version]) as Promise<string>; const test = async (id: string) => (await sql("select * from landing_page_tests where id=$1", [id]))[0]!; const changed = page([{ ...hero, heading: "Half price" }]);
+  it("shows both versions, counts each one, and keeps the chosen one", async () => {
+    const s = await shop(); const a = slug(), [fa, fb] = [await form(s), await form(s)]; const id = await create(s, page([hero, { type: "form", form: fa }]), a); await publish(s, id); await save(s, id, page([{ ...hero, heading: "Half price" }, { type: "form", form: fb }])); const before = await row(id); const t = await start(s, id);
+    expect(await row(id)).toMatchObject({ published_version_id: before.published_version_id, published_draft: before.published_draft }); const seen = await live(a); expect(seen.content.sections[0].heading).toBe("Diwali offer"); expect(seen.test).toMatchObject({ id: t, content: { sections: [{ heading: "Half price" }, {}] }, form: { token: await token(fb) } });
+    for (const v of ["a", "b", "b", null, "c"]) await one("select count_landing_event($1,'view',$2)", [a, v]); await one("select count_landing_event($1,'click','b')", [a]); await one("select count_landing_event($1,'view')", [a]);
+    expect(await one("select submit_landing_page($1,$2,'{\"name\":\"R\",\"phone\":\"9840011199\"}','','Yes','{}','b')", [a, await token(fb)])).toBe(true); expect(await test(t)).toMatchObject({ views_a: 1, views_b: 2, clicks_b: 1, enquiries_a: 0, enquiries_b: 1 }); expect(await today(id)).toEqual([{ views: 6, clicks: 1, enquiries: 1 }]);
+    await expect(publish(s, id)).rejects.toThrow(/PAGE_TEST_RUNNING/); await expect(start(s, id)).rejects.toThrow(/PAGE_TEST_RUNNING/); await call(s.user, "end_page_test($1,'b')", [t]); const after = await live(a); expect(after.content.sections[0].heading).toBe("Half price"); expect(after.test).toBeNull(); expect(await row(id)).toMatchObject({ published_draft: before.version });
+    await one("select count_landing_event($1,'view','b')", [a]); await call(s.user, "end_page_test($1,'a')", [t]); expect(await test(t)).toMatchObject({ views_b: 2, winner: "b", status: "ended" });
+  });
+  it("starts only from a live page with saved changes, and stops when the page goes offline", async () => {
+    const s = await shop(); const a = slug(); const id = await create(s, page(), a); await expect(start(s, id)).rejects.toThrow(/PAGE_NOT_LIVE/); await publish(s, id); await expect(start(s, id)).rejects.toThrow(/PAGE_TEST_SAME/); await save(s, id, page([{ ...hero, heading: "" }])); await expect(start(s, id)).rejects.toThrow(); expect((await live(a)).test).toBeNull();
+    await save(s, id, changed); const t = await start(s, id); await expect(call(s.user, "end_page_test($1,'x')", [t])).rejects.toThrow(/INVALID_PAGE/); await call(s.user, "unpublish_landing_page($1)", [id]); expect(await test(t)).toMatchObject({ status: "ended", winner: "a" });
+    const writer = await addMember(s.tenant, s.user, "viewer", null); await publish(s, id); await save(s, id, page()); await expect(start(s, id, writer.id)).rejects.toThrow(/NOT_FOUND|FORBIDDEN/);
+  });
+  it("lets visitors load a picture used only in the changed version", async () => {
+    const s = await shop(); const a = slug(), image = await photo(s.tenant, s.brand); await sql("update brand_assets set storage_path='x/y.png' where id=$1", [image]).catch(() => undefined); const path = () => one("select landing_page_asset($1,$2)", [a, image]);
+    const id = await create(s, page(), a); await publish(s, id); await save(s, id, page([{ ...hero, image }])); expect(await path()).toBeFalsy(); const t = await start(s, id); expect(await path()).toBeTruthy(); await call(s.user, "end_page_test($1,'a')", [t]); expect(await path()).toBeFalsy();
+  });
+});

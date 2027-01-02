@@ -16,8 +16,8 @@ export async function sendEnquiry(_: ActionState, d: FormData): Promise<ActionSt
   const slow = { error: "Too many enquiries from this connection. Try again in an hour." };
   if (!(await withinRate("enquiry", 40, 3600)) || !(await withinRate("enquiry-form", 300, 3600, token))) return slow;
   const utm = Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].map((k) => [k, get(k, 120)]).filter((x) => x[1]));
-  const enquiry = { p_token: token, p_lead: { name: get("name", 120), phone: get("phone", 30), email: get("email", 254), city: get("city", 120), interest: get("interest") }, p_message: get("message", 2000), p_consent: consentText(f), p_utm: utm }; const page = get("page", 60);
-  const { data, error } = page ? await serviceClient().rpc("submit_landing_page", { p_slug: page, ...enquiry }) : await serviceClient().rpc("submit_lead_form", enquiry);
+  const enquiry = { p_token: token, p_lead: { name: get("name", 120), phone: get("phone", 30), email: get("email", 254), city: get("city", 120), interest: get("interest") }, p_message: get("message", 2000), p_consent: consentText(f), p_utm: utm }; const page = get("page", 60), variant = get("variant", 1);
+  const { data, error } = page ? await serviceClient().rpc("submit_landing_page", { p_slug: page, ...enquiry, ...(/^[ab]$/.test(variant) && { p_variant: variant }) }) : await serviceClient().rpc("submit_lead_form", enquiry);
   if (error) return { error: /^(LIMIT_REACHED|FEATURE_LOCKED)/.test(error.message) ? "This form has just closed. Please contact us directly." : errorMessage(error) };
   if (data) after(() => dispatchEmails()); // tell the salesperson now, not at the next scheduled run
   return data ? thanks : { error: "This form has just closed. Please contact us directly." };

@@ -6,6 +6,7 @@ import { isDay } from "@/lib/calendar";
 import { errorMessage } from "@/lib/errors";
 import { toPaise } from "@/lib/leads";
 import { SPEND_SOURCES } from "@/lib/report";
+import { UUID } from "@/lib/studio";
 /* The database checks permission, brand access, dates and amount for each call here. */
 export async function saveSpend(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const brand = id(d, "brand"), entry = id(d, "entry"), source = str(d, "source"), from = str(d, "from"), to = str(d, "to"), amount = toPaise(str(d, "amount"));
@@ -16,4 +17,11 @@ export async function saveSpend(_: ActionState, d: FormData): Promise<ActionStat
 }
 export async function deleteSpend(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("delete_ad_spend", { p_spend: id(d, "entry") as string }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Deleted." };
+}
+export async function saveReportMail(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const mail = id(d, "mail"); const { error } = await w.db.rpc("save_report_mail", { p_tenant: w.tenant.id, p_mail: mail as string, p_brand: id(d, "brand") as string, p_every: str(d, "every"), p_weekday: Number(str(d, "weekday")) || 1, p_hour: Number(str(d, "hour")) || 9, p_readers: d.getAll("readers").map(String).filter((x) => UUID.test(x)) });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: mail ? "Saved." : "Added." };
+}
+export async function deleteReportMail(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("delete_report_mail", { p_mail: id(d, "mail") as string }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
 }

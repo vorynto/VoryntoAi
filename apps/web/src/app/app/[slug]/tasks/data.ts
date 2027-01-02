@@ -1,6 +1,6 @@
 import "server-only";
 import type { Workspace } from "@/lib/session";
-export const OPEN_FIELDS = "id, title, status, priority, due_day, repeats, assigned_to, made_by, completed_at, brands(name), leads(id, name)";
+export const OPEN_FIELDS = "id, title, status, priority, due_day, repeats, assigned_to, made_by, completed_at, brands(name), leads(id, name), task_steps(done)";
 /** Everyone in the workspace, for names and for choosing who does something. */
 export async function getTeam(w: Workspace) {
   const { data, error } = await w.db.from("tenant_memberships").select("user_id, status, profiles(full_name, email)").eq("tenant_id", w.tenant.id); if (error) throw new Error(error.message);

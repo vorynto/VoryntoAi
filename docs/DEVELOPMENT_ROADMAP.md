@@ -43,5 +43,5 @@
 **Later**
 1. Automatic renewals
 2. WhatsApp
-3. Meta and Google lead forms straight into leads
+3. Meta lead forms straight into leads
 4. Automatic social publishing
