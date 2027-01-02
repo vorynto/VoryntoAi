@@ -52,6 +52,18 @@ describe("follow-up emails", () => {
     await sql("insert into email_messages (tenant_id, email_id, recipient, status) select $1,$2,'x'||n||'@x.in','bounced' from generate_series(1,10) n", [s.tenant, a]); const m = (await claim())!; await one("select finish_email_message($1,'failed','refused')", [m.id]); expect(await mail(a)).toMatchObject({ status: "paused", failure: "too_many_bounces" });
   });
 });
+describe("news that comes later", () => {
+  const tell = (id: unknown, kind: string) => one("select email_feedback($1,$2)", [id, kind]);
+  it("takes a dead address, or someone who pressed spam, off the list for good", async () => {
+    const s = await desk(), a = await followUp(s), b = await followUp(s, "Second"); const rule = await live(s, [email(a), email(b)]); await lead(s, "a@x.in"); const m = (await claim())!; await one("select finish_email_message($1,'sent',null)", [m.id]); expect(await tell(m.id, "bounced")).toBe(true); expect(await tell(m.id, "bounced")).toBe(true);
+    expect((await sql("select status, error from email_messages where id=$1", [m.id]))[0]).toEqual({ status: "bounced", error: "later" }); expect(await one("select status from email_contacts where tenant_id=$1", [s.tenant])).toBe("bounced"); expect(await claim()).toBeNull(); expect(await sent(s)).toEqual([1, 0]); await sql("delete from leads where tenant_id=$1", [s.tenant]); await lead(s, "a@x.in"); expect((await log(rule))[0]).toEqual(["done", "asked_to_stop", "asked_to_stop"]);
+    await lead(s, "b@x.in"); const n = (await claim())!; expect(await tell(n.id, "complained")).toBe(true); await one("select finish_email_message($1,'sent',null)", [n.id]); expect((await sql("select status, complained_at is not null spam from email_messages where id=$1", [n.id]))[0]).toEqual({ status: "sent", spam: true }); expect(await one("select reason from email_blocks where tenant_id=$1 and email='b@x.in'", [s.tenant])).toBe("complained"); expect(await one("select status from email_contacts where tenant_id=$1 and email='b@x.in'", [s.tenant])).toBe("unsubscribed");
+    expect(await tell(randomUUID(), "bounced")).toBe(false); await expect(tell(n.id, "delivered")).rejects.toThrow(/INVALID_FEEDBACK/); await expect(act(s.user, "email_feedback($1,'bounced')", [n.id])).rejects.toThrow(/permission denied/);
+  });
+  it("pauses an email when 3 in 1,000 or more call it spam", async () => {
+    const s = await desk(), a = await followUp(s); await sql("insert into email_messages (tenant_id, email_id, recipient, status) select $1,$2,'x'||n||'@x.in','sent' from generate_series(1,999) n", [s.tenant, a]); const ids = (await sql("select id from email_messages where email_id=$1 limit 3", [a])).map((r) => r.id); await tell(ids[0], "complained"); await tell(ids[1], "complained"); expect((await mail(a)).status).toBe("approved"); await tell(ids[2], "complained"); expect(await mail(a)).toMatchObject({ status: "paused", failure: "too_many_complaints" });
+  });
+});
 describe("other systems", () => {
   const hook = (s: Desk, url = "https://crm.example/in") => act(s.user, "save_webhook($1,null,'Our CRM',$2)", [s.tenant, url]) as Promise<string>; const take = async () => (await one("select claim_webhook()")) as Row | null; const finish = (id: unknown, code: number | null, error: string | null, retry = false) => one("select finish_webhook($1,$2,$3,$4)", [id, code, error, retry]);
   it("passes the lead's details on, read at the last moment", async () => {

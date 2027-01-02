@@ -10,6 +10,7 @@ export const emailState = (s: string) => { const [label, tone] = EMAIL_STATUS[s]
 export const EDITABLE = ["draft", "in_review", "changes_requested", "approved"];
 const why: Record<string, string> = {
   too_many_bounces: "Many addresses couldn’t receive it, so we stopped. Check where these addresses came from. They’ve been taken off the list. Continue only if the rest are people who agreed.",
+  too_many_complaints: "Several people marked it as spam, so we stopped. They’ve been taken off the list. Continue only if everyone left on it agreed to hear from you.",
   subscription_inactive: "The workspace’s subscription stopped. Renew it, then continue.", too_old: "It waited a week without finishing, so it was stopped.",
 };
 export const whyPaused = (f: string | null) => (f ? why[f] ?? errorMessage({ message: f }) : "Someone on your team paused it.");

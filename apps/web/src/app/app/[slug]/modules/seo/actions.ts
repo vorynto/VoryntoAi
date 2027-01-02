@@ -21,6 +21,9 @@ export async function cancelCheck(_: ActionState, d: FormData): Promise<ActionSt
 export async function saveTopics(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("save_site_topics", { p_site: str(d, "site"), p_topics: str(d, "topics").split("\n") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved. The next check looks for these." };
 }
+export async function repeatCheck(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const every = str(d, "every"); const { error } = await w.db.rpc("repeat_site_check", { p_site: str(d, "site"), p_repeats: (every || null) as string }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: every ? "Saved. We’ll tell you when something urgent appears." : "Saved. It runs only when someone asks." };
+}
 export async function deleteSite(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("delete_site", { p_site: str(d, "site") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); redirect(home(w.tenant.slug));
 }

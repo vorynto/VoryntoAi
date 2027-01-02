@@ -16,6 +16,7 @@
 | Someone is emailed without consent, or after saying stop | The database adds nobody without a consent note, keeps a stop list that imports can't undo, and checks it before each message | `supabase/tests/email.test.ts` |
 | Code or extra headers in a marketing email | Everything typed is escaped, links must be http or https, subjects are one line. The preview frame can't run scripts | `packages/poster/test/email.test.ts` |
 | A webhook address used to reach our own network | Only https, no passwords or ports in the address. The worker checks the real address at the moment it connects, doesn't follow redirects, and never shows the answer | `apps/worker/test/webhook.test.ts` |
+| False news that someone's address is dead | Amazon's signature, our own topic, and a certificate only from Amazon's address | `email-feedback.test.ts` |
 | Lead details sent out by someone who may not export them | Connecting a system and the step both need the right to export leads, checked again at every run. The signing key is shown only on request, and that is logged | `supabase/tests/follow-ups.test.ts` |
 | Abuse of sign-up, checkout, contact | Rate limits stored in Postgres | Not tested |
 | Another company's designs, posts or files | Row level security, and every file route loads the row as the user first | `isolation.test.ts`, `posters.spec.ts`, `social.spec.ts` |

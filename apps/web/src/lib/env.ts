@@ -18,6 +18,7 @@ const schema = z
     SMTP_URL: z.string().min(5).optional(),
     EMAIL_FROM: z.string().min(3).optional(),
     // Meta's WhatsApp webhook. The address doesn't exist until both are set.
+    EMAIL_EVENTS_TOPIC: z.string().regex(/^arn:aws:sns:[a-z0-9-]+:\d{12}:[\w-]+$/).optional(),
     WHATSAPP_APP_SECRET: z.string().min(16).optional(),
     WHATSAPP_VERIFY_TOKEN: z.string().min(16).optional(),
   })

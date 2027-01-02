@@ -43,7 +43,11 @@ Built and tested against a local mail server only. Any service that speaks SMTP 
 2. Add a subdomain such as `news.vorynto.com` and create the DNS records the service shows: SPF, DKIM and a DMARC record (`v=DMARC1; p=none; rua=mailto:…` to start). Gmail and Yahoo refuse bulk mail without them.
 3. On SES, ask to leave the sandbox and say that every address has recorded consent.
 4. Give the **worker** `MARKETING_SMTP_URL`, `MARKETING_EMAIL_FROM` and `MARKETING_EMAILS_PER_SECOND`. Within a minute the "not connected" notes go away.
-5. **Before any customer uses it,** add a webhook for bounces and complaints that arrive later. It should call `app.stop_emails`. Without it SES will suspend the account.
+5. **Before any customer uses it,** connect bounces and complaints, or SES will suspend the account:
+   - In Amazon SNS, in the same region, create a standard topic. Put its ARN in `EMAIL_EVENTS_TOPIC` on the **website** and deploy.
+   - Add an HTTPS subscription to `https://ai.vorynto.com/api/email-events`. It confirms itself.
+   - In SES, make a configuration set that sends Bounce and Complaint events to the topic, and make it the default for the sending domain.
+   - Send to `bounce@simulator.amazonses.com` and `complaint@simulator.amazonses.com` through the product. The first should turn to "Can't receive mail", the second to "Asked to stop". If not, check that SES passes on the `X-Vorynto-Message` header.
 6. Send a test to Gmail, Outlook and Yahoo. Check that it isn't in spam, that "show original" says PASS three times, and that the mail program's own unsubscribe button works. Then set `email_sends` to available in a migration.
 
 Customers' names appear as the sender, on Vorynto's domain. Their own domains come later.

@@ -1,5 +1,13 @@
 # Progress
 
+## 2 January 2027: bounces, spam complaints and repeating website checks (beta)
+
+- **Bounces and complaints that arrive later** take the address off the list for good. An email stops by itself when 3 in 1,000 people mark it as spam, and its page says how many did.
+- It reads Amazon SES, through Amazon SNS, and checks the signature on every notice. It was tested with notices signed by a test key, never with a real Amazon account.
+- **Website checks** can repeat every week or month. Whoever turned that on is told only when something urgent is new.
+
+**On the hosted database** since 2 January 2027. All thirty-one migrations match the tested local copy.
+
 ## 2 January 2027: follow-up emails, and leads to other systems (beta)
 
 - **Follow-up emails:** an email can be marked “Sent by an automation”. The new automation step sends it to one lead at a time, and a starting point has two emails three days apart.
@@ -22,7 +30,7 @@
 
 **On the hosted database** since 2 January 2027. All twenty-nine migrations match the tested local copy.
 
-**Not built:** bounces and spam complaints that arrive later, each company's own sending domain, tests of two versions.
+**Not built:** each company's own sending domain, tests of two versions.
 
 ## 1 January 2027: plan a month of posts
 

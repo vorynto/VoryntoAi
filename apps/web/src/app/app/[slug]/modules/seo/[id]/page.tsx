@@ -2,21 +2,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Submit } from "@/components/form";
 import { Progress } from "@/components/progress";
-import { Badge, cx, Empty, Field, Notice, PageHeader, Panel, Table } from "@/components/ui";
+import { Badge, cx, Empty, Field, Notice, PageHeader, Panel, SelectField, Table } from "@/components/ui";
 import { dateTime, number } from "@/lib/format";
 import { getWorkspace } from "@/lib/session";
 import { compare, failureWords, issueWords, pathOf, PLACE, SEVERITY, siteName, type Answer, type IssueItem, type Severity } from "@/lib/site-check";
 import { UUID } from "@/lib/studio";
 import { aiStatus } from "../../poster_design/brief";
-import { cancelCheck, checkSite, deleteSite, hideIssue, makeTask, saveTopics } from "../actions";
+import { cancelCheck, checkSite, deleteSite, hideIssue, makeTask, repeatCheck, saveTopics } from "../actions";
 export const metadata = { title: "Website check" };
 const STOPPED = { limit: "The site has more pages than one check opens.", time: "The website was slow, so some pages weren’t opened.", busy: "The website asked us to slow down, so we stopped early." };
 const views = [["", "What to fix"], ["topics", "Topics"], ["pages", "Pages"]] as const;
 export default async function Site({ params, searchParams }: { params: Promise<{ slug: string; id: string }>; searchParams: Promise<{ view?: string }> }) {
   const { slug, id } = await params; const w = await getWorkspace(slug); const f = w.feature("module.seo"); if (!UUID.test(id) || !f?.has_access || f.release_status === "in_development") notFound();
-  const { data: site, error } = await w.db.from("sites").select("id, url, topics, brands(name, status)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (error) throw new Error(error.message); if (!site) notFound();
+  const { data: site, error } = await w.db.from("sites").select("id, url, topics, repeats, next_check_at, brands(name, status)").eq("id", id).eq("tenant_id", w.tenant.id).maybeSingle(); if (error) throw new Error(error.message); if (!site) notFound();
   const chosen = (await searchParams).view; const view = views.find((v) => v[0] === chosen)?.[0] ?? ""; const manage = w.can("seo.manage"), base = `/app/${slug}/modules/seo/${id}`;
-  const [checks, marks] = await Promise.all([w.db.from("site_checks").select("id, status, failure, answers, topics, pages, known, stopped, created_at, finished_at, site_issues(code, severity, count, items)").eq("site_id", id).order("created_at", { ascending: false }).limit(12), w.db.from("site_issue_marks").select("code, hidden, tasks(id, status)").eq("site_id", id)]);
+  const [checks, marks] = await Promise.all([w.db.from("site_checks").select("id, status, failure, answers, topics, pages, known, stopped, by_itself, created_at, finished_at, site_issues(code, severity, count, items)").eq("site_id", id).order("created_at", { ascending: false }).limit(12), w.db.from("site_issue_marks").select("code, hidden, tasks(id, status)").eq("site_id", id)]);
   if (checks.error ?? marks.error) throw new Error((checks.error ?? marks.error)!.message);
   const latest = checks.data![0]; const done = checks.data!.filter((c) => c.status === "done"), c = done[0], before = done[1]; const fields = <><input type="hidden" name="slug" value={slug} /><input type="hidden" name="site" value={id} /></>;
   const again = manage && site.brands?.status === "active" && latest?.status !== "running" && <ActionForm action={checkSite}>{fields}<Submit pendingLabel="Starting…">{c ? "Check again" : "Check now"}</Submit></ActionForm>;
@@ -53,7 +53,8 @@ export default async function Site({ params, searchParams }: { params: Promise<{
           {JSON.stringify(c.topics) !== JSON.stringify(site.topics) && <div className="mb-5"><Notice>You changed the list after this check. Check again to see the result.</Notice></div>}
           {manage ? <ActionForm action={saveTopics} className="space-y-4">{fields}<Field label="Your topics" hint="One on each line, up to 30. Write them the way a customer would say them." htmlFor="topics"><textarea id="topics" name="topics" rows={8} maxLength={3000} defaultValue={site.topics.join("\n")} aria-describedby="topics-hint" className="field" /></Field><Submit size="sm">Save topics</Submit></ActionForm> : null}
         </Panel>}
-        {done.length > 1 && view === "" && <Panel title="Earlier checks"><Table head={["When", "Pages", "Fix first", "Worth fixing", "Nice to have"]}>{done.map((d) => <tr key={d.id}><td className="whitespace-nowrap">{dateTime(d.created_at)}</td><td>{number(d.pages)}</td>{order.map((k) => <td key={k}>{d.site_issues.filter((i) => i.severity === k).length}</td>)}</tr>)}</Table></Panel>}
+        {done.length > 1 && view === "" && <Panel title="Earlier checks"><Table head={["When", "Pages", "Fix first", "Worth fixing", "Nice to have"]}>{done.map((d) => <tr key={d.id}><td className="whitespace-nowrap">{dateTime(d.created_at)}{d.by_itself && <span className="block text-muted">By itself</span>}</td><td>{number(d.pages)}</td>{order.map((k) => <td key={k}>{d.site_issues.filter((i) => i.severity === k).length}</td>)}</tr>)}</Table></Panel>}
+        {manage && view === "" && <Panel title="Check by itself" description={site.repeats && site.next_check_at ? `Next check: ${dateTime(site.next_check_at)}.` : "We’ll tell you only when something urgent is new."}><ActionForm action={repeatCheck} className="flex flex-wrap items-end gap-3">{fields}<div className="w-56"><SelectField label="How often" name="every" defaultValue={site.repeats ?? ""} options={[{ value: "", label: "Only when asked" }, { value: "week", label: "Every week" }, { value: "month", label: "Every month" }]} /></div><Submit variant="secondary">Save</Submit></ActionForm></Panel>}
         {manage && <ActionForm action={deleteSite} confirm="Remove this website and its checks?">{fields}<Submit size="sm" variant="danger">Remove website</Submit></ActionForm>}
       </div></>
   );

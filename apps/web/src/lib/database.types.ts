@@ -737,14 +737,14 @@ isOneToOne: false
                   ]
                 },"email_messages": {
                   Row: {
-                    "attempts": number,"clicked_at": string | null,"contact_id": string | null,"created_at": string,"email_id": string,"error": string | null,"id": string,"is_test": boolean,"name": string,"recipient": string,"reservation_id": string | null,"send_after": string,"sent_at": string | null,"status": string,"tenant_id": string,"token": string,"unsubscribed_at": string | null
+                    "attempts": number,"clicked_at": string | null,"complained_at": string | null,"contact_id": string | null,"created_at": string,"email_id": string,"error": string | null,"id": string,"is_test": boolean,"name": string,"recipient": string,"reservation_id": string | null,"send_after": string,"sent_at": string | null,"status": string,"tenant_id": string,"token": string,"unsubscribed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"clicked_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id": string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient": string,"reservation_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id": string,"token"?: string,"unsubscribed_at"?: string | null
+                    "attempts"?: number,"clicked_at"?: string | null,"complained_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id": string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient": string,"reservation_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id": string,"token"?: string,"unsubscribed_at"?: string | null
                   }
                   Update: {
-                    "attempts"?: number,"clicked_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id"?: string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient"?: string,"reservation_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"token"?: string,"unsubscribed_at"?: string | null
+                    "attempts"?: number,"clicked_at"?: string | null,"complained_at"?: string | null,"contact_id"?: string | null,"created_at"?: string,"email_id"?: string,"error"?: string | null,"id"?: string,"is_test"?: boolean,"name"?: string,"recipient"?: string,"reservation_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"token"?: string,"unsubscribed_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1885,14 +1885,14 @@ isOneToOne: false
                   ]
                 },"site_checks": {
                   Row: {
-                    "answers": NonNullable<Json>,"created_at": string,"created_by": string | null,"failure": string | null,"finished_at": string | null,"id": string,"known": number,"pages": number,"site_id": string,"status": string,"stopped": string | null,"tenant_id": string,"topics": (string)[]
+                    "answers": NonNullable<Json>,"by_itself": boolean,"created_at": string,"created_by": string | null,"failure": string | null,"finished_at": string | null,"id": string,"known": number,"pages": number,"site_id": string,"status": string,"stopped": string | null,"tenant_id": string,"topics": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "answers"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id": string,"status"?: string,"stopped"?: string | null,"tenant_id": string,"topics"?: (string)[]
+                    "answers"?: NonNullable<Json>,"by_itself"?: boolean,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id": string,"status"?: string,"stopped"?: string | null,"tenant_id": string,"topics"?: (string)[]
                   }
                   Update: {
-                    "answers"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id"?: string,"status"?: string,"stopped"?: string | null,"tenant_id"?: string,"topics"?: (string)[]
+                    "answers"?: NonNullable<Json>,"by_itself"?: boolean,"created_at"?: string,"created_by"?: string | null,"failure"?: string | null,"finished_at"?: string | null,"id"?: string,"known"?: number,"pages"?: number,"site_id"?: string,"status"?: string,"stopped"?: string | null,"tenant_id"?: string,"topics"?: (string)[]
                   }
                   Relationships: [
                     {
@@ -2057,19 +2057,25 @@ isOneToOne: false
                   ]
                 },"sites": {
                   Row: {
-                    "brand_id": string,"confirmed_at": string,"confirmed_by": string | null,"created_at": string,"id": string,"tenant_id": string,"topics": (string)[],"url": string
+                    "brand_id": string,"confirmed_at": string,"confirmed_by": string | null,"created_at": string,"id": string,"next_check_at": string | null,"repeats": string | null,"repeats_by": string | null,"tenant_id": string,"topics": (string)[],"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id": string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"tenant_id": string,"topics"?: (string)[],"url": string
+                    "brand_id": string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"next_check_at"?: string | null,"repeats"?: string | null,"repeats_by"?: string | null,"tenant_id": string,"topics"?: (string)[],"url": string
                   }
                   Update: {
-                    "brand_id"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"tenant_id"?: string,"topics"?: (string)[],"url"?: string
+                    "brand_id"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"next_check_at"?: string | null,"repeats"?: string | null,"repeats_by"?: string | null,"tenant_id"?: string,"topics"?: (string)[],"url"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "sites_confirmed_by_fkey"
       columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sites_repeats_by_fkey"
+      columns: ["repeats_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -3393,6 +3399,9 @@ isOneToOne: false
 "delete_webhook":
 { Args: { "p_webhook": string }; Returns: undefined
                            },
+"email_feedback":
+{ Args: { "p_kind": string,"p_message": string }; Returns: boolean
+                           },
 "email_groups":
 { Args: { "p_brand": string,"p_tenant": string }; Returns: {
               "name": string,"people": number
@@ -3567,6 +3576,9 @@ isOneToOne: false
 "release_usage":
 { Args: { "p_reservation": string }; Returns: Json
                            },
+"repeat_site_check":
+{ Args: { "p_repeats": string,"p_site": string }; Returns: undefined
+                           },
 "reply_to_ticket":
 { Args: { "p_body": string,"p_ticket": string }; Returns: string
                            },
@@ -3620,6 +3632,9 @@ isOneToOne: false
                            },
 "run_provisioning":
 { Args: { "p_order": string }; Returns: Json
+                           },
+"run_site_checks":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "run_subscription_lifecycle":
 { Args: Record<PropertyKey, never>; Returns: Json

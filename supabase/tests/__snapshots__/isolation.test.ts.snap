@@ -119,6 +119,7 @@ exports[`tenant isolation > only functions on the reviewed list are callable by 
   "read_document",
   "record_ad_running",
   "record_delivery",
+  "repeat_site_check",
   "reply_to_ticket",
   "request_command",
   "request_email_approval",

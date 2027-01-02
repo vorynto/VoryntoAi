@@ -106,7 +106,9 @@
 - Rate limiting trusts the proxy's `X-Forwarded-For`, and lets requests through if the database is unreachable.
 - After `supabase db reset` run directly, a local build can serve old plan ids for up to 5 minutes. `pnpm db:reset` clears that cache.
 - Admin lists stop at 100 rows, except companies and the audit log, which have pages.
-- Marketing emails: bounces and spam complaints that arrive after the email was accepted are not read yet. This has to be added before real sending.
+- Bounces and spam complaints are read from Amazon SES only. Another email service needs a reader like `apps/web/src/lib/email-feedback.ts` before real sending.
+- A company whose emails were paused for complaints can press Continue or write a new one. Watch the first senders by hand.
+- If the person who turned on a repeating website check leaves, the checks go on but nobody is told about problems.
 - One worker sends marketing emails one after another for all companies. At 5 a second, 50,000 emails take about 3 hours.
 - A series of follow-up emails doesn't stop when a lead replies. Staff have to record the contact, and the series needs the step “Only carry on if nobody has contacted them”.
 - Leads passed to another system can arrive twice or out of order. A system that is down for more than about nine hours misses them, and there is no “send again” button.

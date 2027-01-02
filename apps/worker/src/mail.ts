@@ -11,7 +11,7 @@ export function compose(m: Mail, site: string, from: string) {
   return {
     from: { name: m.from_name, address: from }, to: m.to, replyTo: m.reply_to, messageId: `<${m.id}@${from.split("@")[1]}>`,
     // Gmail and Yahoo ask senders of bulk mail for both. Mail programs show their own unsubscribe button from them.
-    headers: { "List-Unsubscribe": `<${at}/stop>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    headers: { "List-Unsubscribe": `<${at}/stop>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "X-Vorynto-Message": m.id }, // the last one tells us which message a later bounce is about
     ...renderEmailCampaign({ ...m, name: m.name, test: m.test }, { picture: (id) => `${site}/e/picture/${m.email}/${id}`, link: (n) => `${at}/go/${n}`, stop: at }),
   };
 }

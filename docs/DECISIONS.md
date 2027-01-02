@@ -105,3 +105,5 @@
 | D101 | A follow-up is counted one at a time, when it goes out | Nobody knows in advance how many leads will come | A lead can arrive after the limit is used up. Its run stops and someone is told |
 | D102 | A lead is read when it is sent to another system, not when the step runs, and the record holds no details | Deleting a lead must also stop its details from leaving | A late retry can carry newer details than the step saw |
 | D103 | Passing a lead on may happen twice, unlike an email | The receiver can spot a repeat by its id. A lost lead is worse | The receiving system has to ignore repeats |
+| D104 | Bounce news is read only from the one SNS topic in the settings, signed by Amazon's address in that topic's region | Anyone can post to a public address, and a false notice would silence customers' lists | Another email service needs its own reader |
+| D105 | A repeating check tells people only about urgent problems that are new | A weekly email that says the same thing gets ignored | Smaller problems are seen only by opening the page |
