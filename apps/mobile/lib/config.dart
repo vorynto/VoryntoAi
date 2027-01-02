@@ -2,7 +2,7 @@
 const site = String.fromEnvironment('SITE', defaultValue: 'https://ai.vorynto.com');
 
 /// Raise with every release, together with the number in pubspec.yaml. The website can refuse apps that are too old.
-const appBuild = 2;
+const appBuild = 3;
 const appHeaders = {'x-app-build': '$appBuild'};
 
 /// Which Firebase project carries the alerts. These names are public, and are filled in from firebase.json when building: see docs/PHONE_APP.md. Without them the app works, and has no alerts.

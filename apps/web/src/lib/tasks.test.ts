@@ -2,10 +2,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "./email/templates";
 import { describeNotice, knownEvents } from "./notices";
-import { due } from "./tasks";
+import { due, mentioned, withNames } from "./tasks";
 it("says when a task is due", () => {
   expect(["2027-01-01", "2027-01-02", "2026-12-31", "2027-01-09", "2026-12-25"].map((d) => due(d, "2027-01-01"))).toEqual([{ text: "Today", late: false }, { text: "Tomorrow", late: false }, { text: "Yesterday", late: true }, { text: "9 Jan", late: false }, { text: "25 Dec 2026", late: true }]);
   expect(due(null, "2027-01-01")).toBeNull();
+});
+it("finds the people mentioned in a comment", () => {
+  const p = [{ id: "a".repeat(36), name: "Priya" }, { id: "b".repeat(36), name: "Priya Nair" }, { id: "c".repeat(36), name: "A. (Raj)" }, { id: "d".repeat(36), name: "Priya Nair" }];
+  expect(withNames("Ask @Priya Nair, not @Priya.", ["Priya", "Priya Nair"])).toEqual([{ text: "Ask ", who: false }, { text: "@Priya Nair", who: true }, { text: ", not ", who: false }, { text: "@Priya", who: true }, { text: ".", who: false }]); expect(withNames("Hi", [])).toEqual([{ text: "Hi", who: false }]);
+  expect(mentioned("@A. (Raj) and @Priya", p, [])).toEqual([p[0]!.id, p[2]!.id]); expect(mentioned("@Priya Nair", p, [`${p[3]!.id} Priya Nair`, `${p[0]!.id} Priya`])).toEqual([p[3]!.id]); expect(mentioned("@Priya Nair", p, [])).toEqual([p[1]!.id, p[3]!.id]); expect(mentioned("Priya and @Someone", p, [])).toEqual([]);
 });
 describe("notifications", () => {
   const dir = new URL("../../../../supabase/migrations/", import.meta.url); const all = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");

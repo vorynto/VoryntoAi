@@ -159,3 +159,8 @@
 | D155 | A customer's link is the only key to their appointment, and the team can't read it | No account is needed, and staff can't act as the customer | Whoever has the link can move or cancel |
 | D156 | A person is busy for every page and brand at once | They can't be in two places | Our calendar doesn't know about their Google or Outlook calendar |
 | D157 | A customer is emailed only when they gave an address and the appointment was booked by them, or the team chose to tell them | These are messages about their own booking, not marketing | Others have to be called |
+| D158 | The first sharing rule that fits decides, in an order the company sets | One clear answer, which can be tried and explained. Weighing rules against each other can't be | A rule low in the list may never be reached |
+| D159 | A person chosen on a form or connection comes before the rules | Someone chose them for exactly those leads | To use rules there, that choice has to be cleared |
+| D160 | Rules match whole words, in any capitals | "Salem" shouldn't match part of another name | Other spellings have to be listed |
+| D161 | Task files pass through our server and are at most 4 MB | Each one is checked before it is kept, and our hosting takes no larger requests | Bigger files belong in the media library |
+| D162 | Only people who can open a task can be mentioned on it | A mention carries the words of the comment | Others need access to the brand first |

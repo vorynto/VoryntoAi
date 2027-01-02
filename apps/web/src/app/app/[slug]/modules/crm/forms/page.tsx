@@ -18,7 +18,7 @@ export default async function Forms({ params }: { params: Promise<{ slug: string
       <Field label="Introduction (optional)" htmlFor={`intro-${k}`}><textarea id={`intro-${k}`} name="intro" rows={2} maxLength={600} defaultValue={f?.intro} className="field" /></Field>
       <Field label="Choices for “What are you interested in?”" hint="One on each line. Leave empty to let people type." htmlFor={`options-${k}`}><textarea id={`options-${k}`} name="options" rows={3} defaultValue={f?.options.join("\n")} aria-describedby={`options-${k}-hint`} className="field" /></Field>
       <TextField id={`thanks-${k}`} label="Message after sending (optional)" name="thanks" maxLength={300} defaultValue={f?.thanks} placeholder="Thank you. We’ll call you soon." />
-      <SelectField id={`to-${k}`} label="Who gets these leads" name="assigned_to" defaultValue={f?.assigned_to ?? ""} placeholder="People taking turns" options={people.options} />
+      <SelectField id={`to-${k}`} label="Who gets these leads" name="assigned_to" defaultValue={f?.assigned_to ?? ""} placeholder="Your rules, then people taking turns" options={people.options} />
       {f && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="open" defaultChecked={f.is_open} className="size-4" />Open for enquiries</label>}</>); };
   return (
     <><Link href={`/app/${slug}/modules/crm`} className="text-sm font-semibold text-link">Leads</Link><div className="mt-2"><PageHeader title="Enquiry forms" description="Each form has its own page. Share the link on WhatsApp, in your Instagram bio, in an ad or behind a QR code." /></div>

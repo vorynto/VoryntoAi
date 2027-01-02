@@ -1,5 +1,18 @@
 # Progress
 
+## 2 January 2027: sharing rules, files on tasks and mentions
+
+- **Rules decide who gets a new lead,** under Lead CRM, Setup, Sharing rules. A rule can look at the city, what the person wants, the campaign, where the lead came from and the brand. People on a rule take turns. The first rule that fits is used, and a lead that fits none goes to whoever's turn it is.
+- **They work for every way a lead arrives by itself:** enquiry forms, connections, Meta and Google leads, WhatsApp chats, and imports that are shared out. Someone chosen on a form or connection still comes first.
+- **A company can try its rules** before relying on them. A lead's history names the rule that was used.
+- **Tasks can hold files:** up to 20 pictures, PDFs, Word, Excel, CSV or text files of up to 4 MB. They count towards the plan's storage.
+- **Typing @ and a name in a task comment tells that person,** on the site, by email and on their phone. Only people who can open the task are offered.
+- **The phone app is 1.2.0:** it lists a task's files and can mention people. Files open on the website.
+
+**Not built:** moving leads a company already has, rules by time of day or by how many leads someone holds, files from the phone app, mentions on leads.
+
+**On the hosted database** since 2 January 2027. All fifty migrations match the tested local copy.
+
 ## 2 January 2027: appointments
 
 - **A company makes booking pages** under Lead CRM, Appointments: what it's for, how long, opening hours, where to meet and who takes it. It shares the link on WhatsApp, Instagram, ads or a QR code.
@@ -322,7 +335,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 - **Automations:** five things can start one (new lead, repeat enquiry, a stage, a lead nobody has contacted, a set time) and eight steps can follow. Drafts, versions that can come back, a try-out that changes nothing, and a record of every run.
 - **Fixed:** someone limited to their own leads could change a lead that had no owner, if they had its id.
 
-**Not built:** a drag-and-drop canvas, paths inside paths, approvals inside an automation, and WhatsApp or AI steps. For tasks: files, mentions, tasks made by AI. For notifications: phone push and WhatsApp.
+**Not built:** a drag-and-drop canvas, paths inside paths, approvals inside an automation, and WhatsApp or AI steps. For tasks: tasks made by AI. For notifications: phone push and WhatsApp.
 
 **On the hosted database** since 30 December 2026. All fifteen migrations match the tested local copy.
 
@@ -352,7 +365,7 @@ Some Indian internet providers have blocked supabase.co. Browsers no longer need
 
 **Leads do not arrive from Meta, Google or WhatsApp by themselves.** Link ads to an enquiry form, or import a CSV. See [INTEGRATIONS.md](INTEGRATIONS.md#lead-sources).
 
-**Not built:** assignment by rule, more than one pipeline, sending results back to ad platforms, an API for leads.
+**Not built:** more than one pipeline, sending results back to ad platforms, an API for leads.
 
 **On the hosted database** since 29 December 2026. All eleven migrations match the tested local copy.
 

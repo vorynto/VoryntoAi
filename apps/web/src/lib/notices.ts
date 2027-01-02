@@ -21,6 +21,7 @@ const events: Record<string, (d: Data) => Notice> = {
   task_assigned: (d) => ({ text: `New task for you: ${s(d.title)}`, detail: d.due ? `Due ${date(`${s(d.due)}T06:00:00Z`)}` : "", path: `tasks/${s(d.task)}` }),
   task_due: (d) => ({ text: `Due today: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
   task_comment: (d) => ({ text: `New comment on ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
+  task_mention: (d) => ({ text: `${s(d.by) || "A teammate"} mentioned you on ${s(d.title)}`, detail: s(d.said), path: `tasks/${s(d.task)}` }),
   task_done: (d) => ({ text: `Done: ${s(d.title)}`, path: `tasks/${s(d.task)}` }),
   approval_requested: (d) => ({ text: `Approval needed: ${s(d.title)}`, path: "approvals" }),
   approval_decided: (d) => ({ text: `${d.approved ? "Approved" : "Changes needed"}: ${s(d.title)}`, detail: s(d.note), path: `modules/${approvalModule(s(d.type))}/${s(d.entity)}` }),

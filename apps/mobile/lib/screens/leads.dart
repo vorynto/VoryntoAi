@@ -154,7 +154,7 @@ String happened(Rec a, List<Person> people) {
   final m = (a['meta'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
   String t(String k) => '${m[k] ?? ''}';
   return switch (a['kind']) {
-    'created' => m['imported'] == true ? 'Imported' : m['through'] != null ? 'Arrived through “${t('through')}”' : m['booking'] == true ? 'Arrived through the booking page “${t('form')}”' : m['form'] != null ? 'Sent the form “${t('form')}”' : 'Added. Came from: ${sources[m['source']] ?? t('source')}',
+    'created' => '${m['imported'] == true ? 'Imported' : m['through'] != null ? 'Arrived through “${t('through')}”' : m['booking'] == true ? 'Arrived through the booking page “${t('form')}”' : m['form'] != null ? 'Sent the form “${t('form')}”' : 'Added. Came from: ${sources[m['source']] ?? t('source')}'}${m['rule'] == null ? '' : '. Shared by the rule “${t('rule')}”'}',
     'enquiry' => m['source'] == 'whatsapp' ? 'Wrote on WhatsApp' : '${m['booking'] == true ? 'Booked' : 'Enquired'} again through “${t('form')}”',
     'stage' => 'Moved from ${t('from')} to ${t('to')}',
     'assigned' => m['to'] == null ? 'Owner removed' : 'Given to ${people.nameOf(m['to'])}',

@@ -62,8 +62,9 @@
 - Website pictures that are no longer used stay in storage.
 - Support reply targets count every hour, including nights and holidays.
 - A ticket shows its first 500 messages. Staff lists show 100 tickets for each view.
-- PDFs attached to tickets are not scanned for viruses. They always download, and never open inside the site.
-- Deleting a company leaves its ticket files in private storage, as with brand pictures.
+- Files attached to tickets and tasks are not scanned for viruses. Apart from pictures, they always download, and never open inside the site.
+- A file on a repeating task stays with that task. The next one starts without it.
+- Deleting a company leaves its ticket and task files in private storage, as with brand pictures.
 
 - While `APP_ENV` is not `production`, search engines are kept off the whole site, including landing pages that ask to be listed.
 - After a page goes offline, its pictures can stay in caches for up to an hour.

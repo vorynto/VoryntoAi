@@ -48,9 +48,11 @@ final _task = FutureProvider.autoDispose.family<Seen<Rec>, String>((ref, id) asy
       db.from('tasks').select('*, brands(name), leads(id, name)').eq('id', id).eq('tenant_id', w.id).maybeSingle(),
       db.from('task_steps').select('id, title, done').eq('task_id', id).order('created_at', ascending: true),
       db.from('task_activities').select('id, kind, body, meta, actor_user_id, created_at').eq('task_id', id).order('id', ascending: false).limit(60),
+      db.from('task_files').select('id, name, bytes').eq('task_id', id).order('created_at', ascending: true),
+      db.rpc<dynamic>('task_people', params: {'p_task': id}),
     ]);
     if (r[0] == null) throw const FormatException('This task was removed, or is no longer yours.');
-    return {'task': r[0], 'steps': r[1], 'history': r[2]};
+    return {'task': r[0], 'steps': r[1], 'history': r[2], 'files': r[3], 'readers': r[4]};
   });
 });
 
@@ -63,6 +65,8 @@ class Task extends ConsumerStatefulWidget {
 
 class _TaskState extends ConsumerState<Task> {
   final words = TextEditingController();
+  /// People chosen with the mention button, by id. Only those whose name is still in the comment are told.
+  final told = <String, String>{};
   @override
   void dispose() {
     words.dispose();
@@ -111,13 +115,20 @@ class _TaskState extends ConsumerState<Task> {
               }
             }),
           ]),
+          if (rows(d['files']).isNotEmpty) Panel(title: 'Files', children: [Text('These open on the website.', style: context.quiet), ...ruled([for (final f in rows(d['files'])) Item(title: f['name'] as String, sub: fileSize(f['bytes'] as int), onTap: () => openSite(context, '/app/${w?.slug}/tasks/${widget.id}'))])]),
           Panel(title: 'Comments and history', children: [
-            if (act) ...[Write('Comment', words, lines: 2, max: 2000), Act('Add comment', () async {
-              await call('comment_on_task', {'p_task': widget.id, 'p_body': words.text.trim()});
+            if (act) ...[Write('Comment', words, lines: 2, max: 2000), Wrap(spacing: 8, runSpacing: 8, children: [Act('Add comment', () async {
+              final text = words.text.trim();
+              await call('comment_on_task', {'p_task': widget.id, 'p_body': text, 'p_mentions': [for (final p in told.entries) if (text.contains('@${p.value}')) p.key]});
               words.clear();
-            }, kind: Kind.second), const SizedBox(height: 12)],
+              told.clear();
+            }, kind: Kind.second), if (rows(d['readers']).any((p) => p['user_id'] != w?.userId)) TextButton(onPressed: () => sheet<void>(context, 'Mention a teammate', Builder(builder: (c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: ruled([for (final p in rows(d['readers'])) if (p['user_id'] != w?.userId) Item(title: p['name'] as String, onTap: () {
+              told[p['user_id'] as String] = p['name'] as String;
+              words.text = '${words.text.trimRight()}${words.text.trim().isEmpty ? '' : ' '}@${p['name']} ';
+              Navigator.pop(c);
+            })])))), child: const Text('Mention someone'))]), const SizedBox(height: 12)],
             ...ruled([for (final a in rows(d['history'])) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(switch (a['kind']) { 'created' => 'Task added', 'status' => 'Moved to ${taskStatus[(a['meta'] as Map)['to']]}', 'assigned' => (a['meta'] as Map)['to'] == null ? 'Taken off everyone’s list' : 'Given to ${people.nameOf((a['meta'] as Map)['to'])}', 'edited' => 'Details changed', _ => 'Comment' }, style: context.text.titleMedium),
+              Text(switch (a['kind']) { 'created' => 'Task added', 'status' => 'Moved to ${taskStatus[(a['meta'] as Map)['to']]}', 'assigned' => (a['meta'] as Map)['to'] == null ? 'Taken off everyone’s list' : 'Given to ${people.nameOf((a['meta'] as Map)['to'])}', 'edited' => 'Details changed', 'file' => 'Added the file ${(a['meta'] as Map)['name']}', 'file_removed' => 'Removed the file ${(a['meta'] as Map)['name']}', _ => 'Comment' }, style: context.text.titleMedium),
               if ((a['body'] as String? ?? '').isNotEmpty) Text(a['body'] as String),
               Text('${dateTime(a['created_at'])}, ${a['actor_user_id'] == null ? 'by an automation' : people.nameOf(a['actor_user_id'])}', style: context.text.bodySmall),
             ]))]),

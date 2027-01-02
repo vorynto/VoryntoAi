@@ -8,6 +8,7 @@ import { sendNotices } from "@/lib/send-notices";
 import { errorMessage } from "@/lib/errors";
 import { toPaise } from "@/lib/leads";
 import { getWorkspace } from "@/lib/session";
+import { getPeople } from "./data";
 
 /* The database checks permission, who the lead belongs to, duplicates and the allowance for every call here. */
 const fields = (d: FormData) => { const value = toPaise(str(d, "value")); return value === undefined ? null : { ...Object.fromEntries(["name", "phone", "email", "city", "interest", "campaign", "ad_set", "ad"].map((k) => [k, str(d, k)])), value_minor: value }; };
@@ -64,6 +65,22 @@ export async function saveStages(_: ActionState, d: FormData): Promise<ActionSta
 export async function saveRotation(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const { error } = await w.db.rpc("set_lead_rotation", { p_tenant: w.tenant.id, p_users: d.getAll("people").map(String) });
   if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: "Saved." };
+}
+/* Who gets which new leads. */
+const lines = (d: FormData, k: string) => str(d, k).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+export async function saveRule(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d), rule = id(d, "rule"); const { error } = await w.db.rpc("save_lead_rule", { p_tenant: w.tenant.id, p_rule: rule as string, p_data: { name: str(d, "name"), brand: id(d, "brand"), sources: d.getAll("sources").map(String), cities: lines(d, "cities"), interests: lines(d, "interests"), campaigns: lines(d, "campaigns"), on: !rule || d.get("on") === "on" }, p_people: d.getAll("people").map(String) });
+  if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return { ok: rule ? "Saved." : "Rule added. It’s last in the list." };
+}
+export async function moveRule(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("move_lead_rule", { p_rule: str(d, "rule"), p_up: str(d, "up") === "yes" }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+export async function deleteRule(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const { error } = await w.db.rpc("delete_lead_rule", { p_rule: str(d, "rule") }); if (error) return { error: errorMessage(error) }; refresh(w.tenant.slug); return undefined;
+}
+export async function tryRules(_: ActionState, d: FormData): Promise<ActionState> {
+  const w = await ws(d); const [{ data, error }, people] = await Promise.all([w.db.rpc("test_lead_rules", { p_tenant: w.tenant.id, p_brand: id(d, "brand") as string, p_source: str(d, "source"), p_lead: { city: str(d, "city"), interest: str(d, "interest"), campaign: str(d, "campaign") } }), getPeople(w)]); if (error) return { error: errorMessage(error) };
+  const r = data as { rule: string | null; to: string | null }; return { ok: !r.to ? "No rule fits, and nobody is taking turns. This lead would have no owner." : r.rule ? `The rule “${r.rule}” fits. ${people.name(r.to)} would get it.` : `No rule fits. ${people.name(r.to)} would get it, as the next one taking turns.` };
 }
 export async function saveForm(_: ActionState, d: FormData): Promise<ActionState> {
   const w = await ws(d); const form = id(d, "form"); const brand = id(d, "brand"); if (!form && !brand) return { error: "Choose a brand." }; if (!str(d, "title")) return { error: "Give the form a heading." };

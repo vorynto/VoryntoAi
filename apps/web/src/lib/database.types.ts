@@ -1655,6 +1655,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_rule_people": {
+                  Row: {
+                    "last_assigned_at": string | null,"rule_id": string,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_assigned_at"?: string | null,"rule_id": string,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "last_assigned_at"?: string | null,"rule_id"?: string,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_rule_people_tenant_id_rule_id_fkey"
+      columns: ["tenant_id","rule_id"]
+isOneToOne: false
+      referencedRelation: "lead_rules"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "lead_rule_people_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_rules": {
+                  Row: {
+                    "brand_id": string | null,"campaign_keys": (string)[],"campaigns": (string)[],"cities": (string)[],"city_keys": (string)[],"created_at": string,"id": string,"interest_keys": (string)[],"interests": (string)[],"is_on": boolean,"last_used_at": string | null,"name": string,"position": number,"sources": (string)[],"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id"?: string | null,"campaign_keys"?: (string)[],"campaigns"?: (string)[],"cities"?: (string)[],"city_keys"?: (string)[],"created_at"?: string,"id"?: string,"interest_keys"?: (string)[],"interests"?: (string)[],"is_on"?: boolean,"last_used_at"?: string | null,"name": string,"position": number,"sources"?: (string)[],"tenant_id": string
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"campaign_keys"?: (string)[],"campaigns"?: (string)[],"cities"?: (string)[],"city_keys"?: (string)[],"created_at"?: string,"id"?: string,"interest_keys"?: (string)[],"interests"?: (string)[],"is_on"?: boolean,"last_used_at"?: string | null,"name"?: string,"position"?: number,"sources"?: (string)[],"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_rules_tenant_id_brand_id_fkey"
+      columns: ["tenant_id","brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "lead_rules_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_scores": {
                   Row: {
                     "lead_id": string,"score": number,"scored_at": string,"tenant_id": string
@@ -3179,6 +3231,32 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"task_files": {
+                  Row: {
+                    "added_by": string | null,"bytes": number,"created_at": string,"id": string,"mime": string,"name": string,"storage_path": string | null,"task_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"bytes": number,"created_at"?: string,"id": string,"mime": string,"name": string,"storage_path"?: never,"task_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"bytes"?: number,"created_at"?: string,"id"?: string,"mime"?: string,"name"?: string,"storage_path"?: never,"task_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_files_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_files_tenant_id_task_id_fkey"
+      columns: ["tenant_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"task_steps": {
                   Row: {
                     "created_at": string,"done": boolean,"id": string,"task_id": string,"tenant_id": string,"title": string
@@ -3916,6 +3994,9 @@ isOneToOne: false
 "add_support_file":
 { Args: { "p_bytes": number,"p_id": string,"p_message": string,"p_mime": string,"p_name": string }; Returns: undefined
                            },
+"add_task_file":
+{ Args: { "p_bytes": number,"p_id": string,"p_mime": string,"p_name": string,"p_task": string }; Returns: undefined
+                           },
 "add_task_steps":
 { Args: { "p_task": string,"p_titles": (string)[] }; Returns: undefined
                            },
@@ -4205,7 +4286,7 @@ isOneToOne: false
 { Args: { "p_chat": string,"p_closed": boolean }; Returns: undefined
                            },
 "comment_on_task":
-{ Args: { "p_body": string,"p_task": string }; Returns: undefined
+{ Args: { "p_body": string,"p_mentions"?: (string)[],"p_task": string }; Returns: undefined
                            },
 "complete_ads_job":
 { Args: { "p_content": Json,"p_job": string,"p_made_with": string,"p_token": string }; Returns: boolean
@@ -4340,6 +4421,9 @@ isOneToOne: false
 "delete_lead":
 { Args: { "p_lead": string }; Returns: undefined
                            },
+"delete_lead_rule":
+{ Args: { "p_rule": string }; Returns: undefined
+                           },
 "delete_lead_source":
 { Args: { "p_source": string }; Returns: undefined
                            },
@@ -4366,6 +4450,9 @@ isOneToOne: false
                            },
 "delete_task":
 { Args: { "p_task": string }; Returns: undefined
+                           },
+"delete_task_file":
+{ Args: { "p_file": string }; Returns: string
                            },
 "delete_task_step":
 { Args: { "p_step": string }; Returns: undefined
@@ -4454,6 +4541,9 @@ isOneToOne: false
                            },
 "forget_recovery_codes":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"forget_task_file":
+{ Args: { "p_file": string }; Returns: undefined
                            },
 "get_ai_status":
 { Args: { "p_tenant": string }; Returns: Json
@@ -4549,6 +4639,9 @@ isOneToOne: false
                            },
 "move_lead":
 { Args: { "p_lead": string,"p_reason": string,"p_stage": string }; Returns: undefined
+                           },
+"move_lead_rule":
+{ Args: { "p_rule": string,"p_up": boolean }; Returns: undefined
                            },
 "new_lead_source_key":
 { Args: { "p_source": string }; Returns: string
@@ -4775,6 +4868,9 @@ isOneToOne: false
 "save_lead_form":
 { Args: { "p_assign_to": string,"p_brand": string,"p_form": string,"p_intro": string,"p_open": boolean,"p_options": (string)[],"p_tenant": string,"p_thanks": string,"p_title": string }; Returns: string
                            },
+"save_lead_rule":
+{ Args: { "p_data": Json,"p_people": (string)[],"p_rule": string,"p_tenant": string }; Returns: string
+                           },
 "save_lead_source":
 { Args: { "p_assign_to": string,"p_brand": string,"p_kind": string,"p_name": string,"p_open": boolean,"p_source": string,"p_tenant": string }; Returns: Json
                            },
@@ -4960,8 +5056,16 @@ isOneToOne: false
 "submit_whatsapp_template":
 { Args: { "p_template": string }; Returns: string
                            },
+"task_people":
+{ Args: { "p_task": string }; Returns: {
+              "name": string,"user_id": string
+            }[]
+                           },
 "test_automation":
 { Args: { "p_automation": string,"p_lead": string }; Returns: Json
+                           },
+"test_lead_rules":
+{ Args: { "p_brand": string,"p_lead": Json,"p_source": string,"p_tenant": string }; Returns: Json
                            },
 "test_webhook":
 { Args: { "p_webhook": string }; Returns: undefined

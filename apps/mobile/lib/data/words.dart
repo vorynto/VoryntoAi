@@ -16,6 +16,7 @@ String shortDay(String day) => DateFormat('d MMM y').format(DateTime.parse(day))
 String date(Object? t) => t == null ? '–' : DateFormat('d MMM y').format(india(at(t)));
 final _n = NumberFormat.decimalPattern('en_IN');
 String number(num n) => _n.format(n);
+String fileSize(int bytes) => bytes >= 1048576 ? '${(bytes / 1048576).toStringAsFixed(1)} MB' : '${(bytes / 1024).round().clamp(1, 1024)} KB';
 String money(num paise) => NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: paise % 100 == 0 ? 0 : 2).format(paise / 100);
 String quantity(num n, String? unit) => unit != 'MB' ? number(n) : n >= 1024 ? '${number((n / 102.4).round() / 10)} GB' : '${number(n)} MB';
 String humanize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).replaceAll(RegExp('[._]'), ' ');

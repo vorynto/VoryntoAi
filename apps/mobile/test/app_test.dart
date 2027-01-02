@@ -159,6 +159,34 @@ void main() {
   });
 
   const about = (text: 'Divya Krishnan is now your lead', slug: 'kaveri', path: 'modules/crm/$lead', notice: 12);
+  testWidgets('a teammate picked with the mention button is told, and only if their name is still there', (t) async {
+    final f = Site();
+    await enter(t, f);
+    await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Tasks')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Print the brochure'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Added the file Price list.pdf'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Price list.pdf'), findsOneWidget);
+    Future<void> mention() async {
+      await t.ensureVisible(find.text('Mention someone'));
+      await t.tap(find.text('Mention someone'));
+      await t.pumpAndSettle();
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Meera Nair')), findsNothing);
+      await t.tap(find.text('Arun Kumar'));
+      await t.pumpAndSettle();
+    }
+    await mention();
+    await t.tap(find.text('Add comment'));
+    await t.pumpAndSettle();
+    expect(f.sent('comment_on_task'), {'p_task': 't1', 'p_body': '@Arun Kumar', 'p_mentions': ['u2']});
+    await mention();
+    await t.enterText(find.widgetWithText(TextField, 'Comment'), 'Never mind');
+    await t.tap(find.text('Add comment'));
+    await t.pumpAndSettle();
+    expect(f.sent('comment_on_task'), {'p_task': 't1', 'p_body': 'Never mind', 'p_mentions': <Object>[]});
+  });
+
   testWidgets('the phone is registered once someone is in, and given up when they log out', (t) async {
     final a = PhoneAlerts(), f = Site()..alerts = a;
     f.choices.kept['company'] = 'kaveri';

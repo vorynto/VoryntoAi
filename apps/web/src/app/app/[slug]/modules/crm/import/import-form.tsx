@@ -7,7 +7,7 @@ import { importLeads } from "../actions";
 const MAX = 5000, BATCH = 500;
 type File = { name: string; header: string[]; rows: string[][] };
 type Done = { added: number; existing: number; skipped: { row: number; reason: string }[]; stopped?: string };
-export function ImportForm({ slug, brands, sharing }: { slug: string; brands: { id: string; name: string }[]; sharing: number }) {
+export function ImportForm({ slug, brands, sharing }: { slug: string; brands: { id: string; name: string }[]; sharing: boolean }) {
   const [file, setFile] = useState<File | null>(null); const [map, setMap] = useState<(LeadField | "")[]>([]); const [error, setError] = useState(""); const [progress, setProgress] = useState<number | null>(null); const [done, setDone] = useState<Done | null>(null);
   const [brand, setBrand] = useState(brands[0]!.id); const [source, setSource] = useState("other"); const [consent, setConsent] = useState("unknown"); const [share, setShare] = useState(false);
   async function read(f?: globalThis.File) {
@@ -38,7 +38,7 @@ export function ImportForm({ slug, brands, sharing }: { slug: string; brands: { 
         </Panel>
         <Panel title="3. Add them"><div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3"><SelectField label="Brand" name="brand" value={brand} onChange={(e) => setBrand(e.target.value)} options={brands.map((b) => ({ value: b.id, label: b.name }))} /><SelectField label="Came from" name="source" value={source} onChange={(e) => setSource(e.target.value)} options={sourceOptions()} /><SelectField label="Consent" name="consent" value={consent} onChange={(e) => setConsent(e.target.value)} options={Object.entries(CONSENT).map(([value, label]) => ({ value, label }))} /></div>
-          {sharing > 0 ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="size-4" />Share them out between the {sharing} {sharing === 1 ? "person" : "people"} taking turns</label> : <p className="text-sm text-muted">They’ll have no owner. To share them out, choose who takes turns in Setup first.</p>}
+          {sharing ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="size-4" />Share them out by your rules, and between the people taking turns</label> : <p className="text-sm text-muted">They’ll have no owner. To share them out, add rules or choose who takes turns in Setup first.</p>}
           <p className="text-sm text-muted">Each new person counts as one lead in your plan. People who are already open leads don’t.</p>
           {!ready && <p className="text-sm font-semibold text-warn">Match a name column, and a phone or email column.</p>}{twice && <p className="text-sm font-semibold text-warn">Two columns go to {FIELDS[twice]}. Choose one.</p>}
           <Button onClick={() => void run()} disabled={!ready || Boolean(twice) || progress !== null}>{progress === null ? `Import ${file.rows.length} rows` : `Importing, ${progress} of ${file.rows.length} done…`}</Button>
