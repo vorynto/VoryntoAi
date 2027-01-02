@@ -11,7 +11,7 @@ The supplied design (`docs/design-reference/`) is the official look. It is one s
 | 3. Sign-in, checkout, onboarding | Same cards and forms as the design. Payment result is always read from the order | Done |
 | 4. Company workspace | Dashboard, Marketing Strategy, Add-on Marketplace, Integrations and the locked-module card. Modules use the same cards, lists and calendars | Done |
 | 5. Super Admin | Overview, Add-ons, AI Agents, Global Knowledge, Creative Templates, System Health and the rest | Done |
-| 6. Final check | Page-by-page screenshots on desktop and phone in both themes, keyboard, contrast | Next |
+| 6. Final check | About 240 pages opened in both themes, on phone and desktop: nothing scrolls sideways, text contrast is at least 4.5, every control has a name, no errors | Done |
 
 ## Where each page lives
 
@@ -44,5 +44,7 @@ Short workspace addresses such as `/app/crm` open that page in the person's own 
 - Symbols are drawn as icons, because some phones turn the original characters into emoji or boxes.
 - Service cards show the release state. Prices and limits come from the billing tables.
 - Case studies show example workflows until customers agree to be named.
+- Working screens such as the AI Command Center, WhatsApp and the lead board keep the layout their real steps need, drawn with the design's cards, buttons and colours.
+- Small green labels in the light theme are a shade darker than in the design, so they can be read.
 - The chart uses one colour, because it has one series.
 - Workspace addresses contain the company, because one person can belong to several.

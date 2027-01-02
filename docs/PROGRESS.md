@@ -15,7 +15,10 @@
 
 **On the hosted database** since 2 January 2027. All thirty-four migrations match the tested local copy.
 
-**Next:** the final page-by-page check in both themes, then the features still missing from the requirements.
+- **Website CMS:** the headings, texts and search-result titles of all the new public pages can be changed in Super Admin.
+- **Final check:** about 240 pages in both themes, on phone and desktop. See the roadmap.
+
+**Next:** the features still missing from the requirements.
 
 ## 2 January 2027: bounces, spam complaints and repeating website checks (beta)
 

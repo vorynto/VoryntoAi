@@ -10,7 +10,7 @@
 }
 html[data-theme="light"] {
   --bg: #f5f9fa; --surface: #ffffff; --sunken: #eaf3f4; --line: #d4e2e7; --ink: #102c3b; --muted: #526b7c;
-  --link: #007d79; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
+  --link: #00736f; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
   --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
   --shadow: 0 20px 60px #1b465014; color-scheme: light;
 }
@@ -19,7 +19,7 @@ html[data-brand] { --brand: var(--custom); --brand-2: var(--custom); --action: v
 html[data-brand][data-theme="light"] { --action: var(--custom-deep); --on-action: #ffffff; --link: color-mix(in oklab, var(--custom) 55%, #03201d); --tint: color-mix(in oklab, var(--custom) 13%, var(--surface)); }
 /* Paper is always light. */
 @media print { html:root { --bg: #ffffff; --surface: #ffffff; --sunken: #eaf3f4; --line: #d4e2e7; --ink: #102c3b; --muted: #526b7c;
-  --link: #007d79; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
+  --link: #00736f; --brand: #007d79; --brand-2: #0da99c; --action: #007d79; --on-action: #ffffff; --tint: #dcf5f0;
   --danger: #a8321f; --danger-tint: #fbeae6; --warn: #855400; --warn-tint: #fbf1dc;
   --shadow: 0 20px 60px #1b465014; color-scheme: light; } }
 /* A customer's own page: always light, in their colour. --brand, --action and --on-action are set on the element. */
